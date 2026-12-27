@@ -9,33 +9,45 @@ aankoop|de aankoop|покупка|
 aannemen|aannemen|принять, взять|Приставка aan отделяется: ik neem het pakket aan.
 aardappels|de aardappel, de aardappels|картофель|
 aardig|aardig|приятный, добрый|
+acht|acht|восемь|
+achterdeur|de achterdeur|задняя дверь|
 achternaam|de achternaam|фамилия|achter: сзади, naam: имя.
 adres|het adres|адрес|
 advertentie|de advertentie|объявление, реклама|
 afspraak|de afspraak, de afspraken|запись, договорённость о встрече|К врачу, в банк, в муниципалитет: een afspraak maken.
+afwas|de afwas|грязная посуда|de afwas doen: мыть посуду.
 al|al|уже|
 alle|alle|все|Стоит перед существительным во множественном числе.
 allergisch|allergisch|аллергик, с аллергией|allergisch voor noten: аллергия на орехи.
+alles|alles|всё|
 als|als|1) если, когда 2) как, в качестве|В значении «если» отправляет глагол в конец: als je een vraag hebt.
 alstublieft|alstublieft|пожалуйста|Вежливая форма. На «ты»: alsjeblieft.
+altijd|altijd|всегда|
 alvast|alvast|заранее|
 andere|ander|другой|
-apparaat|het apparaat|прибор, аппарат|
 app|de app|приложение|
+apparaat|het apparaat|прибор, аппарат|
 appartement|het appartement|квартира|
+auto|de auto|машина|
+avond|de avond|вечер|
+avonddienst|de avonddienst|вечерняя смена|avond: вечер, dienst: смена.
 avonds|de avond|вечер|’s avonds: по вечерам, вечером.
 baby|de baby|младенец|
+bakfiets|de bakfiets|грузовой велосипед с ящиком|
 bakkerij|de bakkerij|пекарня, булочная|
 banden|de band, de banden|шины|
 bankjes|het bankje|скамейки|Уменьшительное от de bank.
+beantwoord|beantwoorden|ответьте на|После beantwoorden предлог не нужен: een vraag beantwoorden.
 bed|het bed|кровать|naar bed gaan: ложиться спать, без артикля.
 bedank|bedanken|поблагодарите|Повелительная форма.
 bedankt|bedankt|спасибо|Благодарят за что-то с предлогом voor.
-beantwoord|beantwoorden|ответьте на|После beantwoorden предлог не нужен: een vraag beantwoorden.
+bedenken|bedenken|придумать|
 beetje|een beetje|немного|
-begint|beginnen|начинается, начинает|
+begeleider|de begeleider|куратор, сопровождающий|
 begin|beginnen|начинаю|
+begint|beginnen|начинается, начинает|
 bel|bellen|позвоните, звоните|Повелительная форма.
+belangrijk|belangrijk|важный|
 bellen|bellen|звонить по телефону|Без предлога: mij bellen, позвонить мне.
 ben|zijn|1) я есть, являюсь 2) часть прошедшего времени|ik ben, u bent, hij is, wij zijn.
 bent|zijn|1) вы есть, являетесь 2) часть прошедшего времени|ik ben, u bent, hij is, wij zijn.
@@ -45,11 +57,14 @@ beste|goed, beter, best|1) дорогой, уважаемый (в начале �
 beter|goed, beter, best|лучше|
 beweegt|bewegen|двигаетесь|Здесь о физической активности.
 bewoners|de bewoner, de bewoners|жители|
+bezoek|het bezoek|визит, гости|
 bibliotheek|de bibliotheek|библиотека|
 bieten|de biet, de bieten|свёкла|
 bij|bij|у, при, рядом с|
+binnen|binnen|внутри, в помещении|
 blauw,blauwe|blauw|синий|С окончанием -e после de: de blauwe jas.
 blijven|blijven|оставаться|
+bloempot|de bloempot|цветочный горшок|
 boek|het boek, de boeken|книга|
 boeken|het boek, de boeken|книги|
 borsjt|de borsjt|борщ|
@@ -61,14 +76,20 @@ broodjes|het broodje, de broodjes|бутерброды, булочки|
 bruiloft|de bruiloft|свадьба|
 bruin|bruin|коричневый|
 buiten|buiten|на улице, снаружи|
+buitenland|het buitenland|заграница|Из-за границы: uit het buitenland.
 buitenschoolse|buitenschools|внешкольный|
 buren|de buur, de buren|соседи|
+bus|de bus|автобус|
 buurman|de buurman|сосед|
 buurt|de buurt|район, окрестности|
 buurthuis|het buurthuis|районный центр для жителей|Там проводят курсы и встречи.
 buurtkrant|de buurtkrant|районная газета|
 buurvrouw|de buurvrouw|соседка|
+cadeau|het cadeau|подарок|
 cadeaus|het cadeau, de cadeaus|подарки|
+café|het café|кафе|
+camera|de camera|фотоаппарат|
+chef|de chef|начальник, начальница|
 collega|de collega|коллега|
 contact|het contact|связь, контакт|
 cursisten|de cursist, de cursisten|ученики курсов|
@@ -77,6 +98,7 @@ daar|daar|там|
 daarna|daarna|потом, после этого|После daarna сначала глагол: daarna ontbijt ik.
 dag|de dag, de dagen|день|
 dagen|de dag, de dagen|дни|
+dagje|het dagje|денёк|Уменьшительное от de dag.
 damesfiets|de damesfiets|женский велосипед|
 dan|dan|тогда, в это время|Если dan стоит первым, сразу за ним глагол: dan kan hij.
 dank|danken|спасибо, благодарю|dank u: на «вы», dank je: на «ты».
@@ -84,10 +106,15 @@ dat|dat|1) тот, то, это 2) что, который|Как союз отп
 datum|de datum|дата|
 de|de|определённый артикль|Для слов de и всех слов во множественном числе.
 december|december|декабрь|Месяцы пишут с маленькой буквы.
+dekken|dekken|накрывать|de tafel dekken: накрывать на стол.
+deur|de deur|дверь|
 deze|deze|этот, эта, эти|Со словами de и во множественном числе. Со словами het: dit.
 die|die|тот, та, те; его, её|
+dienst|de dienst|смена|
+ding|het ding|вещь|
 dingen|het ding, de dingen|вещи|
 dinsdag|dinsdag|вторник, во вторник|Дни недели пишут с маленькой буквы.
+dit|dit|это|
 docent|de docent|преподаватель|Обычно для взрослых учеников.
 dochter|de dochter|дочь|
 doe|doen|делаю|
@@ -95,6 +122,7 @@ doen|doen|делать|een cursus doen: проходить курс.
 doet|doen|делает, делаете|
 donderdag|donderdag|четверг, в четверг|
 donker|donker|темно, тёмный|
+dorp|het dorp|деревня|
 drie|drie|три|
 drink|drinken|пью|
 drinken|drinken|пить|
@@ -106,6 +134,8 @@ eerder|eerder|раньше|
 eerst|eerst|сначала|
 eet|eten|едите, ем, ест|
 eindigt|eindigen|заканчивается|
+elf|elf|одиннадцать|
+elke|elk|каждый|elke dag, но elk jaar: jaar среднего рода.
 en|en|и|Порядок слов не меняет.
 er|er|частица: часто «есть, имеется»; иногда «там»|Er is een park: есть парк. Отдельно обычно не переводится.
 erg|erg|очень|
@@ -114,38 +144,52 @@ eruit|eruit|часть выражения eruitzien: выглядеть|
 ervaring|de ervaring|опыт|
 eten|eten; het eten|1) есть, кушать 2) еда|
 euro|de euro|евро|После числа без множественного: 60 euro.
+examen|het examen|экзамен|
 familie|de familie|семья, родственники|Родители и дети вместе: het gezin.
 familiefeest|het familiefeest|семейный праздник|
 favoriete|favoriet|любимый|
 feest|het feest, de feesten|праздник, вечеринка|
 feesten|het feest, de feesten|праздники|
+feliciteren,feliciteer|feliciteren|поздравить; поздравьте|
 fiets|de fiets; fietsen|1) велосипед 2) еду на велосипеде|
-formulier|het formulier|анкета, бланк|
-fouten|de fout, de fouten|ошибки|
+fietsen|fietsen|ехать на велосипеде|
+fijn|fijn|приятно, хорошо|
 fit|fit|в хорошей форме|
+formulier|het formulier|анкета, бланк|
+fotograferen|fotograferen|фотографировать, фотография|
+foto’s|de foto, de foto’s|фотографии|
+fouten|de fout, de fouten|ошибки|
 fruit|het fruit|фрукты|Только в единственном числе.
 ga|gaan|иду, еду; собираюсь|
 gaan|gaan|идти, ехать; собираться|
 gaat|gaan|идёт, едете; собирается|
 gang|de gang|коридор|
+gasten|de gast, de gasten|гости|
+geachte|geacht|уважаемый|Официальное обращение.
 gebeurd|gebeuren|произошло|Причастие: is gebeurd.
 geboortedatum|de geboortedatum|дата рождения|
 geboorteland|het geboorteland|страна рождения|
+gebruiken,gebruikt,gebruik|gebruiken|пользоваться, использовать|Предлог не нужен: ik gebruik mijn fiets.
 gedaan|doen|сделано|Причастие: heeft gedaan.
-geen|geen|никакой, не|Отрицание перед существительным без артикля или с een.
-geachte|geacht|уважаемый|Официальное обращение.
-geeft|geven|даёте, даёт; устраиваете|een feest geven: устраивать праздник.
 geef|geven|даю; устраиваю|een feest geven: устраивать праздник.
-geven|geven|давать|
+geeft|geven|даёте, даёт; устраиваете|een feest geven: устраивать праздник.
+geen|geen|никакой, не|Отрицание перед существительным без артикля или с een.
+gefeliciteerd|gefeliciteerd|поздравляю|С предлогом met.
 gefietst|fietsen|ездили на велосипеде|Причастие: hebben gefietst.
+gegaan|gaan|поехал, пошёл|Прошедшее время с zijn: ik ben gegaan.
 gegevens|de gegevens|данные|Обычно во множественном числе.
 geholpen|helpen|помогли|Причастие: hebben geholpen.
+gehuurd|huren|взяли напрокат|
 gekocht|kopen|купили, куплено|Причастие: heeft gekocht.
+gekregen|krijgen|получили|een baby krijgen: о рождении ребёнка.
 geld|het geld|деньги|По-нидерландски в единственном числе.
 gemeente|de gemeente|муниципалитет|
 gerecht|het gerecht, de gerechten|блюдо|
 gerechten|het gerecht, de gerechten|блюда|
+gesprek|het gesprek|беседа, разговор|
 gestolen|stelen|украден|Причастие: is gestolen.
+gevaarlijk|gevaarlijk|опасный, опасно|
+geven|geven|давать|
 gevonden|vinden|нашли, найдено|Причастие: heeft gevonden.
 geweest|zijn|был, побывали|Причастие с zijn: ik ben geweest.
 gewerkt|werken|работал|Причастие: heb gewerkt.
@@ -171,6 +215,7 @@ groot|groot, groter|большой|
 grotere|groot, groter|больший|
 haal|halen|забираю|
 haar|haar|1) ей, её 2) её (чей?)|
+hallo|hallo|привет, здравствуйте|
 handdoek|de handdoek|полотенце|
 heb|hebben|1) имею, у меня есть 2) часть прошедшего времени|ik heb, u heeft, hij heeft, wij hebben.
 hebben|hebben|1) иметь 2) часть прошедшего времени|
@@ -178,10 +223,10 @@ hebt|hebben|имеешь|
 heeft|hebben|1) имеет, у вас есть 2) часть прошедшего времени|ik heb, u heeft, hij heeft, wij hebben.
 heel|heel|очень; целый|
 heer|de heer|господин|
-hele|heel|целый, весь|de hele dag: весь день.
 helaas|helaas|к сожалению|
-helpen|helpen|помогать|helpen met: помогать с чем-то.
+hele|heel|целый, весь|de hele dag: весь день.
 help|helpen|помогаю|
+helpen|helpen|помогать|helpen met: помогать с чем-то.
 helpt|helpen|помогает|
 hem|hem|ему, его|
 hen|hen|них, им|Чаще всего после предлога: voor hen.
@@ -192,6 +237,7 @@ hoef|hoeven|не нужно, не обязан|Только с отрицани�
 hoest|hoesten|кашляет|
 hoeveel|hoeveel|сколько|
 hoi|hoi|привет|Только для друзей и близких коллег.
+hoog|hoog|высокий|
 hoor|horen|слышу; узнаю|
 huis|het huis, de huizen|дом|in huis: дома, в доме.
 huisgenoot|de huisgenoot|сосед по квартире|
@@ -204,6 +250,7 @@ iemand|iemand|кто-нибудь, кто-то|
 iets|iets|что-нибудь, что-то|
 ik|ik|я|С маленькой буквы, если не в начале предложения.
 in|in|в|
+ingang|de ingang|вход|
 inhalen|inhalen|наверстать, нагнать|
 internet|het internet|интернет|op internet: в интернете, без артикля.
 is|zijn|1) есть, является 2) часть прошедшего времени|В настоящем времени пропускать нельзя: Hij is ziek.
@@ -215,13 +262,18 @@ jas|de jas|куртка, пальто|
 je|je, jij; jouw|1) ты 2) тебя, тебе 3) твой|Безударная форма.
 jij|jij|ты|Ударная форма от je.
 jou|jou|тебя, тебе|После предлога: bij jou.
+jouw|jouw|твой|С ударением. Без ударения: je.
 juf|de juf|учительница в начальной школе|Учитель: de meester.
 jullie|jullie|1) вы (несколько человек) 2) ваш|
+juni|juni|июнь|Месяцы пишутся с маленькой буквы.
 kan|kunnen|могу, может|Второй глагол стоит в конце: ik kan niet komen.
 kapot|kapot|сломан|
 kast|de kast|шкаф|
 keer|de keer|раз|twee keer: два раза, без множественного числа.
+ketting|de ketting|цепь|
 keuken|de keuken|кухня|
+kiest|kiezen|выбираете|
+kijk|kijken|смотрю|televisie kijken: смотреть телевизор.
 kijken|kijken|смотреть|kijken naar: смотреть на что-то.
 kind|het kind, de kinderen|ребёнок|
 kinderen|het kind, de kinderen|дети|
@@ -231,48 +283,59 @@ klachtenformulier|het klachtenformulier|бланк жалобы|klachten + formu
 klanten|de klant, de klanten|покупатели, клиенты|
 klein,kleine|klein|маленький|
 koelkast|de koelkast|холодильник|
+koffie|de koffie|кофе|
 koffiezetapparaat|het koffiezetapparaat|кофеварка|koffie zetten: варить кофе.
+koken|koken|готовить еду|
 kom|komen|прихожу, приду|
 komen|komen|приходить|
 komt|komen|приходит, приходите, придёт|
 kook|koken|готовлю|
-koken|koken|готовить еду|
 kookboek|het kookboek|кулинарная книга|
 kookcursus|de kookcursus|кулинарный курс|
 kool|de kool|капуста|
+koop|kopen|куплю|
 koorts|de koorts|температура, жар|Без артикля: hij heeft koorts.
 kost|kosten|стоит|О цене.
 koud|koud|холодно, холодный|
 krantje|het krantje|газетка|Уменьшительное от de krant.
+krijgen|krijgen|получать, получают|
+krijgt|krijgen|получаете, получает|
 kun|kunnen|можешь|Kun je: перед je буква t пропадает.
 kunnen|kunnen|мочь, могут|
 kunt|kunnen|можете, можешь|Kunt u … ? — вежливая просьба.
-krijgen|krijgen|получать, получают|
-krijgt|krijgen|получаете, получает|
 la|de la|ящик шкафа|
 laat|laat; laten|поздно|hoe laat: во сколько.
+laatste|laatst|последний|
+ladder|de ladder|лестница-стремянка|
+lamp|de lamp|лампа, фонарь|
 land|het land|страна|
 lang|lang, langer|долго, долгий|
 langer|lang, langer|дольше|
 langzaam|langzaam|медленно|
+laptop|de laptop|ноутбук|
 last|de last|неудобство|last hebben van: страдать от чего-то.
-laatste|laatst|последний|
 lawaai|het lawaai|шум|
-lees|lezen|читаю|
-leest|lezen|читаете, читает|
-lekker,lekkers|lekker|вкусный, вкусно; приятно|iets lekkers: что-нибудь вкусное.
-leren|leren|учить, учиться|
 leer|leren|учу|
 leert|leren|учите, учит|
+lees|lezen|читаю|
+leest|lezen|читаете, читает|
+leg|leggen|положи|Повелительная форма.
+lekker,lekkers|lekker|вкусный, вкусно; приятно|iets lekkers: что-нибудь вкусное.
+lenen|lenen|брать взаймы, одалживать|lenen van: взять у кого-то. lenen aan: дать кому-то.
+leren|leren|учить, учиться|
 les|de les, de lessen|урок, занятие|
+lessen|de les, de lessen|занятия|
 leuk|leuk, leuker, leukst|приятный, интересный|leuk vinden: нравиться.
 leukst|leuk, leuker, leukst|больше всего понравилось|
 lezen|lezen|читать|
 licht|licht|светлый|
 lid|het lid, de leden|член, участник|lid worden van: записаться, вступить.
 ligt|liggen|лежит|
+luisteren|luisteren|слушать|С предлогом naar: luisteren naar muziek.
+lunch|de lunch|обед|
 maak|maken|делаю|
 maakt|maken|делает|
+maandagavond|de maandagavond|вечер понедельника|
 maar|maar|но|Порядок слов не меняет.
 maart|maart|март|
 maat|de maat|размер|
@@ -284,56 +347,77 @@ me,mij|mij, me|мне, меня|
 mee|mee|с собой, вместе|
 meenemen|meenemen|взять с собой, принести|Приставка mee отделяется: neem je iets mee?
 meer|veel, meer|больше|niet meer: больше не.
+mei|mei|май|
+meldt|melden|сообщаете|
 meneer|meneer|господин|
 mensen|de mens, de mensen|люди|
 met|met|с|
 mevrouw|mevrouw|госпожа|
+middag|de middag|вторая половина дня|
 middags|de middag|день, после полудня|’s middags: днём.
 mijn|mijn|мой, моя, моё, мои|
+minimaal|minimaal|минимум, не меньше|
 moeder|de moeder|мать|
 moeilijk|moeilijk|трудный, трудно|
 moet|moeten|должен, должна, нужно|Второй глагол стоит в конце.
 moeten|moeten|должны, нужно|Второй глагол стоит в конце.
+mogen|mogen|можно, иметь разрешение|
 mooi|mooi|красивый, хороший|
+mooie|mooi|красивое, красивый|Окончание -e перед словом с de: een mooie plek.
 morgen|morgen|завтра|
+muren|de muur, de muren|стены|
 muziek|de muziek|музыка|
 na|na|после|Не путайте с naar: в, к.
 naam|de naam|имя; фамилия|
 naar|naar|в, к (куда?)|Направление: naar school, naar de les.
+natuur|de natuur|природа|
 nederland|Nederland|Нидерланды|
 nederlands|het Nederlands|нидерландский язык|Языки пишут с большой буквы.
 nederlandse|Nederlands|нидерландский|
 neem|nemen|берёшь, беру|
+negen|negen|девять|
 niet|niet|не|
 nieuw,nieuwe|nieuw|новый|een nieuwe afspraak, но een nieuw apparaat: после een со словом het без -e.
 nieuwjaar|Nieuwjaar|Новый год|
 nodig|uitnodigen|пригласите (вместе с uit)|
+nodigt|uitnodigen|приглашаете|Приставка uit уходит в конец: wie nodigt u uit?
+noem|noemen|назовите|Повелительная форма.
 nog|nog|ещё|
 noten|de noot, de noten|орехи|
 nu|nu|теперь, сейчас|
 nummer|het nummer|номер|
+ochtend|de ochtend|утро|
 oefen|oefenen|тренируюсь|
 of|of|1) или 2) ли|В значении «ли» отправляет глагол в конец: vraag of hij komt.
 om|om|1) в (о времени) 2) чтобы|om zeven uur: в семь часов. om … te: чтобы.
 omdat|omdat|потому что|Глагол уходит в конец: omdat ik ziek ben.
+onder|onder|под|
+onderweg|onderweg|по дороге|
 onderwerp|het onderwerp|тема|
 ons|ons|нас, нам; наш|
 ontbijt|ontbijten|завтракаю|
+onze|ons|наша, наши|onze keuken, но ons huis: huis среднего рода.
 ook|ook|тоже, также|
 op|op|на; в (о днях и датах)|op zondag, op 3 maart.
 open|open|открытый|
 ophaalt|ophalen|заберёте|Приставка op отделяется: ik haal het op.
+ophalen|ophalen|забрать, встретить|Приставка op отделяется: ik haal je op.
 opnemen|opnemen|часть выражения contact opnemen: связаться|
 opvang|de opvang|присмотр за детьми|
 oud,oude|oud, ouder|старый|
 ouder|de ouder, de ouders|родитель|
 oudere|oud, ouder|пожилой, старший|
+ouders|de ouder, de ouders|родители|
 over|over|о, про|
+overdag|overdag|днём|
+overnemen|overnemen|взять на себя вместо другого|Приставка over отделяется: ik neem je dienst over.
 pakket|het pakket|посылка|
 park|het park|парк|
+past|passen|присматривает; подходит|passen op: присматривать.
 per|per|в, за (сколько раз за период)|
 pijn|de pijn|боль|pijn in mijn rug: болит спина.
 planten|de plant, de planten|растения|
+plek|de plek|место|
 politie|de politie|полиция|
 postcode|de postcode|почтовый индекс|Четыре цифры и две буквы: 1234 AB.
 praat|praten|разговариваю, говорите|praten met: говорить с кем-то.
@@ -343,17 +427,25 @@ prikbord|het prikbord|доска объявлений|
 probleem|het probleem, de problemen|проблема|
 problemen|het probleem, de problemen|проблемы|
 product|het product|товар|
+proefexamen|het proefexamen|пробный экзамен|
 ramen|het raam, de ramen|окна|
+reden|de reden|причина|
 reizen|de reis, de reizen|путешествия|
 rekenen|rekenen|арифметика, считать|
+rem|de rem|тормоз|
 restaurant|het restaurant|ресторан|
+rijdt|rijden|едет, ездит|
+rijschool|de rijschool|автошкола|
 rode|rood|красный|
+roken|roken|курить|
 rug|de rug|спина|
+rugzak|de rugzak|рюкзак|
 ruilen|ruilen|обменять|
 rustig,rustige|rustig|спокойный, тихий|
 ’s|’s|в выражениях времени: ’s avonds, ’s middags|Остаток старого артикля des.
 salade|de salade|салат|
 samen|samen|вместе|
+schommel|de schommel|качели|
 school|de school|школа|naar school, op school: без артикля.
 schoolkrant|de schoolkrant|школьная газета|
 schoolwerk|het schoolwerk|школьные задания|
@@ -364,14 +456,17 @@ schrijft|schrijven|пишете, пишет|
 schrijven|schrijven|писать, пишут|
 sinds|sinds|с какого-то времени|Действие продолжается, поэтому глагол в настоящем времени.
 slaap|slapen|сплю|
+slaapt|slapen|спит, ночует|
 sleutel|de sleutel, de sleutels|ключ|
 sleutels|de sleutel, de sleutels|ключи|
 slot|het slot|замок|
 snel|snel|быстро, скоро|
 soep|de soep|суп|
 soms|soms|иногда|
+sorry|sorry|извините, простите|
 spannende|spannend|захватывающий|
 speelt|spelen|играет|
+spijt|spijten|жаль|Только с het: het spijt mij.
 sporten|sporten|заниматься спортом|
 sportschool|de sportschool|спортзал|Не «спортивная школа».
 spreekt|spreken|говорите, говорит|
@@ -385,11 +480,14 @@ stopt|stoppen|заканчивается, прекращается|
 straat|de straat|улица|
 straks|straks|скоро, чуть позже|
 strand|het strand|пляж|
+streep|de streep|полоса|
 stukje|het stukje, de stukjes|небольшой текст, заметка|Буквально «кусочек».
 stukjes|het stukje, de stukjes|заметки, небольшие тексты|
 sturen|sturen|прислать, отправить|
 supermarkt|de supermarkt|супермаркет|
 taalschool|de taalschool|языковая школа|
+taart|de taart|торт|
+tafels|de tafel, de tafels|столы|
 talen|de taal, de talen|языки|
 tandarts|de tandarts|стоматолог|
 tas|de tas|сумка|
@@ -397,7 +495,9 @@ te|te|1) слишком 2) частица перед глаголом 3) в вы
 tekent|tekenen|рисует|
 teksten|de tekst, de teksten|тексты|
 telefoonnummer|het telefoonnummer|номер телефона|
+televisie|de televisie|телевизор|
 terug|terug|назад, обратно|
+terugbrengt,breng|terugbrengen, brengen|возвращаете; верну|Приставка terug отделяется: ik breng het terug.
 terugkwam|terugkomen|вернулся|Прошедшее время. После toen глагол в конце, приставка не отделяется.
 terugsturen|terugsturen|отправить обратно|
 thuis|thuis|дома|Где? thuis. Куда? naar huis.
@@ -405,36 +505,46 @@ thuiskomt|thuiskomen|приходите домой|
 tien|tien|десять|
 tijd|de tijd|время|
 tillen|tillen|поднимать тяжёлое|
+tips|de tip, de tips|советы|
 toen|toen|когда (один раз в прошлом)|Глагол уходит в конец.
 tot|tot|до|
 trein|de trein|поезд|
 trouwen|trouwen|жениться, выходить замуж|
+trui|de trui|свитер|
 tuin|de tuin|сад|
 twaalf|twaalf|двенадцать|
 twee|twee|два|
 u|u|1) вы, Вы 2) вас, вам|Вежливая форма, пишется с маленькой буквы.
 uit|uit|из|
+uitgestapt|uitstappen|вышел|Прошедшее время с zijn: ik ben uitgestapt.
 uur|het uur|час|После числа без множественного: zeven uur.
 uw|uw|ваш|Вежливая форма. Не путайте с u: вы.
 vaak|vaak|часто|
 vakantie|de vakantie|отпуск, каникулы|op vakantie gaan: ехать в отпуск.
+vallen|vallen|падать|
 van|van|из, от; показывает, чей|de sleutel van de kast: ключ от шкафа.
 vanavond|vanavond|сегодня вечером|
 vandaag|vandaag|сегодня|
 vanmiddag|vanmiddag|сегодня днём|
+varen|varen|плыть на лодке|
 veel|veel, meer|много|
+vergeten|vergeten|забыть; забыл|Причастие такое же, как инфинитив.
 verhuizen|verhuizen|переезжать|
 verhuizing|de verhuizing|переезд|
+verjaardag|de verjaardag|день рождения|
 verkoop|verkopen|продаю|
 verkoopster|de verkoopster|продавщица|Мужчина: verkoper.
 verkopen|verkopen|продавать|
 verloren|verliezen|потеряли, потеряно|Причастие.
+verplaatsen|verplaatsen|перенести|
 versnellingen|de versnelling, de versnellingen|скорости велосипеда|
 vertel|vertellen|расскажите|
 vertellen|vertellen|рассказывать, рассказывают|
 vertrekt|vertrekken|отправляется, уезжает|
+verven|verven|красить|
 verwarming|de verwarming|отопление|
 vier|vier|четыре|
+viert|vieren|празднуете|
 vijf|vijf|пять|
 vijftig|vijftig|пятьдесят|
 vind|vinden|считаю, нахожу|ik vind … leuk: мне нравится.
@@ -442,6 +552,7 @@ vinden|vinden|найти; считать|
 vindt|vinden|1) считаете 2) найдёт|После u и hij: vind + t.
 vlees|het vlees|мясо|
 volgende|volgend|следующий|
+volgt,volgen|volgen|посещаете; посещать (курс)|een cursus volgen: ходить на курс.
 vond|vinden|считал, показалось|Прошедшее время от vinden.
 voor|voor|для; за; перед|
 voornaam|de voornaam|имя|
@@ -449,6 +560,7 @@ vraag|de vraag; vragen|1) вопрос 2) спросите, прошу|В нач
 vraagt|vragen|спрашиваете, просите|
 vragen|de vraag, de vragen|вопросы|
 vriendelijke|vriendelijk|дружеский|
+vrienden,vriend|de vriend, de vrienden|друзья; друг|
 vriendin|de vriendin|подруга; девушка|
 vrij,vrije|vrij|свободный|een vrije dag: выходной, день без школы.
 vrijdag|vrijdag|пятница, в пятницу|
@@ -460,21 +572,25 @@ vul|invullen|заполните (вместе с in)|
 vuurwerk|het vuurwerk|фейерверк|
 waar|waar|где|
 waarom|waarom|почему, зачем|Ответ удобно начать с omdat или want.
+waarover|waarover|о чём|
+waarvan|waarvan|чего, о чём|
 wandelen|wandelen|гулять|
 wanneer|wanneer|когда|
 want|want|потому что, так как|Порядок слов обычный: want ik ben ziek. С omdat глагол в конце.
 warm,warme|warm|тёплый, горячий|
 was|zijn|был, была, было|Прошедшее время от zijn.
+wasmachine|de wasmachine|стиральная машина|
 wat|wat|что|
 water|het water|вода|
 we,wij|wij, we|мы|
-webwinkel|de webwinkel|интернет-магазин|
 website|de website|сайт|
+webwinkel|de webwinkel|интернет-магазин|
 week|de week|неделя|
 weekend|het weekend|выходные|По-нидерландски в единственном числе.
 weer|weer; het weer|1) снова 2) погода|
 weet|weten|знаю, знает|
 weg|weg|прочь; нет на месте|Ik ben een week weg: меня не будет неделю.
+weggaat|weggaan|уходишь|В придаточном приставка не отделяется: als je weggaat.
 weinig|weinig|мало|
 wel|wel|всё-таки, как раз да|Противоположность niet: wanneer kunt u wel?
 welk,welke|welk|какой, который|welk со словами het, welke со словами de и во множественном числе.
@@ -482,9 +598,12 @@ welkom|welkom|желанный гость|
 werk|het werk; werken|1) работа 2) работаю|
 werkdag|de werkdag|рабочий день|
 werken|werken|работать|
+werkt|werken|работаете; работает|
 weten|weten|знать|
 wie|wie|кто|met wie: с кем.
 wijk|de wijk|район города|
+wijkcentrum|het wijkcentrum|районный центр|
+wijkkrant|de wijkkrant|районная газета|
 wil|willen|хочу, хочет; просьба на «ты»|Второй глагол в конце. У hij нет -t: hij wil.
 willen|willen|хотеть, хотите|
 wilt|willen|хотите; вежливая просьба|Второй глагол стоит в конце.
@@ -493,6 +612,7 @@ winter|de winter|зима|
 woensdag|woensdag|среда, в среду|
 woningcorporatie|de woningcorporatie|жилищная организация|Сдаёт социальное жильё и отвечает за ремонт.
 woon|wonen|живу|О месте жительства.
+woonkamer|de woonkamer|гостиная|
 woonplaats|de woonplaats|город или посёлок, где вы живёте|
 woont|wonen|живёте, живёт|
 worden|worden|становиться|
@@ -500,9 +620,12 @@ wordt|worden|становится, будет|word + t. Mijn man wordt vijftig: 
 zadel|het zadel|седло|
 zaterdag|zaterdag|суббота, в субботу|
 zaterdagmiddag|zaterdagmiddag|в субботу днём|
+zaterdagochtend|de zaterdagochtend|утро субботы|
 ze|zij, ze|1) она 2) они|
 zee|de zee|море|
 zeeland|Zeeland|Зеландия|Провинция у моря на юго-западе Нидерландов.
+zeg|zeggen|скажите|Повелительная форма.
+zelf|zelf|сам, сами|
 zes|zes|шесть|
 zetten|zetten|ставить|
 zeven|zeven|семь|
@@ -516,8 +639,10 @@ zin|de zin, de zinnen|1) желание 2) предложение|
 zinnen|de zin, de zinnen|предложения|
 zit|zitten|сидит, сижу; находится|
 zitten|zitten|сидеть; находиться|
+zoekt|zoeken|ищет|
 zomer|de zomer|лето|
 zondag|zondag|воскресенье, в воскресенье|
+zondagavond|de zondagavond|воскресный вечер, в воскресенье вечером|
 zoon|de zoon, de zonen|сын|
 zorgt|zorgen|заботится|zorgen voor: заботиться о.
 zus|de zus|сестра|
@@ -670,4 +795,31 @@ op 31 december|31 декабря|Дата с предлогом op.
 rode bieten|свёкла|
 wordt er lekker warm van|хорошо согревает|Дословно «становишься от этого приятно тёплым».
 wat kan er beter|что можно улучшить|Дословно «что может лучше», глагол опущен.
+heeft … nodig|вам нужно|nodig hebben: нуждаться. Nodig стоит в конце.
+heb … nodig|мне нужно|nodig hebben: нуждаться. Nodig стоит в конце.
+hebben … nodig|им нужно; вам нужно|nodig hebben: нуждаться. Nodig стоит в конце.
+nodig hebben|нуждаться, им нужно|
+nodig heeft|вам нужно|В придаточном heeft уходит в конец.
+op bezoek|в гости|op bezoek komen: приходить в гости.
+het spijt mij|мне жаль, извините|
+breng … terug|верну|terugbrengen: приставка уходит в конец.
+geef een reden|назовите причину|
+past … op|присматривает за|passen op de kinderen: сидеть с детьми.
+op de kinderen past|присматриваешь за детьми|После dat глагол в конце.
+de afwas doen|мыть посуду|
+de tafels dekken|накрывать столы|
+gefeliciteerd met|поздравляю с|
+foto’s maken|фотографировать|С предлогом van: foto’s maken van de natuur.
+luisteren naar|слушаем|С предлогом naar.
+kijk ik televisie|смотрю телевизор|Без артикля.
+een dagje uit|поездка на день|
+gaat … kapot|ломается|kapotgaan: приставка уходит в конец.
+heeft … gehuurd|взяли напрокат|
+hebben … gekregen|получили|een baby gekregen: родился ребёнок.
+ben … gegaan|поехал(а)|gaan образует прошедшее время с zijn.
+ben … uitgestapt|вышел (вышла)|
+laat je het mij … weten|дашь мне знать|laten weten: дать знать.
+volgt lessen|ходите на занятия|
+vindt u dat goed|вы не против?|
+niet meer|больше не|
 `;
