@@ -1,0 +1,123 @@
+<p align="center"><img src="docs/screenshots/hero.png" alt="Schrijven A2: a writing task with an answer on ruled paper, next to its marks and corrections" width="100%"></p>
+
+<h1 align="center">Schrijven A2</h1>
+
+<p align="center"><b>A quiet place to practise the writing part of the Dutch A2 integration exam.</b><br>
+Write an answer, get marks and corrections, repeat what went wrong.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f3fd0" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/dependencies-none-1f3fd0" alt="No dependencies">
+  <img src="https://img.shields.io/badge/build%20step-none-1f3fd0" alt="No build step">
+  <img src="https://img.shields.io/badge/interface-Russian-1f3fd0" alt="Interface language: Russian">
+</p>
+
+<p align="center">
+  <a href="#start">Start</a> ·
+  <a href="#whats-inside">What's inside</a> ·
+  <a href="#how-the-marking-works">Marking</a> ·
+  <a href="#your-data">Your data</a> ·
+  <a href="#development">Development</a>
+</p>
+
+The app is made for Russian speakers who prepare for *inburgering*: the tasks are in Dutch, the interface and all explanations are in Russian.
+
+## Start
+
+You need Python 3. For automatic marking you also need [Claude Code](https://claude.com/claude-code), installed and signed in.
+
+```sh
+git clone https://github.com/alek-sun/dutch-a2-schrijven.git
+cd dutch-a2-schrijven
+python3 server.py
+```
+
+Open <http://localhost:8771>. Press `Ctrl+C` in the terminal to stop.
+
+Without Claude Code everything except the marking still works, and every task has a model answer to compare with.
+
+## What's inside
+
+### Marks and corrections in seconds
+
+<table>
+  <tr>
+    <td width="42%" valign="top">
+      <b>32 tasks</b> in the four exam formats: emails, notes, short texts and forms.<br><br>
+      Each answer gets points per criterion, a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
+      Stuck on the first word? Every task has sentence starters.
+    </td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, five corrected mistakes with explanations and the corrected text"></picture></td>
+  </tr>
+</table>
+
+### A mock exam with a clock
+
+<table>
+  <tr>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/exam-dark.png"><img src="docs/screenshots/exam-light.png" alt="Mock exam: the first of four tasks with 28 minutes and 46 seconds left"></picture></td>
+    <td width="42%" valign="top">
+      <b>Four tasks, 40 minutes, no hints.</b><br><br>
+      Move between the tasks as you like. The clock keeps running if you close the page, and your answers are still there when you come back.
+    </td>
+  </tr>
+</table>
+
+### Your mistakes, sorted by topic
+
+<table>
+  <tr>
+    <td width="42%" valign="top">
+      Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
+      Each topic has a button that opens matching drills.
+    </td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: four word order mistakes with corrections, then other topics with counts"></picture></td>
+  </tr>
+</table>
+
+### Short drills and a history
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/drill-dark.png"><img src="docs/screenshots/drill-light.png" alt="Drill: building a Dutch sentence from word tiles"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png"><img src="docs/screenshots/history-light.png" alt="History: past answers with dates and points"></picture></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>9 topics, 54 questions.</b> Build a sentence, fill in a word, fix a mistake. A wrong answer comes back at the end.</td>
+    <td valign="top"><b>Every saved answer</b> with its points, and the average of the last five.</td>
+  </tr>
+</table>
+
+There is also a one-page cheat sheet with phrases and rules. Light and dark themes follow your system. The answers in the screenshots are examples.
+
+## How the marking works
+
+The criteria and maximum points follow the public DUO marking models for Schrijven A2: task completion, grammar, spelling, vocabulary and coherence. Forms are marked without grammar and coherence.
+
+The points are an estimate by a language model. They can be wrong, and they do not predict your exam result.
+
+## Your data
+
+- **Answers and points** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
+- **Drafts** and an unfinished exam stay in your browser.
+- **Marking** sends the task and your text to Claude through your own Claude Code account, and uses that account's limits. Nothing is sent until you press the button.
+- **The server** listens on `127.0.0.1` only and refuses requests from other websites.
+
+## Development
+
+Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard library.
+
+| Path | Contents |
+|---|---|
+| `server.py` | Serves the page, calls Claude Code, stores the history |
+| `js/tasks.js` | Tasks, sentence starters and model answers |
+| `js/drills.js` | Drills by topic |
+| `js/notes.js` | Cheat sheet |
+| `js/core.js` | State, storage and the marking prompt |
+| `js/app.js` | Pages and navigation |
+
+Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
+
+## License and disclaimer
+
+[MIT](LICENSE). All tasks are original. This is an independent project, not connected to DUO or the official exam.
