@@ -137,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
         # Only the app itself is served, never .git or data.
         if path == '/':
             path = '/index.html'
-        if not re.fullmatch(r'/index\.html|/(css|js|js/en)/[\w-]+\.(css|js)', path) or not (ROOT / path[1:]).is_file():
+        if not re.fullmatch(r'/index\.html|/(css|js)/[\w-]+\.(css|js)', path) or not (ROOT / path[1:]).is_file():
             return self.send(404, b'Not found', 'text/plain')
         self.send(200, (ROOT / path[1:]).read_bytes(), (mimetypes.guess_type(path)[0] or 'text/plain') + '; charset=utf-8')
 

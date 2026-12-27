@@ -45,62 +45,70 @@ function answerFields(t, val, onChange, help) {
   return h('label', {}, h('span', { lang: t.open && 'nl' }, t.open ? help ? live(t.open) : t.open : T('Ваш текст')), h('textarea', { ...common, id: 'a-' + t.id, value: v.text || '', oninput: e => { set('text', e.target.value); count(); } }), words);
 }
 const modelOf = t => h('details', {}, h('summary', {}, T('Образец ответа')), h('div', { class: 'v s' }, h('p', { class: 'pre', lang: 'nl' }, live(t.model)), h('details', {}, h('summary', {}, T('Перевод образца')), lines(translationOf(t).model))));
-// Blocks of a marked answer: the verdict, the mistakes, the corrected text.
+// Blocks of a marked answer: the verdict, the mistakes, better ways to say it, the corrected text.
 function feedbackParts(t, r) {
   const low = keysOf(t).filter(k => r.scores[k] < BASE[k]);
   return [[
     h('div', { class: 'verdict' }, ring(sum(r.scores), maxOf(t), !low.length),
       h('p', { class: low.length ? 'low' : 'ok' }, low.length ? T('Пока не засчитано. Ниже нужного уровня: ') + low.map(k => T(LABEL[k]).toLowerCase()).join(', ') + '.' : T('Засчитано: все критерии не ниже уровня из модели DUO.'))),
     h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, T(LABEL[k])), pips(r.scores[k], MAX[k]), h('span', { class: low.includes(k) && 'low' }, T`${r.scores[k]} из ${MAX[k]}`)])),
-    r.summary && h('p', {}, r.summary),
-    r.missing?.length ? h('div', {}, h('h3', {}, T('Не хватает')), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, m)))) : null],
+    r.summary && h('p', {}, say(r.summary)),
+    r.missing?.length ? h('div', {}, h('h3', {}, T('Не хватает')), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, say(m))))) : null],
     r.errors?.length ? h('div', {}, h('h3', {}, T('Что исправить')), r.errors.map(errorRow)) : null,
+    r.tips?.length ? h('div', {}, h('h3', {}, T('Как сказать лучше')), r.tips.map(tipRow)) : null,
     r.corrected ? h('div', { class: 'v s' }, h('h3', {}, T('Ваш текст без ошибок')), h('p', { class: 'pre', lang: 'nl' }, r.corrected)) : null];
 }
 const feedback = (t, r) => h('div', { class: 'v' }, feedbackParts(t, r));
-const errorRow = e => h('div', { class: 'err' }, h('p', { lang: 'nl' }, h('del', {}, e.wrong), ' → ', h('ins', {}, e.right)), h('p', { class: 'dim small' }, e.why));
+// One version stays on the line of the fragment, several become a list.
+const fixRow = (from, e) => h('div', { class: 'err' }, e.more?.length
+  ? [h('p', { lang: 'nl' }, from), h('ul', { class: 'opts', lang: 'nl' }, [e.right, ...e.more].map(x => h('li', {}, h('ins', {}, x))))]
+  : h('p', { lang: 'nl' }, from, ' → ', h('ins', {}, e.right)), h('p', { class: 'dim small' }, say(e.why)));
+const errorRow = e => fixRow(h('del', {}, e.wrong), e), tipRow = e => fixRow(h('span', {}, e.from), e);
 const selfCheck = () => h('div', { class: 'v s' }, h('h3', {}, T('Проверьте себя')), h('ul', { class: 'rules' }, notes().at(-1).text.split('\n').map(x => h('li', {}, x))));
-function busy(text, ctl) {
-  const t0 = Date.now(), s = h('span', { class: 'dim', 'aria-hidden': 'true' }, '0:00'), iv = setInterval(() => { s.textContent = mmss(Math.floor((Date.now() - t0) / 1000)); }, 1000);
+function busy(text, ctl, since = Date.now()) {
+  const time = () => mmss(Math.floor((Date.now() - since) / 1000)), s = h('span', { class: 'dim', 'aria-hidden': 'true' }, time()), iv = setInterval(() => { s.textContent = time(); }, 1000);
   onLeave(() => clearInterval(iv));
   return h('div', { class: 'r', role: 'status' }, h('span', {}, text), s, btn(T('Остановить'), () => ctl.abort(), 'link'));
 }
 const record = (t, text, r, extra) => addAttempt({ task: t.id, title: t.title, text: text.slice(0, 4000), ...(r || {}), ...extra });
 
+// The check of the open task. It outlives a language switch, but not leaving the page.
+let marking = null;
+function startMarking(t, text) {
+  const c = marking = { id: t.id, ctl: new AbortController(), since: Date.now() };
+  c.done = sampler.then(s => s ? checkWriting(t, text, c.ctl.signal) : null).then(r => { c.r = r; record(t, text, r); }, e => { c.error = e; }).then(() => { c.over = true; });
+  return c;
+}
 function taskPage(id) {
   const t = TASK[id];
   if (!t) return tasksPage();
   const out = h('div', { class: 'v' }), box = h('div');
   let v = drafts[id] || {}, old = null;
-  const erase = btn(T('Очистить'), () => { const back = old; old = back ? null : v; v = back || {}; setDraft(id, back); out.replaceChildren(); draw(); }, 'link');
+  const erase = btn(T('Очистить'), () => { const back = old; old = back ? null : v; v = back || {}; setDraft(id, back); marking = null; out.replaceChildren(); draw(); }, 'link');
   const show = () => { erase.textContent = old ? T('Вернуть текст') : T('Очистить'); erase.hidden = !old && !hasText(t, v); };
   const draw = () => { box.replaceChildren(answerFields(t, v, x => { v = x; old = null; setDraft(id, hasText(t, x) ? x : null); show(); }, true)); show(); };
-  const next = () => h('div', { class: 'r' }, btn(T('Следующее задание'), () => { location.hash = 'task-' + byNeed(TASKS.filter(x => x.type === t.type && x.id !== id))[0].id; }, 'go'), btn(T('Исправить текст'), () => { out.replaceChildren(); $('textarea,input', box).focus(); }));
-  const go = btn(T('Проверить'), async () => {
-    if (!hasText(t, v)) return out.replaceChildren(h('p', { role: 'status' }, T('Сначала напишите ответ.')));
-    const text = textOf(t, v), ctl = new AbortController();
-    let left = false; onLeave(() => { left = true; ctl.abort(); });
-    go.disabled = true; out.replaceChildren(card(busy(T('Claude проверяет текст'), ctl)), skeleton());
-    if (!await sampler) {
-      if (left) return;
-      record(t, text); out.replaceChildren(card(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.')), selfCheck(), modelOf(t), next()));
-    } else try {
-      const r = await checkWriting(t, text, ctl.signal);
-      record(t, text, r);
-      if (left) return;
-      const [verdict, errors, corrected] = feedbackParts(t, r);
-      out.replaceChildren(card(verdict, next()), ...(errors ? [card(errors)] : []), card(corrected, modelOf(t)));
-      out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    } catch (e) {
-      if (left) return;
-      const m = failText(e); out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : []));
-    }
-    go.disabled = false;
-  }, 'go');
+  const next = () => h('div', { class: 'r' }, btn(T('Следующее задание'), () => { location.hash = 'task-' + byNeed(TASKS.filter(x => x.type === t.type && x.id !== id))[0].id; }, 'go'), btn(T('Исправить текст'), () => { marking = null; out.replaceChildren(); $('textarea,input', box).focus(); }));
+  const result = c => {
+    if (c.error) { const m = failText(c.error); return out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : [])); }
+    if (!c.r) return out.replaceChildren(card(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.')), selfCheck(), modelOf(t), next()));
+    const [verdict, errors, tips, corrected] = feedbackParts(t, c.r);
+    out.replaceChildren(card(verdict, next()), ...[errors, tips].filter(Boolean).map(x => card(x)), card(corrected, modelOf(t)));
+  };
+  const follow = async c => {
+    if (c.over) return result(c);
+    let left = false; onLeave(() => { left = true; if (!switching) c.ctl.abort(); });
+    go.disabled = true; out.replaceChildren(card(busy(T('Claude проверяет текст'), c.ctl, c.since)), skeleton());
+    await c.done;
+    if (left) return;
+    go.disabled = false; result(c);
+    if (c.r) out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const go = btn(T('Проверить'), () => hasText(t, v) ? follow(startMarking(t, textOf(t, v))) : out.replaceChildren(h('p', { role: 'status' }, T('Сначала напишите ответ.'))), 'go');
   draw();
   page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#tasks' }, T('Все задания')), h('h1', {}, titleOf(t)), h('p', { class: 'dim' }, T(ONE[t.type]), ' ', tagOf(t))), card(situation(t, true), h('div', {}, translation(t),
     h('details', {}, h('summary', {}, T('Подсказка: как начать предложения')), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s)))))), sourceNote(t)),
     card(box, h('div', { class: 'r' }, go, erase)), out);
+  if (switching && marking?.id === id) follow(marking); else marking = null;
 }
 
 /* ---------- mock exam ---------- */
@@ -132,6 +140,7 @@ function examRun() {
   const iv = setInterval(tick, 500); onLeave(() => clearInterval(iv));
   show(x.i); tick();
 }
+let examBusy = false;
 function examResult() {
   const x = exam, out = h('div'), body = h('div', { class: 'v' }), res = () => exam.res || {};
   const answered = x.ids.filter(id => hasText(TASK[id], x.ans[id])), todo = () => answered.filter(id => !res()[id]);
@@ -145,8 +154,8 @@ function examResult() {
         h('div', { class: 'v' }, situation(t, true), h('div', {}, translation(t)), sourceNote(t), a && h('div', { class: 'say' }, h('h3', {}, T('Ваш ответ')), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
   };
   const check = btn(T('Проверить ответы'), async () => {
-    const ctl = new AbortController(); let left = false; onLeave(() => { left = true; ctl.abort(); });
-    check.disabled = true;
+    const ctl = new AbortController(); let left = false; onLeave(() => { left = true; ctl.abort(); if (!switching) examBusy = false; });
+    check.disabled = examBusy = true;
     try {
       for (const id of todo()) {
         const t = TASK[id], text = textOf(t, x.ans[id]);
@@ -159,12 +168,13 @@ function examResult() {
       }
       out.replaceChildren(); check.hidden = true;
     } catch (e) { if (left) return; const m = failText(e); out.replaceChildren(m ? h('p', { class: 'low', role: 'status' }, m) : ''); }
-    check.disabled = false;
+    check.disabled = examBusy = false;
   }, 'go');
   check.hidden = !todo().length;
   const close = btn(T('Завершить'), () => { for (const id of todo()) record(TASK[id], textOf(TASK[id], x.ans[id]), null, { exam: x.start }); setExam(null); route(); });
   draw();
   page(h('h1', {}, T('Экзамен закончен')), card(body, out, h('div', { class: 'r' }, check, close)));
+  if (switching && examBusy) check.click(); // the interrupted text is checked again
   sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответы с образцами.'))); } });
 }
 
@@ -172,7 +182,7 @@ function examResult() {
 const parse = l => { const [k, a, b, c] = l.split('|'); return k === 'o' ? { k, a: a.split('/'), ru: b } : k === 'g' ? { k, q: a, a: b.split('/'), ru: c } : { k, q: a, a: b.split('/'), why: c }; };
 // Questions of a topic with the translation or rule in the current language.
 function questions(t) {
-  const list = t.rows.split('\n').map(parse);
+  const list = t.rows.split('\n').map((l, i) => ({ ...parse(l), key: t.id + i }));
   if (!isEn()) return list;
   const en = EN.DRILLS[t.id][1].split('\n');
   return list.map((d, i) => ({ ...d, [d.k === 'f' ? 'why' : 'ru']: en[i], q: d.q?.replace(/\(([^)]+)\)$/, (m, x) => EN.HINTS[x] ? `(${EN.HINTS[x]})` : m) }));
@@ -182,7 +192,7 @@ function drillsPage(id) {
   if (topic) return drillRun({ id, title: topicName(topic), topic, list: questions(topic) });
   if (id === 'mix') return drillRun({ id, title: T('Упражнения по всем темам'), list: TOPICS.flatMap(questions) });
   // The least corrected and oldest mistakes come first.
-  if (id === 'mine' && open.length) return drillRun({ id, title: T('Мои ошибки'), list: open.reverse().sort((a, b) => a.ok - b.ok).slice(0, 8).map(m => ({ k: 'f', q: m.wrong, a: [m.right], why: m.why, tag: m.tag, done: ok => markMistake(m, ok) })) });
+  if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), list: open.reverse().sort((a, b) => a.ok - b.ok).slice(0, 8).map(m => ({ k: 'f', q: m.wrong, a: [m.right, ...(m.more || [])], why: m.why, tag: m.tag, done: ok => markMistake(m, ok) })) });
   page(h('h1', {}, T('Упражнения')), h('p', {}, T('Короткая разминка: собрать предложение, вставить слово, исправить ошибку.')),
     h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, open.length ? T`Осталось исправить: ${open.length}. Ошибка уходит, когда вы дважды исправили её с первой попытки.` : mistakes().length ? T('Все ошибки исправлены.') : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
       open.length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Начать'))),
@@ -190,34 +200,43 @@ function drillsPage(id) {
       h('ul', { class: 'list' }, TOPICS.map(t => { const b = drillBest(t.id); return h('li', {}, h('a', { href: '#drills-' + t.id }, dot(topicDone(t.id) ? 'done' : b ? 'retry' : 'new'), h('b', {}, topicName(t)), h('span', {}, b ? T`${b.right} из ${b.total}` : plural(questions(t).length, 'вопрос', 'вопроса', 'вопросов')))); }))),
     h('p', { class: 'dim small' }, h('b', {}, T('Источник: ')), T('упражнения придуманы для этого приложения. На экзамене такого формата нет.')));
 }
+let run = null; // the drill on the screen: a language switch continues it
 function drillRun({ id, title, topic, list }) {
-  const start = shuffle(list).slice(0, 8), queue = [...start], bar = h('i'), box = h('div', { class: 'v' });
+  if (switching && run?.id === id) { const now = d => list.find(x => x.key && x.key === d.key) || d; run.queue = run.queue.map(now); }
+  else { const start = shuffle(list).slice(0, 8); run = { id, total: start.length, queue: start, n: 0, right: 0, now: {} }; }
+  const s = run, bar = h('i'), box = h('div', { class: 'v' });
   // A mistake in capitals or punctuation only is compared letter by letter.
   const same = (a, b, q) => q && norm(a) === norm(q) ? a.trim().replace(/[’‘`]/g, "'") === b.trim().replace(/[’‘`]/g, "'") : norm(a) === norm(b);
-  let n = 0, right = 0;
   const show = () => {
-    bar.style.width = n / queue.length * 100 + '%';
-    if (n === queue.length) {
-      addDrill(id, right, start.length);
-      const good = start.length - right <= DRILL_SLIPS, left = openMistakes().length;
-      box.replaceChildren(h('div', { class: 'verdict' }, ring(right, start.length, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? T('Тема засчитана') : T('Пока не засчитано')), h('p', { class: 'dim' }, T('Верно с первого раза.'), topic && !good && T(' Можно ошибиться не больше одного раза.')),
+    bar.style.width = s.n / s.queue.length * 100 + '%';
+    if (s.n === s.queue.length) {
+      if (!s.saved) { s.saved = true; addDrill(id, s.right, s.total); }
+      const good = s.total - s.right <= DRILL_SLIPS, left = openMistakes().length;
+      box.replaceChildren(h('div', { class: 'verdict' }, ring(s.right, s.total, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? T('Тема засчитана') : T('Пока не засчитано')), h('p', { class: 'dim' }, T('Верно с первого раза.'), topic && !good && T(' Можно ошибиться не больше одного раза.')),
         id === 'mine' && h('p', {}, left ? T`Осталось исправить: ${left}.` : T('Все ошибки исправлены.')))),
       h('div', { class: 'r' }, (id !== 'mine' || left > 0) && btn(T('Ещё раз'), route, 'go'), h('a', { class: 'btn', href: '#drills' }, T('Все темы'))));
       return;
     }
-    const d = queue[n], out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
+    const d = s.queue[s.n], now = s.now, out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
     let read, field;
+    const fill = a => d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? a[0].toUpperCase() + a.slice(1) : a) : a;
+    const reveal = () => {
+      const more = d.a.slice(1).map(fill);
+      box.querySelectorAll('.work button,.work input').forEach(b => { b.disabled = true; });
+      out.className = 'v s answer ' + (now.ok ? 'yes' : 'no');
+      out.replaceChildren(h('h3', { class: now.ok ? 'ok' : 'low' }, now.ok ? T('Верно') : T('Неверно')), h('p', { lang: 'nl' }, fill(d.a[0])),
+        ...(more.length ? [h('div', {}, h('p', { class: 'dim small' }, T('Можно и так:')), h('ul', { class: 'opts', lang: 'nl' }, more.map(x => h('li', {}, x))))] : []), h('p', { class: 'dim' }, say(d.ru || d.why)));
+      const go = btn(T('Дальше'), () => { s.n++; s.now = {}; show(); }, 'go'); nav.replaceChildren(go); if (!switching) go.focus();
+    };
     const check = () => {
       const val = read(); if (!val) return;
-      const ok = d.a.some(a => same(a, val, d.done && d.q)), full = d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? d.a[0][0].toUpperCase() + d.a[0].slice(1) : d.a[0]) : d.a[0];
-      if (n < start.length) { if (ok) right++; else queue.push(d); d.done?.(ok); }
-      box.querySelectorAll('.work button,.work input').forEach(b => { b.disabled = true; });
-      out.className = 'v s answer ' + (ok ? 'yes' : 'no');
-      out.replaceChildren(h('h3', { class: ok ? 'ok' : 'low' }, ok ? T('Верно') : T('Неверно')), h('p', { lang: 'nl' }, full), h('p', { class: 'dim' }, d.ru || d.why));
-      const go = btn(T('Дальше'), () => { n++; show(); }, 'go'); nav.replaceChildren(go); go.focus();
+      now.ok = d.a.some(a => same(a, val, d.done && d.q));
+      if (s.n < s.total) { if (now.ok) s.right++; else s.queue.push(d); d.done?.(now.ok); }
+      reveal();
     };
     if (d.k === 'o') {
-      const words = d.a[0].split(' '), picked = [words[0]], pool = shuffle(words.slice(1)), slot = h('div', { class: 'tiles slot', lang: 'nl' }), rest = h('div', { class: 'tiles', lang: 'nl' });
+      const words = d.a[0].split(' '), slot = h('div', { class: 'tiles slot', lang: 'nl' }), rest = h('div', { class: 'tiles', lang: 'nl' });
+      const picked = now.picked ??= [words[0]], pool = now.pool ??= shuffle(words.slice(1));
       const draw = () => {
         slot.replaceChildren(...picked.map((w, i) => i ? btn(w, () => { pool.push(...picked.splice(i, 1)); draw(); }) : h('button', { type: 'button', disabled: true }, w)));
         rest.replaceChildren(...pool.map((w, i) => btn(w, () => { picked.push(...pool.splice(i, 1)); draw(); })));
@@ -225,14 +244,14 @@ function drillRun({ id, title, topic, list }) {
       draw(); read = () => pool.length ? '' : picked.join(' ');
       field = h('div', { class: 'v' }, h('p', { class: 'dim' }, T('Соберите предложение')), h('p', { class: 'q' }, d.ru), slot, rest);
     } else {
-      const inp = h('input', { id: 'drill', lang: 'nl', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'q', 'aria-label': d.k === 'g' ? T('Пропущенное слово') : T('Исправленное предложение'), value: d.k === 'f' ? d.q : '', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } });
+      const inp = h('input', { id: 'drill', lang: 'nl', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'q', 'aria-label': d.k === 'g' ? T('Пропущенное слово') : T('Исправленное предложение'), value: now.val ?? (d.k === 'f' ? d.q : ''), oninput: () => { now.val = inp.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } });
       read = () => inp.value.trim();
       field = h('div', { class: 'v' }, h('p', { class: 'dim' }, d.k === 'g' ? T('Вставьте слово') : T('Исправьте ошибку') + (d.tag ? ': ' + T(d.tag) : '')), d.k === 'g' && h('p', { class: 'q', lang: 'nl' }, d.q), inp);
     }
     field.classList.add('work');
     nav.append(btn(T('Проверить'), check, 'go'));
     box.replaceChildren(h('div', { class: 'v fade' }, field, out, nav));
-    $('input', field)?.focus();
+    if (now.ok !== undefined) reveal(); else if (!switching) $('input', field)?.focus();
   };
   page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#drills' }, T('Все темы')), h('h1', {}, title)), card(h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box));
   show();
@@ -272,7 +291,6 @@ function notesPage() {
 const PAGES = { tasks: tasksPage, task: taskPage, exam: examPage, drills: drillsPage, errors: errorsPage, history: historyPage, notes: notesPage };
 function route() {
   cleanUp(); closeTip();
-  document.body.classList.toggle('home', !location.hash || location.hash === '#tasks');
   const [name, arg] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', errors: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
   PAGES[cur](arg);
@@ -288,7 +306,7 @@ function enter() {
 }
 showLang();
 const langs = segmented('Язык / Language', Object.entries(LANGS), lang, setLang);
-if (LANGS.en) $('#lang').append(langs.box);
+$('#lang').append(langs.box);
 addEventListener('hashchange', () => { route(); enter(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
 function boot(data) {
   if (data?.drafts) drafts = { ...data.drafts, ...drafts };

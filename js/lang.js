@@ -1,8 +1,7 @@
 // Interface language. Russian strings in the code are the keys of the English dictionary.
-// A server started before the English version does not serve js/en, then only Russian is offered.
-const LANGS = window.EN ? { ru: 'RU', en: 'EN' } : { ru: 'RU' };
+const LANGS = { ru: 'RU', en: 'EN' };
 // Without a saved choice: Russian for people who already used the app or have Russian in the browser.
-let lang = LANGS[LS.get('lang')] ? LS.get('lang') : !LANGS.en || attempts.length || Object.keys(drafts).length || (navigator.languages || []).some(l => l.startsWith('ru')) ? 'ru' : 'en';
+let lang = LANGS[LS.get('lang')] ? LS.get('lang') : attempts.length || Object.keys(drafts).length || (navigator.languages || []).some(l => l.startsWith('ru')) ? 'ru' : 'en';
 const isEn = () => lang === 'en';
 function T(s, ...v) {
   const key = Array.isArray(s) ? s.join('{}') : s;
@@ -18,8 +17,17 @@ function showLang() {
   document.title = T('Письмо А2');
   $('#nav').setAttribute('aria-label', T('Разделы'));
 }
+// Explanations by Claude are saved in both languages; older rows are plain strings.
+const say = x => typeof x === 'object' && x ? x[lang] || x.ru || x.en || '' : x || '';
+let switching = false; // pages keep their state while this is on
 function setLang(k) {
   if (k === lang) return;
+  const open = [...document.querySelectorAll('main details')].map(d => d.open), y = scrollY, root = document.documentElement;
   lang = k; LS.set('lang', k);
-  showLang(); retell(); note(noted); route();
+  showLang(); retell(); note(noted);
+  root.classList.add('still');
+  switching = true; route(); switching = false;
+  document.querySelectorAll('main details').forEach((d, i) => { d.open = !!open[i]; });
+  scrollTo(0, y);
+  setTimeout(() => root.classList.remove('still'), 60);
 }

@@ -49,7 +49,7 @@ Without Claude Code everything except the marking still works, and every task ha
     <td width="42%" valign="top">
       <b>The next step is always on top:</b> an open draft, a running exam or a new task.<br><br>
       The course has 58 steps: 49 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
-      The calendar shows how much you practised each day. Choose a week, a month, six months or a year, and click a day to see the details.
+      The calendar shows how much you practised each day. Choose the last 7 days, the last 30 days, 3 months, 6 months or a year, and click a day to see the details.
     </td>
   </tr>
 </table>
@@ -71,10 +71,10 @@ Without Claude Code everything except the marking still works, and every task ha
 <table>
   <tr>
     <td width="42%" valign="top">
-      <b>Each answer gets points per criterion,</b> a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
+      <b>Each answer gets points per criterion,</b> a list of all real mistakes with a one-line rule, better ways to say what is already correct, and your own text in correct Dutch. Each correction offers up to three versions.<br><br>
       The verdict says whether the task counts and which criterion is still too low.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, four corrected mistakes with explanations and the corrected text"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
   </tr>
 </table>
 
@@ -123,7 +123,7 @@ On a narrow screen the menu moves to the bottom. The bundled server answers only
 
 There is also a one-page cheat sheet with phrases and rules. Light and dark themes follow your system, and animations are off if your system asks for reduced motion. The answers in the screenshots are examples.
 
-On the first visit the app follows your browser: Russian if it is among your browser languages, otherwise English. Corrections that are already saved stay in the language they were written in.
+On the first visit the app follows your browser: Russian if it is among your browser languages, otherwise English. Corrections are saved in both languages; the ones made by an earlier version stay in the language they were written in.
 
 ## How the marking works
 
@@ -161,7 +161,7 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/translations.js` | Russian translations of tasks and model answers |
 | `js/drills.js` | Drills by topic |
 | `js/notes.js` | Cheat sheet |
-| `js/en/` | The same content and the interface in English |
+| `js/en-*.js` | The same content and the interface in English |
 | `js/lang.js` | Language choice and lookup of interface strings |
 | `js/core.js` | State, storage and the marking prompt |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
@@ -169,7 +169,7 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/ui.js` | Icons, switches, score ring and source notes |
 | `js/app.js` | Pages and navigation |
 
-Russian strings in the code are the keys of the English dictionary in `js/en/ui.js`. A new task, word or drill needs a row in both languages.
+Russian strings in the code are the keys of the English dictionary in `js/en-ui.js`. A new task, word or drill needs a row in both languages.
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
 

@@ -70,15 +70,15 @@ function streak(days, today) {
   while (total(days.get(dayKey(d)))) { n++; d = shift(d, -1); }
   return n;
 }
-const RANGES = { week: 'Неделя', month: 'Месяц', half: 'Полгода', year: 'Год' }, WEEKS = { half: 26, year: 53 };
+const RANGES = { week: 'Неделя', month: 'Месяц', quarter: '3 мес', half: 'Полгода', year: 'Год' }, WEEKS = { quarter: 13, half: 26, year: 53 };
 function activityCard() {
   const days = activityByDay(), today = shift(new Date(), 0), row = d => (d.getDay() + 6) % 7, body = h('div', { class: 'v m' });
   let range = RANGES[LS.get('range')] ? LS.get('range') : 'half';
   const tabs = segmented(T('Срок'), Object.entries(RANGES).map(([k, l]) => [k, T(l)]), range, k => { range = k; LS.set('range', k); draw(); });
   const run = streak(days, today), now = days.get(dayKey(today));
   function draw() {
-    const weeks = WEEKS[range], hint = T('Нажмите на день, чтобы увидеть, что вы делали.'), say = h('span', { class: 'dim small', role: 'status' }, hint);
-    const first = shift(today, weeks ? -row(today) - (weeks - 1) * 7 : range === 'month' ? -row(today) - 28 : -6);
+    const first = shift(today, WEEKS[range] ? -row(today) - (WEEKS[range] - 1) * 7 : range === 'month' ? -29 : -6), lead = row(first); // the month is the last 30 days
+    const weeks = range === 'month' ? Math.ceil((30 + lead) / 7) : WEEKS[range], hint = T('Нажмите на день, чтобы увидеть, что вы делали.'), say = h('span', { class: 'dim small', role: 'status' }, hint);
     const at = (e, r, c, span) => { e.style.gridArea = `${r} / ${c} / auto / ${span ? 'span ' + span : 'auto'}`; return e; };
     const short = (d, x) => d.toLocaleDateString(locale(), x).replace('.', '');
     const grid = h('div', { class: weeks ? 'cal' : 'cal days', role: 'group', 'aria-label': T('Активность по дням') }), cells = [], seen = { answers: 0, drills: 0 };
@@ -88,10 +88,10 @@ function activityCard() {
       const fit = Math.floor(room / weeks), step = fit < 11 ? 15 : Math.min(fit, 23), gap = step < 14 ? 2 : 3; // a narrow screen scrolls
       grid.style.setProperty('--cell', step - gap + 'px'); grid.style.setProperty('--gap', gap + 'px');
       if (step > 10) ['Пн', 'Ср', 'Пт'].forEach((x, i) => grid.append(at(h('span', { 'aria-hidden': 'true' }, T(x)), i * 2 + 2, 1)));
-      for (let c = 0; c < weeks - 2; c++) { const monday = shift(first, c * 7); if (monday.getDate() <= 7) grid.append(at(h('span', { 'aria-hidden': 'true' }, short(monday, { month: 'short' })), 1, c + 2, 3)); }
+      for (let c = 0; c < (range === 'month' ? weeks : weeks - 2); c++) { const monday = shift(first, c * 7 - lead); if (monday.getDate() <= 7) grid.append(at(h('span', { 'aria-hidden': 'true' }, short(monday, { month: 'short' })), 1, c + 2, 3)); }
     } else for (let i = 0; i < 7; i++) grid.append(h('span', { 'aria-hidden': 'true' }, short(shift(first, i), { weekday: 'short' })));
     for (let d = first; d <= today; d = shift(d, 1)) {
-      const info = days.get(dayKey(d)), text = `${when(d)}: ${dayText(info)}`, c = Math.floor(cells.length / 7);
+      const info = days.get(dayKey(d)), text = `${when(d)}: ${dayText(info)}`, c = Math.floor((cells.length + (weeks ? lead : 0)) / 7);
       const e = h('button', { type: 'button', class: 'l' + level(total(info)), tabindex: -1, 'aria-label': text, onclick: () => { say.textContent = text; } }, !weeks && String(d.getDate()));
       if (weeks) at(e, row(d) + 2, 2 + c);
       e.style.setProperty('--c', c);
