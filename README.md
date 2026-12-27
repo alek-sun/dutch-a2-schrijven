@@ -44,10 +44,10 @@ Without Claude Code everything except the marking still works, and every task ha
 
 <table>
   <tr>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 34 percent, a calendar of daily activity and a list of tasks with their points"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 24 percent, a calendar of daily activity and a list of tasks with their points"></picture></td>
     <td width="42%" valign="top">
       <b>The next step is always on top:</b> an open draft, a running exam or a new task.<br><br>
-      The course has 41 steps: 32 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
+      The course has 58 steps: 49 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
       The calendar shows how much you practised each day. Click a day to see the details.
     </td>
   </tr>
@@ -58,7 +58,7 @@ Without Claude Code everything except the marking still works, and every task ha
 <table>
   <tr>
     <td width="42%" valign="top">
-      <b>32 tasks</b> in the four exam formats: emails, notes, short texts and forms.<br><br>
+      <b>49 tasks</b> in the four exam formats: emails, notes, short texts and forms. Every task names its source.<br><br>
       Each answer gets points per criterion, a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
       Click any word or phrase in a task to see what it means. A full translation with notes is one click away, and every task has sentence starters.
     </td>
@@ -111,6 +111,16 @@ The criteria and maximum points follow the public DUO marking models for Schrijv
 
 The points are an estimate by a language model. They can be wrong, and they do not predict your exam result.
 
+## Where the tasks come from
+
+Real A2 exams are [kept secret](https://www.inburgeren.nl/examen-doen/regels-voor-het-examen.jsp), so none of them are used here.
+
+- **12 tasks** follow the format of the three public [DUO practice exams](https://www.inburgeren.nl/examen-doen/oefenen.jsp), with new situations and texts. They have a DUO label.
+- **5 tasks** take their theme from exercises on training sites.
+- **32 tasks** and all drills are made up for this app.
+
+Each task page links to the exact practice exam or site.
+
 ## Your data
 
 - **Answers, points and drill results** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
@@ -134,10 +144,11 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/core.js` | State, storage and the marking prompt |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
 | `js/progress.js` | Next step, course progress and activity calendar |
+| `js/ui.js` | Icons, switches, score ring and source notes |
 | `js/app.js` | Pages and navigation |
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
 
 ## License and disclaimer
 
-[MIT](LICENSE). All tasks are original. This is an independent project, not connected to DUO or the official exam.
+[MIT](LICENSE). All texts are original. This is an independent project, not connected to DUO or the official exam.
