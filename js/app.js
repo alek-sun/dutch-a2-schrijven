@@ -74,7 +74,7 @@ function taskPage(id) {
     go.disabled = true; out.replaceChildren(busy('Claude проверяет текст', ctl));
     if (!await sampler) {
       if (left) return;
-      record(t, text); out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает на странице claude.ai. Здесь сверьте ответ сами.'), selfCheck(), modelOf(t), next());
+      record(t, text); out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.'), selfCheck(), modelOf(t), next());
     } else try {
       const r = await checkWriting(t, text, ctl.signal);
       record(t, text, r);
@@ -154,7 +154,7 @@ function examResult() {
   const close = btn('Завершить', () => { for (const id of todo()) record(TASK[id], textOf(TASK[id], x.ans[id]), null, { exam: x.start }); setExam(null); route(); });
   draw();
   page(h('h1', {}, 'Экзамен закончен'), body, out, h('div', { class: 'r' }, check, close));
-  sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает на странице claude.ai. Здесь сверьте ответы с образцами.')); } });
+  sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответы с образцами.')); } });
 }
 
 /* ---------- drills ---------- */

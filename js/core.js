@@ -34,7 +34,7 @@ function setDraft(id, v) { if (v) drafts[id] = v; else delete drafts[id]; LS.set
 function setExam(v) { exam = v; LS.set('exam', exam); snap(); }
 
 const LOCAL_ONLY = 'История сохраняется только в этом браузере.';
-let log = null, syncing = false; // `log`: private collection in the viewer's account
+let log = null, syncing = false; // `log`: private collection in the viewer's account, or the file of server.py
 function keep() { LS.set('attempts', attempts); LS.set('gone', gone); }
 async function sync() {
   if (!log || syncing) return;
@@ -63,20 +63,41 @@ function dropAttempt(id) { attempts = attempts.filter(a => a.id !== id); gone.pu
 
 /* ---------- platform ---------- */
 const use = async name => { try { return await window.claude?.use(name) ?? null; } catch { return null; } };
-const sampler = use('sample');
+async function api(method, path, body, signal) {
+  let res;
+  try { res = await fetch('api/' + path, { method, signal, headers: body && { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); }
+  catch { throw { code: signal?.aborted ? 'cancelled' : 'offline' }; }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data) throw data?.code ? data : { code: 'failed' };
+  return data;
+}
+// History rows when the page is opened through server.py, otherwise null.
+const local = !window.claude && ['localhost', '127.0.0.1'].includes(location.hostname) ? api('GET', 'attempts').catch(() => null) : Promise.resolve(null);
+const sampler = window.claude ? use('sample') : local.then(rows => rows && { json: (prompt, { signal }) => api('POST', 'check', { prompt }, signal) });
+function merge(saved, partial) {
+  saved = saved.filter(a => !gone.includes(a.id));
+  const mine = attempts.filter(a => a.p), ids = new Set(mine.map(a => a.id));
+  // An incomplete list drops nothing.
+  const rest = partial ? attempts.filter(a => !a.p && !saved.some(s => s.id === a.id)) : [];
+  attempts = [...mine, ...rest, ...saved.filter(a => !ids.has(a.id))].sort((a, b) => b.at - a.at);
+  keep();
+}
 async function connect(changed) {
+  const rows = await local;
+  if (rows) {
+    merge(rows);
+    log = { doc: id => ({ set: row => api('PUT', 'attempts/' + id, row), delete: () => api('DELETE', 'attempts/' + id) }) };
+    changed();
+    return sync();
+  }
   const [db, user] = await Promise.all([use('db'), use('user')]);
   const id = db && await user?.id();
   if (!id) return note(LOCAL_ONLY);
   const col = db.collection(`data/users/${id}/lists/attempts`);
   try {
     const q = await col.orderBy('at', 'desc').limit(300).get();
-    const saved = q.docs.map(d => JSON.parse(JSON.stringify(d.data()))).filter(a => !gone.includes(a.id));
-    const mine = attempts.filter(a => a.p), ids = new Set(mine.map(a => a.id));
-    // A cached answer can be incomplete, so nothing is dropped on it.
-    const rest = q.metadata?.fromCache ? attempts.filter(a => !a.p && !saved.some(s => s.id === a.id)) : [];
-    attempts = [...mine, ...rest, ...saved.filter(a => !ids.has(a.id))].sort((a, b) => b.at - a.at);
-    keep(); log = col; changed(); sync();
+    merge(q.docs.map(d => JSON.parse(JSON.stringify(d.data()))), q.metadata?.fromCache);
+    log = col; changed(); sync();
   } catch { note(LOCAL_ONLY); }
 }
 
@@ -137,5 +158,11 @@ Reply with only a JSON object:
 const failText = e => ({
   cancelled: '', not_granted: 'Проверка через Claude не разрешена для этой страницы.', sampling_disabled: 'Claude недоступен для этого аккаунта.',
   rate_limited: e?.reason === 'usage_limit' ? 'Закончился лимит подписки Claude. Текст сохранён, проверьте его позже.' : 'Слишком много запросов подряд. Подождите минуту и попробуйте снова.',
-  session_expired: 'Нужно снова войти в Claude.', invalid_json: 'Разбор пришёл неполным. Нажмите «Проверить» ещё раз.'
+  session_expired: 'Нужно снова войти в Claude.',
+  usage_limit: 'Закончился лимит Claude. Текст сохранён, проверьте его позже.',
+  offline: 'Локальный сервер не отвечает. Текст сохранён. Запустите server.py и попробуйте снова.',
+  no_cli: 'Не найден Claude Code: проверка на этом компьютере работает через него.',
+  cli_login: 'Claude Code не вошёл в аккаунт. Запустите claude в Терминале, войдите и попробуйте снова.',
+  timeout: 'Claude не ответил за две минуты. Текст сохранён, попробуйте ещё раз.',
+  invalid_json: 'Разбор пришёл неполным. Нажмите «Проверить» ещё раз.'
 })[e?.code] ?? 'Проверка не удалась. Текст сохранён, попробуйте ещё раз.';
