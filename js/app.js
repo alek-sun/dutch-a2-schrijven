@@ -1,0 +1,257 @@
+// Pages and routing.
+const NAV = [['tasks', 'Задания'], ['exam', 'Экзамен'], ['drills', 'Упражнения'], ['errors', 'Ошибки'], ['history', 'История'], ['notes', 'Шпаргалка']];
+const EXAM_MIN = 40;
+const leave = [];
+const onLeave = f => leave.push(f);
+const cleanUp = () => leave.splice(0).forEach(f => f());
+const page = (...kids) => $('#app').replaceChildren(h('div', { class: 'v' }, kids));
+const lastOf = id => attempts.find(a => a.task === id);
+// Tasks never done come first, then the ones done longest ago.
+const byNeed = list => shuffle(list).sort((a, b) => (lastOf(a.id)?.at || 0) - (lastOf(b.id)?.at || 0));
+const scoreText = a => a.scores ? `${sum(a.scores)} из ${maxOf(TASK[a.task])}` : 'без оценки';
+const when = at => new Date(at).toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+
+/* ---------- tasks ---------- */
+function tasksPage() {
+  let type = LS.get('type', 'mail');
+  const done = TASKS.filter(t => lastOf(t.id)).length, tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Тип задания' }), list = h('ul', { class: 'list' });
+  const draw = () => {
+    tabs.replaceChildren(...Object.entries(TYPE).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === type), onclick: () => { type = k; LS.set('type', k); draw(); } }, l)));
+    list.replaceChildren(...TASKS.filter(t => t.type === type).map(t => { const a = lastOf(t.id); return h('li', {}, h('a', { href: '#task-' + t.id }, h('b', {}, t.title), h('span', {}, a ? scoreText(a) : drafts[t.id] ? 'черновик' : ''))); }));
+  };
+  draw();
+  page(h('h1', {}, 'Письмо на экзамене А2'),
+    h('div', { class: 'r' }, h('a', { class: 'btn go', href: '#task-' + byNeed(TASKS)[0].id }, 'Начать задание'), h('span', { class: 'dim' }, `Сделано ${done} из ${TASKS.length}`)),
+    h('div', {}, tabs, list));
+}
+const situation = t => h('div', { class: 'sit' }, h('p', { lang: 'nl' }, t.sit), h('ul', { lang: 'nl' }, t.points.map(p => h('li', {}, p))));
+function answerFields(t, val, onChange) {
+  const v = { ...val }, set = (k, x) => { v[k] = x; onChange({ ...v }); };
+  const common = { lang: 'nl', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', autocomplete: 'off' };
+  if (t.fields) return h('div', { class: 'fields' },
+    t.fields.map((f, i) => h('label', { class: f.open && 'wide' }, h('span', { lang: 'nl' }, f.l),
+      h(f.open ? 'textarea' : 'input', { ...common, id: `a-${t.id}-${i}`, class: f.open && 'few', value: v['f' + i] || '', oninput: e => set('f' + i, e.target.value) }))),
+    h('p', { class: 'dim small wide' }, 'Личные данные можно придумать.'));
+  const words = h('span', { class: 'dim small', 'aria-live': 'off' });
+  const count = () => { const n = (v.text || '').trim().split(/\s+/).filter(Boolean).length; words.textContent = n ? plural(n, 'слово', 'слова', 'слов') : '\u00a0'; };
+  count();
+  return h('label', {}, h('span', { lang: t.open && 'nl' }, t.open || 'Ваш текст'), h('textarea', { ...common, id: 'a-' + t.id, value: v.text || '', oninput: e => { set('text', e.target.value); count(); } }), words);
+}
+const modelOf = t => h('details', {}, h('summary', {}, 'Образец ответа'), h('p', { class: 'pre', lang: 'nl' }, t.model));
+function feedback(t, r) {
+  const low = keysOf(t).filter(k => r.scores[k] < BASE[k]);
+  return h('div', { class: 'v' },
+    h('div', { class: 'v s' }, h('p', { class: 'big' }, `${sum(r.scores)} из ${maxOf(t)}`),
+      h('p', { class: 'dim small' }, low.length ? 'Красным отмечены критерии ниже уровня, который выделен в модели DUO.' : 'Все критерии не ниже уровня, который выделен в модели DUO.')),
+    h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, LABEL[k]), h('span', { class: low.includes(k) && 'low' }, `${r.scores[k]} из ${MAX[k]}`)])),
+    r.summary && h('p', {}, r.summary),
+    r.missing?.length ? h('div', {}, h('h3', {}, 'Не хватает'), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, m)))) : null,
+    r.errors?.length ? h('div', {}, h('h3', {}, 'Что исправить'), r.errors.map(errorRow)) : null,
+    r.corrected && h('div', { class: 'say' }, h('h3', {}, 'Ваш текст без ошибок'), h('p', { class: 'pre', lang: 'nl' }, r.corrected)));
+}
+const errorRow = e => h('div', { class: 'err' }, h('p', { lang: 'nl' }, h('del', {}, e.wrong), ' → ', h('ins', {}, e.right)), h('p', { class: 'dim small' }, e.why));
+const selfCheck = () => h('div', { class: 'v s' }, h('h3', {}, 'Проверьте себя'), h('ul', { class: 'rules' }, NOTES.at(-1).text.split('\n').map(x => h('li', {}, x))));
+function busy(text, ctl) {
+  const t0 = Date.now(), s = h('span', { class: 'dim', 'aria-hidden': 'true' }, '0:00'), iv = setInterval(() => { s.textContent = mmss(Math.floor((Date.now() - t0) / 1000)); }, 1000);
+  onLeave(() => clearInterval(iv));
+  return h('div', { class: 'r', role: 'status' }, h('span', {}, text), s, btn('Остановить', () => ctl.abort(), 'link'));
+}
+const record = (t, text, r, extra) => addAttempt({ task: t.id, title: t.title, text: text.slice(0, 4000), ...(r || {}), ...extra });
+
+function taskPage(id) {
+  const t = TASK[id];
+  if (!t) return tasksPage();
+  const out = h('div', { class: 'v' }), box = h('div');
+  let v = drafts[id] || {}, old = null;
+  const erase = btn('Очистить', () => { const back = old; old = back ? null : v; v = back || {}; setDraft(id, back); out.replaceChildren(); draw(); }, 'link');
+  const show = () => { erase.textContent = old ? 'Вернуть текст' : 'Очистить'; erase.hidden = !old && !hasText(t, v); };
+  const draw = () => { box.replaceChildren(answerFields(t, v, x => { v = x; old = null; setDraft(id, hasText(t, x) ? x : null); show(); })); show(); };
+  const next = () => h('div', { class: 'r' }, btn('Следующее задание', () => { location.hash = 'task-' + byNeed(TASKS.filter(x => x.type === t.type && x.id !== id))[0].id; }, 'go'), btn('Исправить текст', () => { out.replaceChildren(); $('textarea,input', box).focus(); }));
+  const go = btn('Проверить', async () => {
+    if (!hasText(t, v)) return out.replaceChildren(h('p', { role: 'status' }, 'Сначала напишите ответ.'));
+    const text = textOf(t, v), ctl = new AbortController();
+    let left = false; onLeave(() => { left = true; ctl.abort(); });
+    go.disabled = true; out.replaceChildren(busy('Claude проверяет текст', ctl));
+    if (!await sampler) {
+      if (left) return;
+      record(t, text); out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает на странице claude.ai. Здесь сверьте ответ сами.'), selfCheck(), modelOf(t), next());
+    } else try {
+      const r = await checkWriting(t, text, ctl.signal);
+      record(t, text, r);
+      if (left) return;
+      out.replaceChildren(feedback(t, r), modelOf(t), next());
+      out.scrollIntoView({ block: 'start' });
+    } catch (e) {
+      if (left) return;
+      const m = failText(e); out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : []));
+    }
+    go.disabled = false;
+  }, 'go');
+  draw();
+  page(h('div', { class: 'v s' }, h('p', { class: 'dim' }, ONE[t.type]), h('h1', {}, t.title)), situation(t),
+    h('details', {}, h('summary', {}, 'Подсказка: как начать предложения'), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, s)))),
+    box, h('div', { class: 'r' }, go, erase), out);
+}
+
+/* ---------- mock exam ---------- */
+function examPage() {
+  if (exam) return exam.done ? examResult() : examRun();
+  page(h('h1', {}, 'Пробный экзамен'),
+    h('p', {}, `4 задания, ${EXAM_MIN} минут, без подсказок. К прошлым заданиям можно возвращаться. Если закрыть страницу, время продолжит идти.`),
+    h('div', {}, btn('Начать экзамен', () => { setExam({ ids: shuffle(Object.keys(TYPE)).map(k => byNeed(TASKS.filter(t => t.type === k))[0].id), i: 0, start: Date.now(), ans: {} }); route(); }, 'go')),
+    h('p', { class: 'dim small' }, 'На настоящем экзамене пишут ручкой на бумаге. Попробуйте хотя бы раз написать ответы от руки. ', h('a', { href: 'https://www.inburgeren.nl/examen-doen/oefenen.jsp' }, 'Официальные пробные экзамены DUO')));
+}
+function examRun() {
+  const x = exam, end = x.start + EXAM_MIN * 6e4, clock = h('span', { class: 'clock', role: 'timer' }), tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Задания' }), box = h('div', { class: 'v' });
+  const finish = () => { cleanUp(); setExam({ ...exam, done: Date.now() }); route(); };
+  const tick = () => { const s = (end - Date.now()) / 1000; clock.textContent = mmss(s); clock.classList.toggle('low', s < 300); if (s <= 0) finish(); };
+  const isDone = id => hasText(TASK[id], exam.ans[id]);
+  const drawTabs = () => tabs.replaceChildren(...x.ids.map((id, n) => h('button', { type: 'button', 'aria-pressed': String(n === exam.i), onclick: () => show(n) }, `Задание ${n + 1}${isDone(id) ? ' ✓' : ''}`)));
+  const show = i => {
+    setExam({ ...exam, i }); drawTabs();
+    const t = TASK[x.ids[i]], nav = h('div', { class: 'r' });
+    const ask = () => { const n = x.ids.filter(id => !isDone(id)).length; nav.replaceChildren(h('span', {}, n ? `Без ответа: ${n}. Закончить?` : 'Закончить экзамен?'), btn('Да, закончить', finish, 'go'), btn('Вернуться', drawNav)); };
+    const drawNav = () => nav.replaceChildren(i < 3 ? btn('Следующее задание', () => show(i + 1), 'go') : btn('Закончить экзамен', ask, 'go'), ...(i < 3 ? [btn('Закончить раньше', ask, 'link')] : []));
+    drawNav();
+    box.replaceChildren(h('p', { class: 'dim' }, ONE[t.type]), situation(t), answerFields(t, exam.ans[t.id], v => { const was = isDone(t.id); setExam({ ...exam, ans: { ...exam.ans, [t.id]: v } }); if (was !== isDone(t.id)) drawTabs(); }), nav);
+    scrollTo(0, 0);
+  };
+  if (Date.now() >= end) return finish();
+  page(h('div', { class: 'r b' }, h('h1', {}, 'Экзамен'), clock), tabs, box);
+  const iv = setInterval(tick, 500); onLeave(() => clearInterval(iv));
+  show(x.i); tick();
+}
+function examResult() {
+  const x = exam, out = h('div'), body = h('div', { class: 'v' }), res = () => exam.res || {};
+  const answered = x.ids.filter(id => hasText(TASK[id], x.ans[id])), todo = () => answered.filter(id => !res()[id]);
+  const total = x.ids.reduce((a, id) => a + maxOf(TASK[id]), 0), base = x.ids.reduce((a, id) => a + keysOf(TASK[id]).reduce((b, k) => b + BASE[k], 0), 0);
+  const draw = () => {
+    const got = Object.values(res()).reduce((a, r) => a + sum(r.scores), 0);
+    body.replaceChildren(
+      answered.length && !todo().length ? h('div', { class: 'v s' }, h('p', { class: 'big' }, `${got} из ${total}`), h('p', { class: 'dim small' }, `Уровень, выделенный в модели DUO по всем критериям, даёт ${base}. Это ориентир, а не проходной балл.`))
+        : h('p', {}, answered.length ? `Ответов: ${answered.length} из 4. Проверено: ${Object.keys(res()).length}.` : 'Ответов нет.'),
+      h('ul', { class: 'list' }, x.ids.map((id, n) => { const t = TASK[id], r = res()[id], a = answered.includes(id); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, `${n + 1}. ${t.title}`), h('span', {}, r ? `${sum(r.scores)} из ${maxOf(t)}` : a ? 'не проверено' : 'нет ответа')),
+        h('div', { class: 'v' }, situation(t), a && h('div', { class: 'say' }, h('h3', {}, 'Ваш ответ'), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
+  };
+  const check = btn('Проверить ответы', async () => {
+    const ctl = new AbortController(); let left = false; onLeave(() => { left = true; ctl.abort(); });
+    check.disabled = true;
+    try {
+      for (const id of todo()) {
+        const t = TASK[id], text = textOf(t, x.ans[id]);
+        out.replaceChildren(busy('Claude проверяет: ' + t.title.toLowerCase(), ctl));
+        const r = await checkWriting(t, text, ctl.signal);
+        record(t, text, r, { exam: x.start });
+        setExam({ ...exam, res: { ...res(), [id]: r } });
+        if (left) return;
+        draw();
+      }
+      out.replaceChildren(); check.hidden = true;
+    } catch (e) { if (left) return; const m = failText(e); out.replaceChildren(m ? h('p', { class: 'low', role: 'status' }, m) : ''); }
+    check.disabled = false;
+  }, 'go');
+  check.hidden = !todo().length;
+  const close = btn('Завершить', () => { for (const id of todo()) record(TASK[id], textOf(TASK[id], x.ans[id]), null, { exam: x.start }); setExam(null); route(); });
+  draw();
+  page(h('h1', {}, 'Экзамен закончен'), body, out, h('div', { class: 'r' }, check, close));
+  sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, 'Проверка через Claude работает на странице claude.ai. Здесь сверьте ответы с образцами.')); } });
+}
+
+/* ---------- drills ---------- */
+const parse = l => { const [k, a, b, c] = l.split('|'); return k === 'o' ? { k, a: a.split('/'), ru: b } : k === 'g' ? { k, q: a, a: b.split('/'), ru: c } : { k, q: a, a: b.split('/'), why: c }; };
+function drillsPage(id) {
+  const topic = TOPICS.find(t => t.id === id);
+  if (topic || id === 'mix') return drillRun(topic);
+  page(h('h1', {}, 'Упражнения'), h('p', {}, 'Короткая разминка: собрать предложение, вставить слово, исправить ошибку.'),
+    h('div', {}, h('a', { class: 'btn go', href: '#drills-mix' }, 'Восемь вопросов по всем темам')),
+    h('ul', { class: 'list' }, TOPICS.map(t => h('li', {}, h('a', { href: '#drills-' + t.id }, h('b', {}, t.ru), h('span', {}, plural(t.rows.split('\n').length, 'вопрос', 'вопроса', 'вопросов')))))));
+}
+function drillRun(topic) {
+  const start = shuffle((topic ? [topic] : TOPICS).flatMap(t => t.rows.split('\n')).map(parse)).slice(0, 8), queue = [...start], bar = h('i'), box = h('div', { class: 'v' });
+  let n = 0, right = 0;
+  const show = () => {
+    bar.style.width = n / queue.length * 100 + '%';
+    if (n === queue.length) {
+      box.replaceChildren(h('p', { class: 'big' }, `${right} из ${start.length}`), h('p', { class: 'dim' }, 'Верно с первого раза.'), h('div', { class: 'r' }, btn('Ещё раз', route, 'go'), h('a', { class: 'btn', href: '#drills' }, 'Все темы')));
+      return;
+    }
+    const d = queue[n], out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
+    let read, field;
+    const check = () => {
+      const val = read(); if (!val) return;
+      const ok = d.a.some(a => norm(a) === norm(val)), full = d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? d.a[0][0].toUpperCase() + d.a[0].slice(1) : d.a[0]) : d.a[0];
+      if (n < start.length) { if (ok) right++; else queue.push(d); }
+      box.querySelectorAll('.work button,.work input').forEach(b => { b.disabled = true; });
+      out.replaceChildren(h('h3', { class: ok ? null : 'low' }, ok ? 'Верно' : 'Неверно'), h('p', { lang: 'nl' }, full), h('p', { class: 'dim' }, d.ru || d.why));
+      const go = btn('Дальше', () => { n++; show(); }, 'go'); nav.replaceChildren(go); go.focus();
+    };
+    if (d.k === 'o') {
+      const words = d.a[0].split(' '), picked = [words[0]], pool = shuffle(words.slice(1)), slot = h('div', { class: 'tiles slot', lang: 'nl' }), rest = h('div', { class: 'tiles', lang: 'nl' });
+      const draw = () => {
+        slot.replaceChildren(...picked.map((w, i) => i ? btn(w, () => { pool.push(...picked.splice(i, 1)); draw(); }) : h('button', { type: 'button', disabled: true }, w)));
+        rest.replaceChildren(...pool.map((w, i) => btn(w, () => { picked.push(...pool.splice(i, 1)); draw(); })));
+      };
+      draw(); read = () => pool.length ? '' : picked.join(' ');
+      field = h('div', { class: 'v' }, h('p', { class: 'dim' }, 'Соберите предложение'), h('p', { class: 'q' }, d.ru), slot, rest);
+    } else {
+      const inp = h('input', { id: 'drill', lang: 'nl', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'q', 'aria-label': d.k === 'g' ? 'Пропущенное слово' : 'Исправленное предложение', value: d.k === 'f' ? d.q : '', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } });
+      read = () => inp.value.trim();
+      field = h('div', { class: 'v' }, h('p', { class: 'dim' }, d.k === 'g' ? 'Вставьте слово' : 'Исправьте ошибку'), d.k === 'g' && h('p', { class: 'q', lang: 'nl' }, d.q), inp);
+    }
+    field.classList.add('work');
+    nav.append(btn('Проверить', check, 'go'));
+    box.replaceChildren(field, out, nav);
+    $('input', field)?.focus();
+  };
+  page(h('div', { class: 'v s' }, h('a', { href: '#drills' }, 'Все темы'), h('h1', {}, topic ? topic.ru : 'Упражнения по всем темам')), h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box);
+  show();
+}
+
+/* ---------- errors, history, cheat sheet ---------- */
+function errorsPage() {
+  const groups = {}, seen = new Set();
+  for (const a of attempts) for (const e of a.errors || []) {
+    const key = a.task + norm(e.wrong) + '>' + norm(e.right);
+    if (seen.has(key)) continue; // the same mistake in a re-checked text counts once
+    seen.add(key); (groups[e.tag] ??= []).push(e);
+  }
+  const list = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+  page(h('h1', {}, 'Мои ошибки'), list.length
+    ? [h('p', {}, 'Сверху темы, где ошибок больше всего.'), h('ul', { class: 'list' }, list.map(([tag, es]) => { const t = TOPICS.find(x => x.tags.includes(tag)); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, tag[0].toUpperCase() + tag.slice(1)), h('span', {}, plural(es.length, 'ошибка', 'ошибки', 'ошибок'))), h('div', { class: 'v' }, h('div', {}, es.slice(0, 12).map(errorRow)), t && h('div', {}, h('a', { class: 'btn', href: '#drills-' + t.id }, 'Потренировать'))))); }))]
+    : [h('p', {}, 'Здесь соберутся ошибки из проверенных текстов. Пока их нет.'), h('div', {}, h('a', { class: 'btn go', href: '#task-' + byNeed(TASKS)[0].id }, 'Начать задание'))]);
+}
+function historyPage() {
+  const marked = attempts.filter(a => a.scores && TASK[a.task]), pct = l => Math.round(l.reduce((s, a) => s + sum(a.scores) / maxOf(TASK[a.task]), 0) / l.length * 100);
+  page(h('h1', {}, 'История'), attempts.length
+    ? [marked.length > 0 && h('p', {}, `Последние ответы (${Math.min(5, marked.length)}): в среднем ${pct(marked.slice(0, 5))}% баллов.` + (marked.length > 5 ? ` До этого: ${pct(marked.slice(5))}%.` : '')),
+      h('ul', { class: 'list' }, attempts.filter(a => TASK[a.task]).map(a => {
+        const t = TASK[a.task], del = h('div', { class: 'r' }), ask = () => del.replaceChildren(btn('Удалить', () => { del.replaceChildren(h('span', {}, 'Удалить без возможности вернуть?'), btn('Да, удалить', () => { dropAttempt(a.id); historyPage(); }), btn('Оставить', ask)); }, 'link'));
+        ask();
+        return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, t.title), h('span', {}, `${when(a.at)}${a.exam ? ', экзамен' : ''}, ${scoreText(a)}`)),
+          h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), a.scores && feedback(t, a), h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, 'Открыть задание'), del))));
+      }))]
+    : [h('p', {}, 'Здесь будут ваши ответы с баллами и исправлениями.'), h('div', {}, h('a', { class: 'btn go', href: '#task-' + byNeed(TASKS)[0].id }, 'Начать задание'))]);
+}
+function notesPage() {
+  page(h('h1', {}, 'Шпаргалка'), NOTES.map(n => h('section', { class: 'v s' }, h('h2', {}, n.t), n.rows
+    ? h('dl', { class: 'pairs' }, n.rows.split('\n').flatMap(l => { const [nl, ru] = l.split('|'); return [h('dt', { lang: 'nl' }, nl), h('dd', { class: 'dim' }, ru)]; }))
+    : h('ul', { class: 'rules' }, n.text.split('\n').map(l => h('li', {}, rich(l)))))));
+}
+
+/* ---------- routing ---------- */
+const PAGES = { tasks: tasksPage, task: taskPage, exam: examPage, drills: drillsPage, errors: errorsPage, history: historyPage, notes: notesPage };
+function route() {
+  cleanUp();
+  const [name, arg] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
+  $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': (cur === 'task' ? 'tasks' : cur) === k && 'page' }, l)));
+  PAGES[cur](arg);
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
+function boot(data) {
+  if (data?.drafts) drafts = { ...data.drafts, ...drafts };
+  if (data?.exam && !exam) exam = data.exam;
+  route();
+  // Redraw only pages that show saved answers and hold no typing.
+  connect(() => { if (/^#?(tasks|errors|history)?$/.test(location.hash)) route(); });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
