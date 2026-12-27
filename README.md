@@ -16,6 +16,7 @@ Write an answer, get marks and corrections, repeat what went wrong.</p>
   <a href="#start">Start</a> ·
   <a href="#whats-inside">What's inside</a> ·
   <a href="#how-the-marking-works">Marking</a> ·
+  <a href="#where-the-tasks-come-from">Sources</a> ·
   <a href="#your-data">Your data</a> ·
   <a href="#development">Development</a>
 </p>
@@ -53,14 +54,25 @@ Without Claude Code everything except the marking still works, and every task ha
   </tr>
 </table>
 
-### Marks and corrections in seconds
+### Tasks you can understand
 
 <table>
   <tr>
     <td width="42%" valign="top">
       <b>49 tasks</b> in the four exam formats: emails, notes, short texts and forms. Every task names its source.<br><br>
-      Each answer gets points per criterion, a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
-      Click any word or phrase in a task to see what it means. A full translation with notes is one click away, and every task has sentence starters.
+      Click any word or underlined phrase to see what it means. A full translation with notes is one click away, and every task has sentence starters.
+    </td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="Task page: an email to move an appointment, an open explanation of the phrase Geef een reden, and a link to the DUO practice exam it is modelled on"></picture></td>
+  </tr>
+</table>
+
+### Marks and corrections in seconds
+
+<table>
+  <tr>
+    <td width="42%" valign="top">
+      <b>Each answer gets points per criterion,</b> a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
+      The verdict says whether the task counts and which criterion is still too low.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, five corrected mistakes with explanations and the corrected text"></picture></td>
   </tr>
@@ -103,7 +115,13 @@ Without Claude Code everything except the marking still works, and every task ha
   </tr>
 </table>
 
-There is also a one-page cheat sheet with phrases and rules. Light and dark themes follow your system. The answers in the screenshots are examples.
+### Fits a narrow screen
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.png"><img src="docs/screenshots/phone-light.png" alt="Three narrow screens with a bottom menu: the home page, a task with an open word explanation and a running mock exam"></picture></p>
+
+On a narrow screen the menu moves to the bottom. The bundled server answers only on the computer it runs on, so a phone cannot open it.
+
+There is also a one-page cheat sheet with phrases and rules. Light and dark themes follow your system, and animations are off if your system asks for reduced motion. The answers in the screenshots are examples.
 
 ## How the marking works
 
