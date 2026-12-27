@@ -15,15 +15,13 @@ const when = at => new Date(at).toLocaleDateString('ru', { day: 'numeric', month
 const card = (...kids) => h('section', { class: 'card v' }, kids);
 function tasksPage() {
   let type = LS.get('type', 'mail');
-  const next = nextStep(), tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Тип задания' }), list = h('ul', { class: 'list' });
-  const draw = () => {
-    tabs.replaceChildren(...Object.entries(TYPE).map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === type), onclick: () => { type = k; LS.set('type', k); draw(); } }, l)));
-    list.replaceChildren(...TASKS.filter(t => t.type === type).map(t => { const s = taskState(t); return h('li', {}, h('a', { href: '#task-' + t.id }, h('b', {}, dot(s.kind), t.title), h('span', {}, s.text))); }));
-  };
+  const next = nextStep(), list = h('div'), tabs = segmented('Тип задания', Object.entries(TYPE), type, k => { type = k; LS.set('type', k); draw(); });
+  // A new list element replays its fade-in.
+  const draw = () => list.replaceChildren(h('ul', { class: 'list fade' }, TASKS.filter(t => t.type === type).sort((a, b) => !!sourceOf(b)?.duo - !!sourceOf(a)?.duo).map(t => { const s = taskState(t); return h('li', {}, h('a', { href: '#task-' + t.id }, dot(s.kind), h('b', {}, t.title, ' ', tagOf(t)), h('span', {}, s.text))); })));
   draw();
   page(h('h1', {}, 'Письмо на экзамене А2'),
-    h('section', { class: 'card r b' }, h('div', {}, h('p', { class: 'dim small' }, next.over), h('h2', {}, next.title), h('p', { class: 'dim small' }, next.sub)), h('a', { class: 'btn go', href: next.href }, next.go)),
-    progressCard(), activityCard(), h('section', { class: 'card' }, tabs, list));
+    h('section', { class: 'card next r b' }, h('div', {}, h('p', { class: 'dim small' }, next.over), h('h2', {}, next.title), h('p', { class: 'dim small' }, next.sub)), h('a', { class: 'btn go', href: next.href }, next.go)),
+    progressCard(), activityCard(), h('section', { class: 'card v m' }, h('h2', {}, 'Задания'), tabs.box, list));
 }
 // `help` makes the words clickable; it stays off while the mock exam is running.
 const situation = (t, help) => h('div', { class: 'sit' }, h('p', { lang: 'nl' }, help ? live(t.sit) : t.sit), h('ul', { lang: 'nl' }, t.points.map(p => h('li', {}, help ? live(p) : p))),
@@ -51,9 +49,9 @@ const modelOf = t => h('details', {}, h('summary', {}, 'Образец отве�
 function feedbackParts(t, r) {
   const low = keysOf(t).filter(k => r.scores[k] < BASE[k]);
   return [[
-    h('div', { class: 'v s' }, h('p', { class: 'big' }, `${sum(r.scores)} из ${maxOf(t)}`),
+    h('div', { class: 'verdict' }, ring(sum(r.scores), maxOf(t), !low.length),
       h('p', { class: low.length ? 'low' : 'ok' }, low.length ? 'Пока не засчитано. Ниже нужного уровня: ' + low.map(k => LABEL[k].toLowerCase()).join(', ') + '.' : 'Засчитано: все критерии не ниже уровня из модели DUO.')),
-    h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, LABEL[k]), h('span', { class: low.includes(k) && 'low' }, `${r.scores[k]} из ${MAX[k]}`)])),
+    h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, LABEL[k]), pips(r.scores[k], MAX[k]), h('span', { class: low.includes(k) && 'low' }, `${r.scores[k]} из ${MAX[k]}`)])),
     r.summary && h('p', {}, r.summary),
     r.missing?.length ? h('div', {}, h('h3', {}, 'Не хватает'), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, m)))) : null],
     r.errors?.length ? h('div', {}, h('h3', {}, 'Что исправить'), r.errors.map(errorRow)) : null,
@@ -82,7 +80,7 @@ function taskPage(id) {
     if (!hasText(t, v)) return out.replaceChildren(h('p', { role: 'status' }, 'Сначала напишите ответ.'));
     const text = textOf(t, v), ctl = new AbortController();
     let left = false; onLeave(() => { left = true; ctl.abort(); });
-    go.disabled = true; out.replaceChildren(busy('Claude проверяет текст', ctl));
+    go.disabled = true; out.replaceChildren(card(busy('Claude проверяет текст', ctl)), skeleton());
     if (!await sampler) {
       if (left) return;
       record(t, text); out.replaceChildren(card(h('p', { class: 'dim' }, 'Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.'), selfCheck(), modelOf(t), next()));
@@ -92,7 +90,7 @@ function taskPage(id) {
       if (left) return;
       const [verdict, errors, corrected] = feedbackParts(t, r);
       out.replaceChildren(card(verdict, next()), ...(errors ? [card(errors)] : []), card(corrected, modelOf(t)));
-      out.scrollIntoView({ block: 'start' });
+      out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     } catch (e) {
       if (left) return;
       const m = failText(e); out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : []));
@@ -100,8 +98,8 @@ function taskPage(id) {
     go.disabled = false;
   }, 'go');
   draw();
-  page(h('div', { class: 'v s' }, h('p', { class: 'dim' }, ONE[t.type]), h('h1', {}, t.title)), card(situation(t, true), h('div', {}, translation(t),
-    h('details', {}, h('summary', {}, 'Подсказка: как начать предложения'), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s))))))),
+  page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#tasks' }, 'Все задания'), h('h1', {}, t.title), h('p', { class: 'dim' }, ONE[t.type], ' ', tagOf(t))), card(situation(t, true), h('div', {}, translation(t),
+    h('details', {}, h('summary', {}, 'Подсказка: как начать предложения'), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s)))))), sourceNote(t)),
     card(box, h('div', { class: 'r' }, go, erase)), out);
 }
 
@@ -109,27 +107,28 @@ function taskPage(id) {
 function examPage() {
   if (exam) return exam.done ? examResult() : examRun();
   page(h('h1', {}, 'Пробный экзамен'), card(
-    h('p', {}, `4 задания, ${EXAM_MIN} минут, без подсказок. К прошлым заданиям можно возвращаться. Если закрыть страницу, время продолжит идти.`),
+    h('ul', { class: 'facts' }, [['4', 'задания'], [EXAM_MIN, 'минут'], ['0', 'подсказок']].map(([n, l]) => h('li', {}, h('b', {}, n), l))),
+    h('p', {}, 'К прошлым заданиям можно возвращаться. Если закрыть страницу, время продолжит идти.'),
     h('div', {}, btn('Начать экзамен', () => { setExam({ ids: shuffle(Object.keys(TYPE)).map(k => byNeed(TASKS.filter(t => t.type === k))[0].id), i: 0, start: Date.now(), ans: {} }); route(); }, 'go')),
-    h('p', { class: 'dim small' }, 'На настоящем экзамене пишут ручкой на бумаге. Попробуйте хотя бы раз написать ответы от руки. ', h('a', { href: 'https://www.inburgeren.nl/examen-doen/oefenen.jsp' }, 'Официальные пробные экзамены DUO'))));
+    h('p', { class: 'dim small' }, 'На настоящем экзамене пишут ручкой на бумаге. Попробуйте хотя бы раз написать ответы от руки.')), sourcesCard());
 }
 function examRun() {
-  const x = exam, end = x.start + EXAM_MIN * 6e4, clock = h('span', { class: 'clock', role: 'timer' }), tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': 'Задания' }), box = h('div', { class: 'v' });
+  const x = exam, end = x.start + EXAM_MIN * 6e4, clock = h('span', { class: 'clock', role: 'timer' }), tabs = segmented('Задания', x.ids.map((_, n) => [n, String(n + 1)]), x.i, n => show(n)), box = h('div', { class: 'v' });
   const finish = () => { cleanUp(); setExam({ ...exam, done: Date.now() }); route(); };
   const tick = () => { const s = (end - Date.now()) / 1000; clock.textContent = mmss(s); clock.classList.toggle('low', s < 300); if (s <= 0) finish(); };
   const isDone = id => hasText(TASK[id], exam.ans[id]);
-  const drawTabs = () => tabs.replaceChildren(...x.ids.map((id, n) => h('button', { type: 'button', 'aria-pressed': String(n === exam.i), onclick: () => show(n) }, `Задание ${n + 1}${isDone(id) ? ' ✓' : ''}`)));
+  const drawTabs = () => { tabs.set(exam.i); x.ids.forEach((id, n) => tabs.buttons[n].replaceChildren(h('span', { class: 'wide-only' }, 'Задание '), String(n + 1), isDone(id) ? h('span', { class: 'ok' }, ' ✓') : '')); };
   const show = i => {
     setExam({ ...exam, i }); drawTabs();
     const t = TASK[x.ids[i]], nav = h('div', { class: 'r' });
     const ask = () => { const n = x.ids.filter(id => !isDone(id)).length; nav.replaceChildren(h('span', {}, n ? `Без ответа: ${n}. Закончить?` : 'Закончить экзамен?'), btn('Да, закончить', finish, 'go'), btn('Вернуться', drawNav)); };
     const drawNav = () => nav.replaceChildren(i < 3 ? btn('Следующее задание', () => show(i + 1), 'go') : btn('Закончить экзамен', ask, 'go'), ...(i < 3 ? [btn('Закончить раньше', ask, 'link')] : []));
     drawNav();
-    box.replaceChildren(h('p', { class: 'dim' }, ONE[t.type]), situation(t), answerFields(t, exam.ans[t.id], v => { const was = isDone(t.id); setExam({ ...exam, ans: { ...exam.ans, [t.id]: v } }); if (was !== isDone(t.id)) drawTabs(); }), nav);
+    box.replaceChildren(h('div', { class: 'v fade' }, h('p', { class: 'dim' }, ONE[t.type]), situation(t), answerFields(t, exam.ans[t.id], v => { const was = isDone(t.id); setExam({ ...exam, ans: { ...exam.ans, [t.id]: v } }); if (was !== isDone(t.id)) drawTabs(); }), nav));
     scrollTo(0, 0);
   };
   if (Date.now() >= end) return finish();
-  page(h('div', { class: 'r b' }, h('h1', {}, 'Экзамен'), clock), h('section', { class: 'card v' }, tabs, box));
+  page(h('div', { class: 'r b stick' }, h('h1', {}, 'Экзамен'), clock), h('section', { class: 'card v' }, tabs.box, box));
   const iv = setInterval(tick, 500); onLeave(() => clearInterval(iv));
   show(x.i); tick();
 }
@@ -140,10 +139,10 @@ function examResult() {
   const draw = () => {
     const got = Object.values(res()).reduce((a, r) => a + sum(r.scores), 0);
     body.replaceChildren(
-      answered.length && !todo().length ? h('div', { class: 'v s' }, h('p', { class: 'big' }, `${got} из ${total}`), h('p', { class: 'dim small' }, `Уровень, выделенный в модели DUO по всем критериям, даёт ${base}. Это ориентир, а не проходной балл.`))
+      answered.length && !todo().length ? h('div', { class: 'verdict' }, ring(got, total, got >= base), h('p', { class: 'dim small' }, `Уровень, выделенный в модели DUO по всем критериям, даёт ${base}. Это ориентир, а не проходной балл.`))
         : h('p', {}, answered.length ? `Ответов: ${answered.length} из 4. Проверено: ${Object.keys(res()).length}.` : 'Ответов нет.'),
       h('ul', { class: 'list' }, x.ids.map((id, n) => { const t = TASK[id], r = res()[id], a = answered.includes(id); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, `${n + 1}. ${t.title}`), h('span', {}, r ? `${sum(r.scores)} из ${maxOf(t)}` : a ? 'не проверено' : 'нет ответа')),
-        h('div', { class: 'v' }, situation(t, true), translation(t), a && h('div', { class: 'say' }, h('h3', {}, 'Ваш ответ'), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
+        h('div', { class: 'v' }, situation(t, true), h('div', {}, translation(t)), sourceNote(t), a && h('div', { class: 'say' }, h('h3', {}, 'Ваш ответ'), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
   };
   const check = btn('Проверить ответы', async () => {
     const ctl = new AbortController(); let left = false; onLeave(() => { left = true; ctl.abort(); });
@@ -176,7 +175,7 @@ function drillsPage(id) {
   if (topic || id === 'mix') return drillRun(topic);
   page(h('h1', {}, 'Упражнения'), h('p', {}, 'Короткая разминка: собрать предложение, вставить слово, исправить ошибку.'),
     h('div', {}, h('a', { class: 'btn go', href: '#drills-mix' }, 'Восемь вопросов по всем темам')),
-    h('section', { class: 'card' }, h('ul', { class: 'list' }, TOPICS.map(t => { const b = drillBest(t.id); return h('li', {}, h('a', { href: '#drills-' + t.id }, h('b', {}, dot(topicDone(t.id) ? 'done' : b ? 'retry' : 'new'), t.ru), h('span', {}, b ? `${b.right} из ${b.total}` : plural(t.rows.split('\n').length, 'вопрос', 'вопроса', 'вопросов')))); }))));
+    h('section', { class: 'card' }, h('ul', { class: 'list' }, TOPICS.map(t => { const b = drillBest(t.id); return h('li', {}, h('a', { href: '#drills-' + t.id }, dot(topicDone(t.id) ? 'done' : b ? 'retry' : 'new'), h('b', {}, t.ru), h('span', {}, b ? `${b.right} из ${b.total}` : plural(t.rows.split('\n').length, 'вопрос', 'вопроса', 'вопросов')))); }))), h('p', { class: 'dim small' }, h('b', {}, 'Источник: '), 'упражнения придуманы для этого приложения. На экзамене такого формата нет.'));
 }
 function drillRun(topic) {
   const start = shuffle((topic ? [topic] : TOPICS).flatMap(t => t.rows.split('\n')).map(parse)).slice(0, 8), queue = [...start], bar = h('i'), box = h('div', { class: 'v' });
@@ -186,7 +185,7 @@ function drillRun(topic) {
     if (n === queue.length) {
       addDrill(topic ? topic.id : 'mix', right, start.length);
       const good = start.length - right <= DRILL_SLIPS;
-      box.replaceChildren(h('p', { class: 'big' }, `${right} из ${start.length}`), h('p', { class: 'dim' }, 'Верно с первого раза.'), ...(topic ? [h('p', { class: good ? 'ok' : 'low' }, good ? 'Тема засчитана.' : 'Пока не засчитано: можно ошибиться не больше одного раза.')] : []), h('div', { class: 'r' }, btn('Ещё раз', route, 'go'), h('a', { class: 'btn', href: '#drills' }, 'Все темы')));
+      box.replaceChildren(h('div', { class: 'verdict' }, ring(right, start.length, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? 'Тема засчитана' : 'Пока не засчитано'), h('p', { class: 'dim' }, 'Верно с первого раза.', topic && !good && ' Можно ошибиться не больше одного раза.'))), h('div', { class: 'r' }, btn('Ещё раз', route, 'go'), h('a', { class: 'btn', href: '#drills' }, 'Все темы')));
       return;
     }
     const d = queue[n], out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
@@ -196,7 +195,8 @@ function drillRun(topic) {
       const ok = d.a.some(a => norm(a) === norm(val)), full = d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? d.a[0][0].toUpperCase() + d.a[0].slice(1) : d.a[0]) : d.a[0];
       if (n < start.length) { if (ok) right++; else queue.push(d); }
       box.querySelectorAll('.work button,.work input').forEach(b => { b.disabled = true; });
-      out.replaceChildren(h('h3', { class: ok ? null : 'low' }, ok ? 'Верно' : 'Неверно'), h('p', { lang: 'nl' }, full), h('p', { class: 'dim' }, d.ru || d.why));
+      out.className = 'v s answer ' + (ok ? 'yes' : 'no');
+      out.replaceChildren(h('h3', { class: ok ? 'ok' : 'low' }, ok ? 'Верно' : 'Неверно'), h('p', { lang: 'nl' }, full), h('p', { class: 'dim' }, d.ru || d.why));
       const go = btn('Дальше', () => { n++; show(); }, 'go'); nav.replaceChildren(go); go.focus();
     };
     if (d.k === 'o') {
@@ -214,15 +214,15 @@ function drillRun(topic) {
     }
     field.classList.add('work');
     nav.append(btn('Проверить', check, 'go'));
-    box.replaceChildren(field, out, nav);
+    box.replaceChildren(h('div', { class: 'v fade' }, field, out, nav));
     $('input', field)?.focus();
   };
-  page(h('div', { class: 'v s' }, h('a', { href: '#drills' }, 'Все темы'), h('h1', {}, topic ? topic.ru : 'Упражнения по всем темам')), card(h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box));
+  page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#drills' }, 'Все темы'), h('h1', {}, topic ? topic.ru : 'Упражнения по всем темам')), card(h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box));
   show();
 }
 
 /* ---------- errors, history, cheat sheet ---------- */
-const answersHead = cur => [h('h1', {}, 'Мои ответы'), h('nav', { class: 'tabs', 'aria-label': 'Мои ответы' }, [['history', 'История'], ['errors', 'Ошибки']].map(([k, l]) => h('a', { href: '#' + k, 'aria-current': k === cur && 'page' }, l)))];
+const answersHead = cur => [h('h1', {}, 'Мои ответы'), segmented('Мои ответы', [['history', 'История'], ['errors', 'Ошибки']], cur).box];
 function errorsPage() {
   const groups = {}, seen = new Set();
   for (const a of attempts) for (const e of a.errors || []) {
@@ -258,15 +258,25 @@ const PAGES = { tasks: tasksPage, task: taskPage, exam: examPage, drills: drills
 function route() {
   cleanUp(); closeTip();
   const [name, arg] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
-  $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', errors: 'history' }[cur] || cur) === k && 'page' }, l)));
+  $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', errors: 'history' }[cur] || cur) === k && 'page' }, icon(k), l)));
   PAGES[cur](arg);
 }
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
+// The calendar is drawn for one width.
+let width = innerWidth;
+addEventListener('resize', () => { if (width !== innerWidth) { width = innerWidth; $('.cal')?.closest('.card').replaceWith(activityCard()); } });
+// Entry animations run on navigation only, not when a page is redrawn in place.
+let settle;
+function enter() {
+  const app = $('#app'); clearTimeout(settle); app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  settle = setTimeout(() => app.classList.remove('enter'), 1200);
+}
+addEventListener('hashchange', () => { route(); enter(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
 function boot(data) {
   if (data?.drafts) drafts = { ...data.drafts, ...drafts };
   if (data?.exam && !exam) exam = data.exam;
-  route();
+  route(); enter();
   // Redraw only pages that show saved answers and hold no typing.
-  connect(() => { if (/^#?(tasks|errors|history|drills)?$/.test(location.hash)) route(); });
+  const before = JSON.stringify(attempts);
+  connect(() => { if (JSON.stringify(attempts) !== before && /^#?(tasks|errors|history|drills)?$/.test(location.hash)) route(); });
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);

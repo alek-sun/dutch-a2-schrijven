@@ -109,8 +109,8 @@ async function connect(changed) {
 }
 
 /* ---------- checking ---------- */
-const TYPE = { mail: 'Письма', briefje: 'Записки', tekst: 'Тексты', formulier: 'Формуляры' };
-const ONE = { mail: 'Электронное письмо', briefje: 'Записка', tekst: 'Короткий текст', formulier: 'Формуляр' };
+const TYPE = { mail: 'Письма', briefje: 'Записки', tekst: 'Тексты', formulier: 'Анкеты' };
+const ONE = { mail: 'Электронное письмо', briefje: 'Записка', tekst: 'Короткий текст', formulier: 'Анкета' };
 const TAGS = ['порядок слов', 'союзы', 'форма глагола', 'прошедшее время', 'артикль', 'прилагательное', 'предлог', 'отрицание', 'местоимение', 'множественное число', 'орфография', 'выбор слова'];
 // Criteria, maximums and the highlighted level (BASE) come from the DUO marking models for Schrijven A2.
 const LABEL = { adequaatheid: 'Ответ на задание', grammatica: 'Грамматика', spelling: 'Орфография', woordgebruik: 'Словарный запас', coherentie: 'Связность' };

@@ -46,7 +46,7 @@ function progressCard() {
   const info = h('p', { class: 'dim small' }, 'Задание засчитано, если все критерии не ниже уровня из модели DUO. Тема упражнений засчитана, если в ней не больше одной ошибки.');
   sampler.then(s => { if (!s) info.append(' Без проверки через Claude задания не засчитываются.'); });
   return h('section', { class: 'card v m' }, h('div', { class: 'r b' }, h('h2', {}, `Курс пройден на ${Math.round(n / of * 100)}%`), h('span', { class: 'dim small' }, `${n} из ${of}`)), meter('Курс', n, of),
-    h('div', { class: 'parts' }, parts.map(([label, k, all]) => h('div', {}, h('div', {}, label), h('div', { class: 'dim small' }, `${k} из ${all}`), meter(label, k, all)))), info);
+    h('div', { class: 'parts' }, parts.map(([label, k, all]) => h('div', {}, h('div', {}, label), h('div', { class: 'dim small' }, `${k} из ${all}`), meter(label, k, all)))), h('details', { class: 'quiet' }, h('summary', {}, 'Как это считается'), info));
 }
 
 /* ---------- activity ---------- */
@@ -84,10 +84,12 @@ function activityCard() {
   for (let d = first; d <= today; d = shift(d, 1)) {
     const day = d, info = days.get(dayKey(d)), text = `${when(day)}: ${dayText(info)}`;
     const e = at(h('button', { type: 'button', class: 'l' + level(total(info)), tabindex: -1, 'aria-label': text, onclick: () => { say.textContent = text; } }), row(day) + 2, 2 + Math.floor(cells.length / 7));
+    e.style.setProperty('--c', Math.floor(cells.length / 7));
     cells.push(e);
   }
   cells.at(-1).tabIndex = 0;
   grid.append(...cells);
+  grid.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && e.target.matches('button')) say.textContent = e.target.getAttribute('aria-label'); });
   grid.addEventListener('keydown', e => {
     const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key], i = cells.indexOf(document.activeElement), next = cells[i + move];
     if (!move) return;
