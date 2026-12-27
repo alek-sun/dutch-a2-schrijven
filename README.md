@@ -34,6 +34,8 @@ python3 server.py
 
 Open <http://localhost:8771>. Press `Ctrl+C` in the terminal to stop.
 
+On a Mac you can start it with a double click instead. Run `./launcher/build.sh` once: it creates **Письмо А2.app** in the project folder. Keep the app there; you can drag it to the Dock. Open it again to stop the server.
+
 Without Claude Code everything except the marking still works, and every task has a model answer to compare with.
 
 ## What's inside
@@ -110,6 +112,7 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | Path | Contents |
 |---|---|
 | `server.py` | Serves the page, calls Claude Code, stores the history |
+| `launcher/` | Source and icon of the Mac app that starts the server |
 | `js/tasks.js` | Tasks, sentence starters and model answers |
 | `js/words.js` | Explanations of words and phrases |
 | `js/translations.js` | Full translations of tasks and model answers |
