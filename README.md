@@ -9,7 +9,7 @@ Write an answer, get marks and corrections, repeat what went wrong.</p>
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
   <img src="docs/badges/dependencies.svg" alt="No dependencies">
   <img src="docs/badges/build-step.svg" alt="No build step">
-  <img src="docs/badges/interface.svg" alt="Interface language: Russian">
+  <img src="docs/badges/interface.svg" alt="Interface languages: English and Russian">
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@ Write an answer, get marks and corrections, repeat what went wrong.</p>
   <a href="#development">Development</a>
 </p>
 
-The app is made for Russian speakers who prepare for *inburgering*: the tasks are in Dutch, the interface and all explanations are in Russian.
+The app is made for people who prepare for *inburgering*. The tasks are in Dutch. The interface, translations, word explanations and corrections are in **English or Russian**: switch with RU / EN at the top, your progress stays the same.
 
 ## Start
 
@@ -45,11 +45,11 @@ Without Claude Code everything except the marking still works, and every task ha
 
 <table>
   <tr>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 24 percent, a calendar of daily activity and a list of tasks with their points"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 24 percent, a calendar of daily activity with a choice of period and a list of tasks with their points"></picture></td>
     <td width="42%" valign="top">
       <b>The next step is always on top:</b> an open draft, a running exam or a new task.<br><br>
       The course has 58 steps: 49 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
-      The calendar shows how much you practised each day. Click a day to see the details.
+      The calendar shows how much you practised each day. Choose a week, a month, six months or a year, and click a day to see the details.
     </td>
   </tr>
 </table>
@@ -74,7 +74,7 @@ Without Claude Code everything except the marking still works, and every task ha
       <b>Each answer gets points per criterion,</b> a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
       The verdict says whether the task counts and which criterion is still too low.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, five corrected mistakes with explanations and the corrected text"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, four corrected mistakes with explanations and the corrected text"></picture></td>
   </tr>
 </table>
 
@@ -90,15 +90,15 @@ Without Claude Code everything except the marking still works, and every task ha
   </tr>
 </table>
 
-### Your mistakes, sorted by topic
+### Your mistakes, turned into practice
 
 <table>
   <tr>
     <td width="42%" valign="top">
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
-      Each topic has a button that opens matching drills.
+      <b>Practise mistakes</b> gives you your own wrong phrases to correct. A phrase is done when you have corrected it twice at the first try.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: word order mistakes with corrections, then other topics with counts"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: a button to practise mistakes, word order mistakes with corrections, then other topics with counts"></picture></td>
   </tr>
 </table>
 
@@ -122,6 +122,8 @@ Without Claude Code everything except the marking still works, and every task ha
 On a narrow screen the menu moves to the bottom. The bundled server answers only on the computer it runs on, so a phone cannot open it.
 
 There is also a one-page cheat sheet with phrases and rules. Light and dark themes follow your system, and animations are off if your system asks for reduced motion. The answers in the screenshots are examples.
+
+On the first visit the app follows your browser: Russian if it is among your browser languages, otherwise English. Corrections that are already saved stay in the language they were written in.
 
 ## How the marking works
 
@@ -155,15 +157,19 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `server.py` | Serves the page, calls Claude Code, stores the history |
 | `launcher/` | Source and icon of the Mac app that starts the server |
 | `js/tasks.js` | Tasks, sentence starters and model answers |
-| `js/words.js` | Explanations of words and phrases |
-| `js/translations.js` | Full translations of tasks and model answers |
+| `js/words.js` | Explanations of words and phrases in Russian |
+| `js/translations.js` | Russian translations of tasks and model answers |
 | `js/drills.js` | Drills by topic |
 | `js/notes.js` | Cheat sheet |
+| `js/en/` | The same content and the interface in English |
+| `js/lang.js` | Language choice and lookup of interface strings |
 | `js/core.js` | State, storage and the marking prompt |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
 | `js/progress.js` | Next step, course progress and activity calendar |
 | `js/ui.js` | Icons, switches, score ring and source notes |
 | `js/app.js` | Pages and navigation |
+
+Russian strings in the code are the keys of the English dictionary in `js/en/ui.js`. A new task, word or drill needs a row in both languages.
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
 
