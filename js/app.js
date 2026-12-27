@@ -288,7 +288,7 @@ function enter() {
 }
 showLang();
 const langs = segmented('Язык / Language', Object.entries(LANGS), lang, setLang);
-$('#lang').append(langs.box);
+if (LANGS.en) $('#lang').append(langs.box);
 addEventListener('hashchange', () => { route(); enter(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
 function boot(data) {
   if (data?.drafts) drafts = { ...data.drafts, ...drafts };

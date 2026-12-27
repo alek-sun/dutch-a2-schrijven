@@ -1,7 +1,8 @@
 // Interface language. Russian strings in the code are the keys of the English dictionary.
-const LANGS = { ru: 'RU', en: 'EN' };
+// A server started before the English version does not serve js/en, then only Russian is offered.
+const LANGS = window.EN ? { ru: 'RU', en: 'EN' } : { ru: 'RU' };
 // Without a saved choice: Russian for people who already used the app or have Russian in the browser.
-let lang = LANGS[LS.get('lang')] ? LS.get('lang') : attempts.length || Object.keys(drafts).length || (navigator.languages || []).some(l => l.startsWith('ru')) ? 'ru' : 'en';
+let lang = LANGS[LS.get('lang')] ? LS.get('lang') : !LANGS.en || attempts.length || Object.keys(drafts).length || (navigator.languages || []).some(l => l.startsWith('ru')) ? 'ru' : 'en';
 const isEn = () => lang === 'en';
 function T(s, ...v) {
   const key = Array.isArray(s) ? s.join('{}') : s;
