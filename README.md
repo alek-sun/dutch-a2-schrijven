@@ -40,6 +40,19 @@ Without Claude Code everything except the marking still works, and every task ha
 
 ## What's inside
 
+### Your progress at a glance
+
+<table>
+  <tr>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 34 percent, a calendar of daily activity and a list of tasks with their points"></picture></td>
+    <td width="42%" valign="top">
+      <b>The next step is always on top:</b> an open draft, a running exam or a new task.<br><br>
+      The course has 41 steps: 32 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
+      The calendar shows how much you practised each day. Click a day to see the details.
+    </td>
+  </tr>
+</table>
+
 ### Marks and corrections in seconds
 
 <table>
@@ -73,7 +86,7 @@ Without Claude Code everything except the marking still works, and every task ha
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
       Each topic has a button that opens matching drills.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: four word order mistakes with corrections, then other topics with counts"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: word order mistakes with corrections, then other topics with counts"></picture></td>
   </tr>
 </table>
 
@@ -85,7 +98,7 @@ Without Claude Code everything except the marking still works, and every task ha
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png"><img src="docs/screenshots/history-light.png" alt="History: past answers with dates and points"></picture></td>
   </tr>
   <tr>
-    <td valign="top"><b>9 topics, 54 questions.</b> Build a sentence, fill in a word, fix a mistake. A wrong answer comes back at the end.</td>
+    <td valign="top"><b>9 topics, 54 questions.</b> Build a sentence, fill in a word, fix a mistake. A wrong answer comes back at the end, and the best result is saved.</td>
     <td valign="top"><b>Every saved answer</b> with its points, and the average of the last five.</td>
   </tr>
 </table>
@@ -100,7 +113,7 @@ The points are an estimate by a language model. They can be wrong, and they do n
 
 ## Your data
 
-- **Answers and points** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
+- **Answers, points and drill results** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
 - **Drafts** and an unfinished exam stay in your browser.
 - **Marking** sends the task and your text to Claude through your own Claude Code account, and uses that account's limits. Nothing is sent until you press the button.
 - **The server** listens on `127.0.0.1` only and refuses requests from other websites.
@@ -120,6 +133,7 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/notes.js` | Cheat sheet |
 | `js/core.js` | State, storage and the marking prompt |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
+| `js/progress.js` | Next step, course progress and activity calendar |
 | `js/app.js` | Pages and navigation |
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
