@@ -45,7 +45,7 @@ Without Claude Code everything except the marking still works, and every task ha
     <td width="42%" valign="top">
       <b>32 tasks</b> in the four exam formats: emails, notes, short texts and forms.<br><br>
       Each answer gets points per criterion, a list of real mistakes with a one-line rule, and your own text in correct Dutch.<br><br>
-      Stuck on the first word? Every task has sentence starters.
+      Click any word or phrase in a task to see what it means. A full translation with notes is one click away, and every task has sentence starters.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, five corrected mistakes with explanations and the corrected text"></picture></td>
   </tr>
@@ -111,9 +111,12 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 |---|---|
 | `server.py` | Serves the page, calls Claude Code, stores the history |
 | `js/tasks.js` | Tasks, sentence starters and model answers |
+| `js/words.js` | Explanations of words and phrases |
+| `js/translations.js` | Full translations of tasks and model answers |
 | `js/drills.js` | Drills by topic |
 | `js/notes.js` | Cheat sheet |
 | `js/core.js` | State, storage and the marking prompt |
+| `js/explain.js` | Clickable words, pop-up, matching of phrases |
 | `js/app.js` | Pages and navigation |
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).

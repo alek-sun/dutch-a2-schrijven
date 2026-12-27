@@ -24,20 +24,28 @@ function tasksPage() {
     h('div', { class: 'r' }, h('a', { class: 'btn go', href: '#task-' + byNeed(TASKS)[0].id }, 'Начать задание'), h('span', { class: 'dim' }, `Сделано ${done} из ${TASKS.length}`)),
     h('div', {}, tabs, list));
 }
-const situation = t => h('div', { class: 'sit' }, h('p', { lang: 'nl' }, t.sit), h('ul', { lang: 'nl' }, t.points.map(p => h('li', {}, p))));
-function answerFields(t, val, onChange) {
+// `help` makes the words clickable; it stays off while the mock exam is running.
+const situation = (t, help) => h('div', { class: 'sit' }, h('p', { lang: 'nl' }, help ? live(t.sit) : t.sit), h('ul', { lang: 'nl' }, t.points.map(p => h('li', {}, help ? live(p) : p))),
+  help && h('p', { class: 'dim small' }, 'Нажмите на слово или подчёркнутую фразу, чтобы увидеть объяснение.'));
+const lines = list => h('div', {}, list.map(s => h('div', { class: 'tr' }, h('p', { lang: 'nl' }, h('b', {}, s.nl)), h('p', {}, s.ru), s.info && h('p', { class: 'dim small' }, s.info))));
+function translation(t) {
+  const x = translationOf(t);
+  return h('details', {}, h('summary', {}, 'Перевод и объяснения'), h('div', { class: 'v' }, lines(x.sit), h('div', {}, h('h3', {}, 'Что нужно написать'), lines(x.points)),
+    x.fields.length > 0 && h('div', {}, h('h3', {}, 'Поля анкеты'), lines(x.fields))));
+}
+function answerFields(t, val, onChange, help) {
   const v = { ...val }, set = (k, x) => { v[k] = x; onChange({ ...v }); };
   const common = { lang: 'nl', spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off', autocomplete: 'off' };
   if (t.fields) return h('div', { class: 'fields' },
-    t.fields.map((f, i) => h('label', { class: f.open && 'wide' }, h('span', { lang: 'nl' }, f.l),
+    t.fields.map((f, i) => h('label', { class: f.open && 'wide' }, h('span', { lang: 'nl' }, help ? live(f.l) : f.l),
       h(f.open ? 'textarea' : 'input', { ...common, id: `a-${t.id}-${i}`, class: f.open && 'few', value: v['f' + i] || '', oninput: e => set('f' + i, e.target.value) }))),
     h('p', { class: 'dim small wide' }, 'Личные данные можно придумать.'));
   const words = h('span', { class: 'dim small', 'aria-live': 'off' });
   const count = () => { const n = (v.text || '').trim().split(/\s+/).filter(Boolean).length; words.textContent = n ? plural(n, 'слово', 'слова', 'слов') : '\u00a0'; };
   count();
-  return h('label', {}, h('span', { lang: t.open && 'nl' }, t.open || 'Ваш текст'), h('textarea', { ...common, id: 'a-' + t.id, value: v.text || '', oninput: e => { set('text', e.target.value); count(); } }), words);
+  return h('label', {}, h('span', { lang: t.open && 'nl' }, t.open ? help ? live(t.open) : t.open : 'Ваш текст'), h('textarea', { ...common, id: 'a-' + t.id, value: v.text || '', oninput: e => { set('text', e.target.value); count(); } }), words);
 }
-const modelOf = t => h('details', {}, h('summary', {}, 'Образец ответа'), h('p', { class: 'pre', lang: 'nl' }, t.model));
+const modelOf = t => h('details', {}, h('summary', {}, 'Образец ответа'), h('div', { class: 'v s' }, h('p', { class: 'pre', lang: 'nl' }, live(t.model)), h('details', {}, h('summary', {}, 'Перевод образца'), lines(translationOf(t).model))));
 function feedback(t, r) {
   const low = keysOf(t).filter(k => r.scores[k] < BASE[k]);
   return h('div', { class: 'v' },
@@ -65,7 +73,7 @@ function taskPage(id) {
   let v = drafts[id] || {}, old = null;
   const erase = btn('Очистить', () => { const back = old; old = back ? null : v; v = back || {}; setDraft(id, back); out.replaceChildren(); draw(); }, 'link');
   const show = () => { erase.textContent = old ? 'Вернуть текст' : 'Очистить'; erase.hidden = !old && !hasText(t, v); };
-  const draw = () => { box.replaceChildren(answerFields(t, v, x => { v = x; old = null; setDraft(id, hasText(t, x) ? x : null); show(); })); show(); };
+  const draw = () => { box.replaceChildren(answerFields(t, v, x => { v = x; old = null; setDraft(id, hasText(t, x) ? x : null); show(); }, true)); show(); };
   const next = () => h('div', { class: 'r' }, btn('Следующее задание', () => { location.hash = 'task-' + byNeed(TASKS.filter(x => x.type === t.type && x.id !== id))[0].id; }, 'go'), btn('Исправить текст', () => { out.replaceChildren(); $('textarea,input', box).focus(); }));
   const go = btn('Проверить', async () => {
     if (!hasText(t, v)) return out.replaceChildren(h('p', { role: 'status' }, 'Сначала напишите ответ.'));
@@ -88,8 +96,8 @@ function taskPage(id) {
     go.disabled = false;
   }, 'go');
   draw();
-  page(h('div', { class: 'v s' }, h('p', { class: 'dim' }, ONE[t.type]), h('h1', {}, t.title)), situation(t),
-    h('details', {}, h('summary', {}, 'Подсказка: как начать предложения'), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, s)))),
+  page(h('div', { class: 'v s' }, h('p', { class: 'dim' }, ONE[t.type]), h('h1', {}, t.title)), situation(t, true), translation(t),
+    h('details', {}, h('summary', {}, 'Подсказка: как начать предложения'), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s))))),
     box, h('div', { class: 'r' }, go, erase), out);
 }
 
@@ -131,7 +139,7 @@ function examResult() {
       answered.length && !todo().length ? h('div', { class: 'v s' }, h('p', { class: 'big' }, `${got} из ${total}`), h('p', { class: 'dim small' }, `Уровень, выделенный в модели DUO по всем критериям, даёт ${base}. Это ориентир, а не проходной балл.`))
         : h('p', {}, answered.length ? `Ответов: ${answered.length} из 4. Проверено: ${Object.keys(res()).length}.` : 'Ответов нет.'),
       h('ul', { class: 'list' }, x.ids.map((id, n) => { const t = TASK[id], r = res()[id], a = answered.includes(id); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, `${n + 1}. ${t.title}`), h('span', {}, r ? `${sum(r.scores)} из ${maxOf(t)}` : a ? 'не проверено' : 'нет ответа')),
-        h('div', { class: 'v' }, situation(t), a && h('div', { class: 'say' }, h('h3', {}, 'Ваш ответ'), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
+        h('div', { class: 'v' }, situation(t, true), translation(t), a && h('div', { class: 'say' }, h('h3', {}, 'Ваш ответ'), h('p', { class: 'pre', lang: 'nl' }, textOf(t, x.ans[id]))), r && feedback(t, r), modelOf(t)))); })));
   };
   const check = btn('Проверить ответы', async () => {
     const ctl = new AbortController(); let left = false; onLeave(() => { left = true; ctl.abort(); });
@@ -241,7 +249,7 @@ function notesPage() {
 /* ---------- routing ---------- */
 const PAGES = { tasks: tasksPage, task: taskPage, exam: examPage, drills: drillsPage, errors: errorsPage, history: historyPage, notes: notesPage };
 function route() {
-  cleanUp();
+  cleanUp(); closeTip();
   const [name, arg] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': (cur === 'task' ? 'tasks' : cur) === k && 'page' }, l)));
   PAGES[cur](arg);
