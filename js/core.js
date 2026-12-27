@@ -30,7 +30,7 @@ let gone = LS.get('gone', []);         // ids deleted here but not yet in the ac
 let drafts = LS.get('drafts', {});
 let exam = LS.get('exam', null);
 const snap = () => window.claude?.hot?.snapshot(() => ({ drafts, exam }));
-function setDraft(id, v) { if (v) drafts[id] = v; else delete drafts[id]; LS.set('drafts', drafts); snap(); }
+function setDraft(id, v) { delete drafts[id]; if (v) drafts[id] = v; /* the newest draft is the last key */ LS.set('drafts', drafts); snap(); }
 function setExam(v) { exam = v; LS.set('exam', exam); snap(); }
 
 const LOCAL_ONLY = 'История сохраняется только в этом браузере.';
@@ -59,6 +59,12 @@ function addAttempt(a) {
   attempts.sort((x, y) => y.at - x.at);
   keep(); sync();
 }
+// One row per topic and day: how many times it was done and the best result.
+function addDrill(drill, right, total) {
+  const at = Date.now(), id = 'd' + dayKey(at) + drill, old = attempts.find(a => a.id === id);
+  attempts = [{ id, at, drill, n: (old?.n || 0) + 1, right: Math.max(right, old?.right || 0), total, p: at }, ...attempts.filter(a => a.id !== id)];
+  keep(); sync();
+}
 function dropAttempt(id) { attempts = attempts.filter(a => a.id !== id); gone.push(id); keep(); sync(); }
 
 /* ---------- platform ---------- */
@@ -82,6 +88,7 @@ function merge(saved, partial) {
   attempts = [...mine, ...rest, ...saved.filter(a => !ids.has(a.id))].sort((a, b) => b.at - a.at);
   keep();
 }
+const ROWS = 300; // newest rows read from the account
 async function connect(changed) {
   const rows = await local;
   if (rows) {
@@ -95,8 +102,8 @@ async function connect(changed) {
   if (!id) return note(LOCAL_ONLY);
   const col = db.collection(`data/users/${id}/lists/attempts`);
   try {
-    const q = await col.orderBy('at', 'desc').limit(300).get();
-    merge(q.docs.map(d => JSON.parse(JSON.stringify(d.data()))), q.metadata?.fromCache);
+    const q = await col.orderBy('at', 'desc').limit(ROWS).get();
+    merge(q.docs.map(d => JSON.parse(JSON.stringify(d.data()))), q.metadata?.fromCache || q.docs.length === ROWS);
     log = col; changed(); sync();
   } catch { note(LOCAL_ONLY); }
 }
