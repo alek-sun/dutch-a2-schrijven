@@ -6,10 +6,10 @@
 Write an answer, get marks and corrections, repeat what went wrong.</p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1f3fd0" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/dependencies-none-1f3fd0" alt="No dependencies">
-  <img src="https://img.shields.io/badge/build%20step-none-1f3fd0" alt="No build step">
-  <img src="https://img.shields.io/badge/interface-Russian-1f3fd0" alt="Interface language: Russian">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
+  <img src="docs/badges/dependencies.svg" alt="No dependencies">
+  <img src="docs/badges/build-step.svg" alt="No build step">
+  <img src="docs/badges/interface.svg" alt="Interface language: Russian">
 </p>
 
 <p align="center">
