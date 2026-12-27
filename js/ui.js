@@ -29,7 +29,7 @@ function segmented(label, items, cur, pick) {
 function ring(n, of, ok) {
   const len = 2 * Math.PI * 42, e = svg('ring' + (ok ? ' ok' : ''), 100, `<circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="42" stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - n / of)}" style="--len:${len}"/>`);
   if (!n) e.classList.add('zero');
-  return h('div', { class: 'gauge' }, e, h('p', { class: 'big' }, String(n), h('small', {}, ` из ${of}`)));
+  return h('div', { class: 'gauge' }, e, h('p', { class: 'big' }, String(n), h('small', {}, T` из ${of}`)));
 }
 const pips = (n, of) => h('span', { class: 'pips', 'aria-hidden': 'true' }, Array.from({ length: of }, (_, i) => h('i', { class: i < n && 'on' })));
 const skeleton = () => h('div', { class: 'card sk', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));
@@ -37,18 +37,18 @@ const link = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener
 
 /* ---------- where a task comes from ---------- */
 const sourceOf = t => t.src && SOURCES[t.src[0]];
-const tagOf = t => sourceOf(t)?.duo && h('span', { class: 'tag', title: 'По образцу официального пробного экзамена DUO' }, 'DUO');
+const tagOf = t => sourceOf(t)?.duo && h('span', { class: 'tag', title: T('По образцу официального пробного экзамена DUO') }, 'DUO');
 function sourceNote(t) {
   const s = sourceOf(t);
-  return h('p', { class: 'source dim small' }, h('b', {}, 'Источник: '), !s ? 'придумано для этого приложения в формате экзамена DUO.'
-    : s.duo ? [`по образцу задания ${t.src[1]} из `, link(s.url, s.name), '. Ситуация и текст свои.']
-      : ['тема учебного задания с сайта ', link(s.url, s.name), '. Ситуация и текст свои. Это не экзамен.']);
+  return h('p', { class: 'source dim small' }, h('b', {}, T('Источник: ')), !s ? T('придумано для этого приложения в формате экзамена DUO.')
+    : s.duo ? [T`по образцу задания ${t.src[1]} из `, link(s.url, s.name), T('. Ситуация и текст свои.')]
+      : [T('тема учебного задания с сайта '), link(s.url, s.name), T('. Ситуация и текст свои. Это не экзамен.')]);
 }
 function sourcesCard() {
   const duo = Object.values(SOURCES).filter(s => s.duo), n = TASKS.filter(t => sourceOf(t)?.duo).length, sites = TASKS.filter(t => t.src && !sourceOf(t).duo).length;
-  return h('section', { class: 'card v m' }, h('h2', {}, 'Откуда задания'),
-    h('p', {}, 'Настоящие варианты экзамена А2 не публикуют: ', link('https://www.inburgeren.nl/examen-doen/regels-voor-het-examen.jsp', 'DUO держит их в секрете'), '. Открыто лежат три официальных пробных экзамена:'),
+  return h('section', { class: 'card v m' }, h('h2', {}, T('Откуда задания')),
+    h('p', {}, T('Настоящие варианты экзамена А2 не публикуют: '), link('https://www.inburgeren.nl/examen-doen/regels-voor-het-examen.jsp', T('DUO держит их в секрете')), T('. Открыто лежат три официальных пробных экзамена:')),
     h('ul', { class: 'rules' }, duo.map(s => h('li', {}, link(s.url, s.name)))),
-    h('p', {}, `В приложении ${plural(TASKS.length, 'задание', 'задания', 'заданий')}. По образцу официальных: ${n}, у них есть метка `, h('span', { class: 'tag' }, 'DUO'), `. По темам учебных сайтов: ${sites}. Остальные ${TASKS.length - n - sites} придуманы для приложения. Источник указан в каждом задании.`),
-    h('p', { class: 'dim small' }, 'Критерии и баллы взяты из моделей оценки DUO: ', link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-vrij-schrijven-correspondentie.pdf', 'письма и тексты'), ', ', link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-formulier.pdf', 'анкеты'), '.'));
+    h('p', {}, T`В приложении ${plural(TASKS.length, 'задание', 'задания', 'заданий')}. По образцу официальных: ${n}, у них есть метка `, h('span', { class: 'tag' }, 'DUO'), T`. По темам учебных сайтов: ${sites}. Остальные ${TASKS.length - n - sites} придуманы для приложения. Источник указан в каждом задании.`),
+    h('p', { class: 'dim small' }, T('Критерии и баллы взяты из моделей оценки DUO: '), link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-vrij-schrijven-correspondentie.pdf', T('письма и тексты')), ', ', link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-formulier.pdf', T('анкеты')), '.'));
 }

@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Письмо А2</title>
-<meta name="claude:search" content="Writing trainer for the Dutch A2 civic integration (inburgering) exam, with a Russian interface. A learner writes emails, notes, short texts and forms in Dutch, gets marks and corrections from Claude, takes a 40-minute mock exam, does short grammar drills, and reviews past answers and frequent mistakes. Plain one-column page with an answer field like ruled paper. Also: schrijven, language learning app, exam practice.">
+<meta name="claude:search" content="Writing trainer for the Dutch A2 civic integration (inburgering) exam, with an interface in Russian or English. A learner writes emails, notes, short texts and forms in Dutch, gets marks and corrections from Claude, takes a 40-minute mock exam, does short grammar drills, and reviews past answers and frequent mistakes. Plain one-column page with an answer field like ruled paper. Also: schrijven, language learning app, exam practice.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header><nav id="nav" aria-label="Разделы"></nav></header>
+<div id="lang"></div>
 <main id="app" tabindex="-1"></main>
 <p id="note" role="status" hidden></p>
 <script src="js/tasks.js"></script>
@@ -16,7 +17,11 @@
 <script src="js/notes.js"></script>
 <script src="js/words.js"></script>
 <script src="js/translations.js"></script>
+<script src="js/en/ui.js"></script>
+<script src="js/en/words.js"></script>
+<script src="js/en/translations.js"></script>
 <script src="js/core.js"></script>
+<script src="js/lang.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/explain.js"></script>
 <script src="js/progress.js"></script>

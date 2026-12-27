@@ -1,13 +1,20 @@
 // Clickable words and phrases with a pop-up, and full translations of a task.
-const { live, translationOf, closeTip } = (() => {
+const { live, translationOf, closeTip, retell } = (() => {
   const TOKEN = /’s(?!\p{L})|[\p{L}\p{N}]+(?:[-'’.][\p{L}\p{N}]+)*/gu;
   const GAP = 10; // most words that may stand between the parts of a split phrase
   const rows = s => s.trim().split('\n').map(l => l.split('|'));
   const tokens = text => [...text.matchAll(TOKEN)].map(m => ({ key: m[0].toLowerCase(), from: m.index, to: m.index + m[0].length }));
-  const words = new Map(rows(WORDS).flatMap(([forms, base, ru, info]) => forms.split(',').map(f => [f, { base, ru, info }])));
-  const phrases = rows(PHRASES).map(([p, ru, info, only]) => ({ only, parts: p.split('…').map(x => tokens(x).map(t => t.key)), ru, info }))
-    .sort((a, b) => b.parts.flat().length - a.parts.flat().length || a.parts.length - b.parts.length);
-  const same = new Map(rows(SAME).map(([nl, ru, info]) => [nl, { ru, info }]));
+  const table = text => new Map(rows(text).map(([key, ...rest]) => [key, rest]));
+  let words, phrases, same;
+  // Dictionaries for the current language. The Dutch part always comes from the Russian files.
+  function retell() {
+    const en = isEn(), w = en && table(EN.WORDS), p = en && table(EN.PHRASES);
+    words = new Map(rows(WORDS).flatMap(([forms, base, ru, info]) => { const all = forms.split(','), [tr, more] = w ? w.get(all[0]) : [ru, info]; return all.map(f => [f, { base, ru: tr, info: more }]); }));
+    phrases = rows(PHRASES).map(([text, ru, info, only]) => { const [tr, more] = p ? p.get(text) : [ru, info]; return { only, parts: text.split('…').map(x => tokens(x).map(t => t.key)), ru: tr, info: more }; })
+      .sort((a, b) => b.parts.flat().length - a.parts.flat().length || a.parts.length - b.parts.length);
+    same = new Map(rows(en ? EN.SAME : SAME).map(([nl, ru, info]) => [nl, { ru, info }]));
+  }
+  retell();
 
   // Token indexes of phrase `p` starting at token `i`, or null.
   function match(p, toks, text, i) {
@@ -100,10 +107,10 @@ const { live, translationOf, closeTip } = (() => {
   const sentences = text => text.split('\n').flatMap(l => l.match(/.+?[.?!](?=\s+[\p{Lu}’]|\s*$)|.+$/gu) || []).map(s => s.trim()).filter(Boolean);
   // Each list holds { nl, ru, info }; `left` counts translations that found no sentence.
   function translationOf(t) {
-    const [task, model] = FULL[t.id].split('\n=\n').map(rows);
+    const [task, model] = (isEn() ? EN : window).FULL[t.id].split('\n=\n').map(rows);
     const take = (texts, own) => texts.flatMap(sentences).map(nl => { const s = same.get(nl) || (([ru, info]) => ({ ru, info }))(own.shift() || []); return { nl, ...s }; });
     const res = { sit: take([t.sit], task), points: take(t.points, task), fields: take((t.fields || []).map(f => f.l), []), model: take([t.model], model) };
     return { ...res, left: task.length + model.length };
   }
-  return { live, translationOf, closeTip };
+  return { live, translationOf, closeTip, retell };
 })();
