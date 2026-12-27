@@ -82,19 +82,20 @@ function activityCard() {
     const at = (e, r, c, span) => { e.style.gridArea = `${r} / ${c} / auto / ${span ? 'span ' + span : 'auto'}`; return e; };
     const short = (d, x) => d.toLocaleDateString(locale(), x).replace('.', '');
     const grid = h('div', { class: weeks ? 'cal' : 'cal days', role: 'group', 'aria-label': T('Активность по дням') }), cells = [], seen = { answers: 0, drills: 0 };
-    let active = 0;
+    let active = 0, inRow = 0, best = 0; // inRow: practice days in a row up to the day being drawn
     if (weeks) {
       const wide = document.documentElement.clientWidth, room = Math.min(712, wide) - (wide > 560 ? 86 : 66) - 28; // page and card padding, weekday names
       const fit = Math.floor(room / weeks), step = fit < 11 ? 15 : Math.min(fit, 23), gap = step < 14 ? 2 : 3; // a narrow screen scrolls
       grid.style.setProperty('--cell', step - gap + 'px'); grid.style.setProperty('--gap', gap + 'px');
       if (step > 10) ['Пн', 'Ср', 'Пт'].forEach((x, i) => grid.append(at(h('span', { 'aria-hidden': 'true' }, T(x)), i * 2 + 2, 1)));
-      for (let c = 0; c < (range === 'month' ? weeks : weeks - 2); c++) { const monday = shift(first, c * 7 - lead); if (monday.getDate() <= 7) grid.append(at(h('span', { 'aria-hidden': 'true' }, short(monday, { month: 'short' })), 1, c + 2, 3)); }
+      for (let c = 0; c < (range === 'month' ? weeks : weeks - 2); c++) { const monday = shift(first, c * 7 - lead); if (monday.getDate() <= 7) grid.append(at(h('span', { 'aria-hidden': 'true' }, short(monday, { month: 'short' })), 1, c + 2, 3)); else if (range === 'month' && !c && shift(monday, 7).getDate() > 7) grid.append(at(h('span', { 'aria-hidden': 'true' }, short(first, { month: 'short' })), 1, 2, 2)); }
     } else for (let i = 0; i < 7; i++) grid.append(h('span', { 'aria-hidden': 'true' }, short(shift(first, i), { weekday: 'short' })));
     for (let d = first; d <= today; d = shift(d, 1)) {
       const info = days.get(dayKey(d)), text = `${when(d)}: ${dayText(info)}`, c = Math.floor((cells.length + (weeks ? lead : 0)) / 7);
       const e = h('button', { type: 'button', class: 'l' + level(total(info)), tabindex: -1, 'aria-label': text, onclick: () => { say.textContent = text; } }, !weeks && String(d.getDate()));
       if (weeks) at(e, row(d) + 2, 2 + c);
       e.style.setProperty('--c', c);
+      inRow = total(info) ? inRow + 1 : 0; best = Math.max(best, inRow);
       if (total(info)) { active++; seen.answers += info.answers; seen.drills += info.drills; }
       cells.push(e);
     }
@@ -108,8 +109,10 @@ function activityCard() {
       e.preventDefault();
       if (next) { cells[i].tabIndex = -1; next.tabIndex = 0; next.focus(); }
     });
-    const scroll = h('div', { class: 'scroll fade' }, grid);
-    body.replaceChildren(scroll, h('p', {}, active ? T`${dayText(seen)}, занятия в ${active} из ${cells.length} дней` : T('занятий не было')),
+    const scroll = h('div', { class: 'scroll fade' }, grid), compact = range === 'month' || range === 'quarter';
+    // A short period leaves room next to the squares: its totals stand there.
+    const totals = compact && h('dl', { class: 'totals' }, [[T('Дни с занятиями'), T`${active} из ${cells.length}`], [T('Лучшая серия'), plural(best, 'день', 'дня', 'дней')], [T('Ответы'), seen.answers], [T('Упражнения'), seen.drills]].map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, String(v)))));
+    body.replaceChildren(compact ? h('div', { class: 'beside' }, scroll, h('div', { class: 'side' }, totals)) : scroll, ...(compact ? [] : [h('p', {}, active ? T`${dayText(seen)}, занятия в ${active} из ${cells.length} дней` : T('занятий не было'))]),
       h('div', { class: 'r b' }, say, h('span', { class: 'key dim small', 'aria-hidden': 'true' }, T('меньше'), [0, 1, 2, 3, 4].map(l => h('i', { class: 'l' + l })), T('больше'))));
     requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; }); // the newest days are at the right
   }

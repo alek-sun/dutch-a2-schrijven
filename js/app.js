@@ -54,16 +54,15 @@ function feedbackParts(t, r) {
     h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, T(LABEL[k])), pips(r.scores[k], MAX[k]), h('span', { class: low.includes(k) && 'low' }, T`${r.scores[k]} из ${MAX[k]}`)])),
     r.summary && h('p', {}, say(r.summary)),
     r.missing?.length ? h('div', {}, h('h3', {}, T('Не хватает')), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, say(m))))) : null],
-    r.errors?.length ? h('div', {}, h('h3', {}, T('Что исправить')), r.errors.map(errorRow)) : null,
+    r.errors?.length ? h('div', {}, h('h3', {}, T('Что исправить')), r.errors.map(errorRow), openMistakes().some(m => m.refs.some(([a]) => a.id === r.id)) && h('div', { class: 'more' }, h('a', { class: 'btn', href: '#drills-mine-' + r.id }, T('Тренировать эти ошибки')))) : null,
     r.tips?.length ? h('div', {}, h('h3', {}, T('Как сказать лучше')), r.tips.map(tipRow)) : null,
     r.corrected ? h('div', { class: 'v s' }, h('h3', {}, T('Ваш текст без ошибок')), h('p', { class: 'pre', lang: 'nl' }, r.corrected)) : null];
 }
 const feedback = (t, r) => h('div', { class: 'v' }, feedbackParts(t, r));
-// One version stays on the line of the fragment, several become a list.
-const fixRow = (from, e) => h('div', { class: 'err' }, e.more?.length
-  ? [h('p', { lang: 'nl' }, from), h('ul', { class: 'opts', lang: 'nl' }, [e.right, ...e.more].map(x => h('li', {}, h('ins', {}, x))))]
-  : h('p', { lang: 'nl' }, from, ' → ', h('ins', {}, e.right)), h('p', { class: 'dim small' }, say(e.why)));
-const errorRow = e => fixRow(h('del', {}, e.wrong), e), tipRow = e => fixRow(h('span', {}, e.from), e);
+// Only the words that change are marked.
+const errorRow = e => h('div', { class: 'err' }, h('p', { lang: 'nl', class: 'was' }, diff(e.wrong, e.right)[0]),
+  h('ul', { class: 'opts yes', lang: 'nl' }, [e.right, ...(e.more || [])].map(x => h('li', {}, diff(e.wrong, x)[1]))), h('p', { class: 'dim small' }, say(e.why)));
+const tipRow = e => h('div', { class: 'err' }, h('p', { lang: 'nl' }, e.from), h('ul', { class: 'opts', lang: 'nl' }, [e.right, ...e.more].map(x => h('li', {}, h('b', {}, x)))), h('p', { class: 'dim small' }, say(e.why)));
 const selfCheck = () => h('div', { class: 'v s' }, h('h3', {}, T('Проверьте себя')), h('ul', { class: 'rules' }, notes().at(-1).text.split('\n').map(x => h('li', {}, x))));
 function busy(text, ctl, since = Date.now()) {
   const time = () => mmss(Math.floor((Date.now() - since) / 1000)), s = h('span', { class: 'dim', 'aria-hidden': 'true' }, time()), iv = setInterval(() => { s.textContent = time(); }, 1000);
@@ -76,7 +75,7 @@ const record = (t, text, r, extra) => addAttempt({ task: t.id, title: t.title, t
 let marking = null;
 function startMarking(t, text) {
   const c = marking = { id: t.id, ctl: new AbortController(), since: Date.now() };
-  c.done = sampler.then(s => s ? checkWriting(t, text, c.ctl.signal) : null).then(r => { c.r = r; record(t, text, r); }, e => { c.error = e; }).then(() => { c.over = true; });
+  c.done = sampler.then(s => s ? checkWriting(t, text, c.ctl.signal) : null).then(r => { const row = record(t, text, r); c.r = r && { ...r, id: row.id }; }, e => { c.error = e; }).then(() => { c.over = true; });
   return c;
 }
 function taskPage(id) {
@@ -161,8 +160,8 @@ function examResult() {
         const t = TASK[id], text = textOf(t, x.ans[id]);
         out.replaceChildren(busy(T('Claude проверяет: ') + titleOf(t).toLowerCase(), ctl));
         const r = await checkWriting(t, text, ctl.signal);
-        record(t, text, r, { exam: x.start });
-        setExam({ ...exam, res: { ...res(), [id]: r } });
+        const row = record(t, text, r, { exam: x.start });
+        setExam({ ...exam, res: { ...res(), [id]: { ...r, id: row.id } } });
         if (left) return;
         draw();
       }
@@ -187,51 +186,78 @@ function questions(t) {
   const en = EN.DRILLS[t.id][1].split('\n');
   return list.map((d, i) => ({ ...d, [d.k === 'f' ? 'why' : 'ru']: en[i], q: d.q?.replace(/\(([^)]+)\)$/, (m, x) => EN.HINTS[x] ? `(${EN.HINTS[x]})` : m) }));
 }
-function drillsPage(id) {
-  const topic = TOPICS.find(t => t.id === id), open = openMistakes();
+const MINE = 4; // own mistakes in one round, each is followed by new sentences
+function drillsPage(id, from) {
+  const topic = TOPICS.find(t => t.id === id), open = openMistakes().filter(m => !from || m.refs.some(([a]) => a.id === from));
   if (topic) return drillRun({ id, title: topicName(topic), topic, list: questions(topic) });
   if (id === 'mix') return drillRun({ id, title: T('Упражнения по всем темам'), list: TOPICS.flatMap(questions) });
-  // The least corrected and oldest mistakes come first.
-  if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), list: open.reverse().sort((a, b) => a.ok - b.ok).slice(0, 8).map(m => ({ k: 'f', q: m.wrong, a: [m.right, ...(m.more || [])], why: m.why, tag: m.tag, done: ok => markMistake(m, ok) })) });
+  // The least corrected mistakes come first, then the oldest; mistakes of one answer keep the order of the text.
+  if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), list: open.sort((a, b) => a.ok - b.ok || a.refs.at(-1)[0].at - b.refs.at(-1)[0].at).slice(0, MINE).map(m => ({ k: 'f', q: m.wrong, a: [m.right, ...(m.more || [])], why: m.why, tag: m.tag, m, done: ok => markMistake(m, ok) })) });
+  if (from) { location.hash = 'drills'; return; }
   page(h('h1', {}, T('Упражнения')), h('p', {}, T('Короткая разминка: собрать предложение, вставить слово, исправить ошибку.')),
-    h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, open.length ? T`Осталось исправить: ${open.length}. Ошибка уходит, когда вы дважды исправили её с первой попытки.` : mistakes().length ? T('Все ошибки исправлены.') : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
+    h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, open.length ? T`Осталось исправить: ${open.length}. Ошибка уходит, когда вы дважды исправили её с первой попытки.` + ' ' + T('После каждой ошибки Claude даст три новых предложения с похожей ошибкой.') : mistakes().length ? T('Все ошибки исправлены.') : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
       open.length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Начать'))),
     h('section', { class: 'card v m' }, h('div', {}, h('a', { class: 'btn', href: '#drills-mix' }, T('Восемь вопросов по всем темам'))),
       h('ul', { class: 'list' }, TOPICS.map(t => { const b = drillBest(t.id); return h('li', {}, h('a', { href: '#drills-' + t.id }, dot(topicDone(t.id) ? 'done' : b ? 'retry' : 'new'), h('b', {}, topicName(t)), h('span', {}, b ? T`${b.right} из ${b.total}` : plural(questions(t).length, 'вопрос', 'вопроса', 'вопросов')))); }))),
     h('p', { class: 'dim small' }, h('b', {}, T('Источник: ')), T('упражнения придуманы для этого приложения. На экзамене такого формата нет.')));
 }
 let run = null; // the drill on the screen: a language switch continues it
+// New sentences go right after their mistake, or after the current question when the mistake is already done.
+async function addSimilar(s) {
+  try {
+    const found = await similarTo(s.queue.map(d => d.m), s.ctl.signal);
+    for (const [m, item] of found) {
+      const own = s.queue.findIndex(d => d.m === m), at = Math.min(Math.max(own, s.n) + 1, s.queue.length);
+      for (const d of s.queue) if (d.m === m) d.say = item.say;
+      s.queue.splice(at, 0, ...item.ex.map((x, i) => ({ k: 'f', ...x, say: x.ru, why: say(x.why) ? x.why : m.why, tag: m.tag, no: i + 1, of: item.ex.length })));
+      s.total += item.ex.length;
+    }
+  } catch (e) { s.failed = e; }
+  s.wait = false;
+  if (!s.left) s.fresh();
+}
 function drillRun({ id, title, topic, list }) {
-  if (switching && run?.id === id) { const now = d => list.find(x => x.key && x.key === d.key) || d; run.queue = run.queue.map(now); }
-  else { const start = shuffle(list).slice(0, 8); run = { id, total: start.length, queue: start, n: 0, right: 0, now: {} }; }
+  if (switching && run?.id === id) run.queue = run.queue.map(d => { const now = list.find(x => x.key && x.key === d.key); return now ? { ...now, again: d.again } : d; });
+  else {
+    const mine = id === 'mine', queue = mine ? list : shuffle(list).slice(0, 8);
+    run = { id, total: queue.length, queue, n: 0, right: 0, now: {}, wait: mine, ctl: new AbortController() };
+    if (mine) addSimilar(run);
+  }
   const s = run, bar = h('i'), box = h('div', { class: 'v' });
-  // A mistake in capitals or punctuation only is compared letter by letter.
-  const same = (a, b, q) => q && norm(a) === norm(q) ? a.trim().replace(/[’‘`]/g, "'") === b.trim().replace(/[’‘`]/g, "'") : norm(a) === norm(b);
+  onLeave(() => { if (!switching) { s.left = true; s.ctl.abort(); } });
+  // Capitals and punctuation count only when they are the mistake.
+  const plain = x => x.trim().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
+  const same = (a, b, q) => q && norm(a) === norm(q) ? plain(a) === plain(b) : norm(a) === norm(b);
+  const progress = () => { bar.style.width = s.n / s.queue.length * 100 + '%'; };
   const show = () => {
-    bar.style.width = s.n / s.queue.length * 100 + '%';
+    progress(); s.fresh = progress;
+    if (s.n === s.queue.length && s.wait) { s.fresh = show; return box.replaceChildren(busy(T('Claude придумывает похожие предложения'), s.ctl)); }
     if (s.n === s.queue.length) {
       if (!s.saved) { s.saved = true; addDrill(id, s.right, s.total); }
       const good = s.total - s.right <= DRILL_SLIPS, left = openMistakes().length;
       box.replaceChildren(h('div', { class: 'verdict' }, ring(s.right, s.total, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? T('Тема засчитана') : T('Пока не засчитано')), h('p', { class: 'dim' }, T('Верно с первого раза.'), topic && !good && T(' Можно ошибиться не больше одного раза.')),
-        id === 'mine' && h('p', {}, left ? T`Осталось исправить: ${left}.` : T('Все ошибки исправлены.')))),
-      h('div', { class: 'r' }, (id !== 'mine' || left > 0) && btn(T('Ещё раз'), route, 'go'), h('a', { class: 'btn', href: '#drills' }, T('Все темы'))));
+        id === 'mine' && h('p', {}, left ? T`Осталось исправить: ${left}.` : T('Все ошибки исправлены.')), s.failed && h('p', { class: 'dim small' }, T('Похожие предложения не получились. '), failText(s.failed)))),
+      h('div', { class: 'r' }, (id !== 'mine' || left > 0) && btn(T('Ещё раз'), () => { if (id === 'mine' && location.hash !== '#drills-mine') location.hash = 'drills-mine'; else route(); }, 'go'), h('a', { class: 'btn', href: '#drills' }, T('Все темы'))));
       return;
     }
-    const d = s.queue[s.n], now = s.now, out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
+    const d = s.queue[s.n], now = s.now, own = d.m && sentenceOf(d.m), out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
     let read, field;
     const fill = a => d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? a[0].toUpperCase() + a.slice(1) : a) : a;
     const reveal = () => {
-      const more = d.a.slice(1).map(fill);
-      box.querySelectorAll('.work button,.work input').forEach(b => { b.disabled = true; });
+      const val = now.sent, hit = d.a.find(a => same(a, val, d.k === 'f' && d.q)) || d.a[0], more = d.a.filter(a => a !== hit).map(fill);
+      const answer = d.k !== 'f' ? h('p', { lang: 'nl' }, fill(hit)) : [
+        !now.ok && h('div', {}, h('p', { class: 'dim small' }, T('Вы написали')), h('p', { class: 'was', lang: 'nl' }, diff(val, hit)[0])),
+        h('div', {}, h('p', { class: 'dim small' }, T('Правильно')), h('ul', { class: 'opts yes', lang: 'nl' }, h('li', {}, diff(now.ok ? d.q : val, hit)[1])))];
+      box.querySelectorAll('.work :is(button,input,textarea)').forEach(b => { b.disabled = true; });
       out.className = 'v s answer ' + (now.ok ? 'yes' : 'no');
-      out.replaceChildren(h('h3', { class: now.ok ? 'ok' : 'low' }, now.ok ? T('Верно') : T('Неверно')), h('p', { lang: 'nl' }, fill(d.a[0])),
-        ...(more.length ? [h('div', {}, h('p', { class: 'dim small' }, T('Можно и так:')), h('ul', { class: 'opts', lang: 'nl' }, more.map(x => h('li', {}, x))))] : []), h('p', { class: 'dim' }, say(d.ru || d.why)));
+      out.replaceChildren(h('h3', { class: now.ok ? 'ok' : 'low' }, now.ok ? T('Верно') : T('Неверно')), ...[answer].flat().filter(Boolean),
+        ...(more.length ? [h('div', {}, h('p', { class: 'dim small' }, T('Можно и так:')), h('ul', { class: 'opts', lang: 'nl' }, more.map(x => h('li', {}, x))))] : []), h('p', { class: 'dim' }, say(d.k === 'f' ? d.why : d.ru)));
       const go = btn(T('Дальше'), () => { s.n++; s.now = {}; show(); }, 'go'); nav.replaceChildren(go); if (!switching) go.focus();
     };
     const check = () => {
       const val = read(); if (!val) return;
-      now.ok = d.a.some(a => same(a, val, d.done && d.q));
-      if (s.n < s.total) { if (now.ok) s.right++; else s.queue.push(d); d.done?.(now.ok); }
+      now.sent = val; now.ok = d.a.some(a => same(a, val, d.k === 'f' && d.q));
+      if (!d.again) { if (now.ok) s.right++; else s.queue.push({ ...d, again: true }); d.done?.(now.ok); }
       reveal();
     };
     if (d.k === 'o') {
@@ -244,14 +270,22 @@ function drillRun({ id, title, topic, list }) {
       draw(); read = () => pool.length ? '' : picked.join(' ');
       field = h('div', { class: 'v' }, h('p', { class: 'dim' }, T('Соберите предложение')), h('p', { class: 'q' }, d.ru), slot, rest);
     } else {
-      const inp = h('input', { id: 'drill', lang: 'nl', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'q', 'aria-label': d.k === 'g' ? T('Пропущенное слово') : T('Исправленное предложение'), value: now.val ?? (d.k === 'f' ? d.q : ''), oninput: () => { now.val = inp.value; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } });
+      const fix = d.k === 'f', grow = () => { if (fix) { inp.style.height = 0; inp.style.height = inp.scrollHeight + 1 + 'px'; } };
+      const inp = h(fix ? 'textarea' : 'input', { id: 'drill', lang: 'nl', rows: fix && 1, autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', class: 'q', 'aria-label': fix ? own ? T('Исправленная часть') : T('Исправленное предложение') : T('Пропущенное слово'), value: now.val ?? (fix ? d.q : ''), oninput: () => { now.val = inp.value; grow(); }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } });
       read = () => inp.value.trim();
-      field = h('div', { class: 'v' }, h('p', { class: 'dim' }, d.k === 'g' ? T('Вставьте слово') : T('Исправьте ошибку') + (d.tag ? ': ' + T(d.tag) : '')), d.k === 'g' && h('p', { class: 'q', lang: 'nl' }, d.q), inp);
+      const kind = d.tag ? ': ' + T(d.tag) : '', meaning = h('p'), drawMeaning = () => { const x = say(d.say); meaning.hidden = !x; meaning.replaceChildren(h('span', { class: 'dim' }, T('Нужно сказать: ')), x); };
+      drawMeaning();
+      if (d.m) s.fresh = () => { progress(); drawMeaning(); };
+      const title = !fix ? T('Вставьте слово') : d.no ? T`Похожая ошибка, ${d.no} из ${d.of}` + kind : own ? T('Исправьте выделенную часть') + kind : T('Исправьте ошибку') + kind;
+      field = h('div', { class: 'v' }, h('p', { class: 'dim' }, title), !fix && h('p', { class: 'q', lang: 'nl' }, d.q),
+        own && h('div', { class: 'say' }, h('p', { class: 'dim small' }, T('Ваше предложение')), h('p', { lang: 'nl' }, own[0], h('mark', {}, own[1]), own[2])), meaning, inp,
+        d.tag && say(d.why) && h('details', { class: 'quiet' }, h('summary', {}, T('Подсказка')), h('p', {}, say(d.why))));
+      requestAnimationFrame(grow);
     }
     field.classList.add('work');
     nav.append(btn(T('Проверить'), check, 'go'));
     box.replaceChildren(h('div', { class: 'v fade' }, field, out, nav));
-    if (now.ok !== undefined) reveal(); else if (!switching) $('input', field)?.focus();
+    if (now.ok !== undefined) reveal(); else if (!switching) $('#drill', field)?.focus();
   };
   page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#drills' }, T('Все темы')), h('h1', {}, title)), card(h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box));
   show();
@@ -291,9 +325,9 @@ function notesPage() {
 const PAGES = { tasks: tasksPage, task: taskPage, exam: examPage, drills: drillsPage, errors: errorsPage, history: historyPage, notes: notesPage };
 function route() {
   cleanUp(); closeTip();
-  const [name, arg] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
+  const [name, arg, sub] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', errors: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
-  PAGES[cur](arg);
+  PAGES[cur](arg, sub);
 }
 // The calendar is drawn for one width.
 let width = innerWidth;

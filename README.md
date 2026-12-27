@@ -96,7 +96,7 @@ Without Claude Code everything except the marking still works, and every task ha
   <tr>
     <td width="42%" valign="top">
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
-      <b>Practise mistakes</b> gives you your own wrong phrases to correct. A phrase is done when you have corrected it twice at the first try.
+      <b>Practise mistakes</b> shows your own sentence with the wrong part marked, what you wanted to say and a hint. After each mistake Claude writes three new sentences with a similar one, new every time. A phrase is done when you have corrected it twice at the first try.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: a button to practise mistakes, word order mistakes with corrections, then other topics with counts"></picture></td>
   </tr>

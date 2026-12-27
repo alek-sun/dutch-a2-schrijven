@@ -31,6 +31,20 @@ function ring(n, of, ok) {
   if (!n) e.classList.add('zero');
   return h('div', { class: 'gauge' }, e, h('p', { class: 'big' }, String(n), h('small', {}, T` из ${of}`)));
 }
+// Both sentences with the words that differ marked: del in the first one, ins in the second one.
+function diff(from, to) {
+  const a = from.trim().split(/\s+/), b = to.trim().split(/\s+/), exact = norm(from) === norm(to), eq = (x, y) => exact ? x === y : norm(x) === norm(y);
+  const len = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = a.length; i--;) for (let j = b.length; j--;) len[i][j] = eq(a[i], b[j]) ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+  const keepA = new Set(), keepB = new Set();
+  for (let i = 0, j = 0; i < a.length && j < b.length;) if (eq(a[i], b[j])) { keepA.add(i++); keepB.add(j++); } else if (len[i + 1][j] >= len[i][j + 1]) i++; else j++;
+  const mark = (words, keep, tag) => {
+    const out = [];
+    for (let i = 0; i < words.length;) { let k = i; while (k < words.length && keep.has(k) === keep.has(i)) k++; const s = words.slice(i, k).join(' '); out.push(i ? ' ' : '', keep.has(i) ? s : h(tag, {}, s)); i = k; }
+    return out;
+  };
+  return [mark(a, keepA, 'del'), mark(b, keepB, 'ins')];
+}
 const pips = (n, of) => h('span', { class: 'pips', 'aria-hidden': 'true' }, Array.from({ length: of }, (_, i) => h('i', { class: i < n && 'on' })));
 const skeleton = () => h('div', { class: 'card sk', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));
 const link = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener' }, text);
