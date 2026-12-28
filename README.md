@@ -72,9 +72,9 @@ Without Claude Code everything except the marking still works, and every task ha
   <tr>
     <td width="42%" valign="top">
       <b>Each answer gets points per criterion,</b> a list of all real mistakes with a one-line rule, better ways to say what is already correct, and your own text in correct Dutch. Each correction offers up to three versions.<br><br>
-      The verdict says whether the task counts and which criterion is still too low.
+      The verdict says whether the task counts and which criterion is still too low. Then write the same text again without hints and see your points before and now, and which mistakes are gone.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 8 out of 10, points per criterion, a comparison with the earlier answer (6 out of 10), four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
   </tr>
 </table>
 
@@ -96,7 +96,7 @@ Without Claude Code everything except the marking still works, and every task ha
   <tr>
     <td width="42%" valign="top">
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
-      <b>Practise mistakes</b> shows your own sentence with the wrong part marked, what you wanted to say and a hint. After each mistake Claude writes three new sentences with a similar one, new every time. A phrase is done when you have corrected it twice at the first try.
+      <b>Practise mistakes</b> shows your own sentence with the wrong part marked, what you wanted to say and a hint. After each mistake Claude writes three new sentences with a similar one, new every time. A corrected mistake comes back after 1, 3, 7 and 14 days, and the home page shows how many are due today.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: a button to practise mistakes, word order mistakes with corrections, then other topics with counts"></picture></td>
   </tr>
