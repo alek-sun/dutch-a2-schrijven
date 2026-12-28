@@ -176,6 +176,7 @@ function newPage(arg) {
 
 /* ---------- mock exam ---------- */
 function examPage() {
+  examChanged = route; onLeave(() => { examChanged = null; });
   if (exam) return exam.done ? examResult() : examRun();
   page(h('h1', {}, T('Пробный экзамен')), card(
     h('ul', { class: 'facts' }, [['4', T('задания')], [EXAM_MIN, T('минут')], ['0', T('подсказок')]].map(([n, l]) => h('li', {}, h('b', {}, n), l))),
@@ -185,18 +186,22 @@ function examPage() {
 }
 function examRun() {
   const x = exam, end = x.start + EXAM_MIN * 6e4, clock = h('span', { class: 'clock', role: 'timer' }), tabs = segmented(T('Задания'), x.ids.map((_, n) => [n, String(n + 1)]), x.i, n => show(n)), box = h('div', { class: 'v' });
-  const finish = () => { cleanUp(); setExam({ ...exam, done: Date.now() }); route(); };
+  const finish = () => { cleanUp(); editExam({ done: Date.now() }); route(); };
   const tick = () => { const s = (end - Date.now()) / 1000; clock.textContent = mmss(s); clock.classList.toggle('low', s < 300); if (s <= 0) finish(); };
   const isDone = id => hasText(TASK[id], exam.ans[id]);
   const drawTabs = () => { tabs.set(exam.i); x.ids.forEach((id, n) => tabs.buttons[n].replaceChildren(h('span', { class: 'wide-only' }, T('Задание ')), String(n + 1), isDone(id) ? h('span', { class: 'ok' }, ' ✓') : '')); };
-  const show = i => {
-    setExam({ ...exam, i }); drawTabs();
+  const show = i => { editExam({ i }); drawTabs(); draw(i); scrollTo(0, 0); };
+  const draw = i => {
     const t = TASK[x.ids[i]], nav = h('div', { class: 'r' });
     const ask = () => { const n = x.ids.filter(id => !isDone(id)).length; nav.replaceChildren(h('span', {}, n ? T`Без ответа: ${n}. Закончить?` : T('Закончить экзамен?')), btn(T('Да, закончить'), finish, 'go'), btn(T('Вернуться'), drawNav)); };
     const drawNav = () => nav.replaceChildren(i < 3 ? btn(T('Следующее задание'), () => show(i + 1), 'go') : btn(T('Закончить экзамен'), ask, 'go'), ...(i < 3 ? [btn(T('Закончить раньше'), ask, 'link')] : []));
     drawNav();
-    box.replaceChildren(h('div', { class: 'v fade' }, h('p', { class: 'dim' }, T(ONE[t.type])), situation(t), answerFields(t, exam.ans[t.id], v => { const was = isDone(t.id); setExam({ ...exam, ans: { ...exam.ans, [t.id]: v } }); if (was !== isDone(t.id)) drawTabs(); }), nav));
-    scrollTo(0, 0);
+    box.replaceChildren(h('div', { class: 'v fade' }, h('p', { class: 'dim' }, T(ONE[t.type])), situation(t), answerFields(t, exam.ans[t.id], v => { const was = isDone(t.id); editExam({ ans: { [t.id]: v } }); if (was !== isDone(t.id)) drawTabs(); }), nav));
+  };
+  examChanged = (was, moved) => {
+    if (moved) return route();
+    const id = x.ids[exam.i]; drawTabs();
+    if (JSON.stringify(was.ans[id]) !== JSON.stringify(exam.ans[id])) draw(exam.i);
   };
   if (Date.now() >= end) return finish();
   page(h('div', { class: 'r b stick' }, h('h1', {}, T('Экзамен')), clock), h('section', { class: 'card v' }, tabs.box, box));
@@ -205,6 +210,7 @@ function examRun() {
 }
 let examBusy = false;
 function examResult() {
+  examChanged = (was, moved) => { if (moved || !examBusy) route(); };
   const x = exam, out = h('div'), body = h('div', { class: 'v' }), res = () => exam.res || {};
   const answered = x.ids.filter(id => hasText(TASK[id], x.ans[id])), todo = () => answered.filter(id => !res()[id]);
   const total = x.ids.reduce((a, id) => a + maxOf(TASK[id]), 0), base = x.ids.reduce((a, id) => a + keysOf(TASK[id]).reduce((b, k) => b + BASE[k], 0), 0);
@@ -221,11 +227,12 @@ function examResult() {
     check.disabled = examBusy = true;
     try {
       for (const id of todo()) {
+        if (res()[id]) continue; // marked in another tab meanwhile
         const t = TASK[id], text = textOf(t, x.ans[id]);
         out.replaceChildren(busy(T('Claude проверяет: ') + titleOf(t).toLowerCase(), ctl));
         const r = await checkWriting(t, text, ctl.signal);
         const row = record(t, text, r, { exam: x.start });
-        setExam({ ...exam, res: { ...res(), [id]: { ...r, id: row.id } } });
+        editExam({ res: { [id]: { ...r, id: row.id } } });
         if (left) return;
         draw();
       }

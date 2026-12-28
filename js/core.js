@@ -34,6 +34,19 @@ const snap = () => window.claude?.hot?.snapshot(() => ({ drafts, exam }));
 // Another tab may have written its own drafts, so the saved ones are read again first.
 function setDraft(id, v) { drafts = LS.get('drafts', drafts); delete drafts[id]; if (v) drafts[id] = v; /* the newest draft is the last key */ LS.set('drafts', drafts); snap(); }
 function setExam(v) { exam = v; LS.set('exam', exam); snap(); }
+// Changes only its own part of the exam: another tab may have saved other answers or marks.
+function editExam(part) {
+  if (!exam) return;
+  const saved = LS.get('exam', null), x = saved?.start === exam.start ? saved : exam;
+  setExam({ ...x, i: exam.i, ...part, ans: { ...x.ans, ...part.ans }, res: { ...x.res, ...part.res } });
+}
+let examChanged = null; // redraws the exam page after a change in another tab
+addEventListener('storage', e => {
+  if (e.key !== 'schrijven.exam') return;
+  const was = exam, now = LS.get('exam', null), same = was?.start === now?.start;
+  exam = now && { ...now, i: same ? was.i : now.i };
+  learnTasks(); examChanged?.(was, !same || !!was?.done !== !!now?.done);
+});
 
 const LOCAL_ONLY = 'История сохраняется только в этом браузере.';
 let log = null, syncing = false; // `log`: private collection in the viewer's account, or the file of server.py

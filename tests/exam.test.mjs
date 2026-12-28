@@ -36,6 +36,21 @@ try {
   chk('two tabs keep both drafts', await ev(`const d=LS.get('drafts');return d.m1?.text==='Tekst een'&&d.m2?.text==='Tekst twee'`), await ev(`return LS.get('drafts')`));
   await at('task-m2'); chk('a draft of the other tab opens here', await ev(`return document.querySelector('main textarea').value==='Tekst twee'`));
   await ev(`click('Очистить');await z(100)`); chk('clearing one leaves the other', await ev(`const d=LS.get('drafts');return !d.m2&&d.m1?.text==='Tekst een'`));
+
+  // One exam in both tabs.
+  const other = x => ev(`const w=__f.contentWindow,d=w.document,press=t=>[...d.querySelectorAll('main button')].find(b=>b.textContent===t).click(),put=(n,v)=>{const e=d.querySelectorAll('main input,main textarea')[n];e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}))};${x}`);
+  await p.wipe([]); await at('exam'); await ev(`__f.contentWindow.location.hash='exam';await z(300)`);
+  await press('Начать экзамен', 300); chk('a started exam opens in the other tab', await other(`return !!d.querySelector('.clock')`));
+  await other(`d.querySelectorAll('main .seg button')[1].click();await z(200)`);
+  chk('each tab keeps its own task', await ev(`return exam.i===0&&__f.contentWindow.eval('exam.i')===1`));
+  await ev(`type(document.querySelector('main textarea,main input'),'Een');await z(100)`); await other(`put(0,'Twee');await z(200)`);
+  chk('answers of both tabs are saved', await ev(`const a=LS.get('exam').ans,v=exam.ids.slice(0,2).map(id=>JSON.stringify(a[id]||''));return v[0].includes('Een')&&v[1].includes('Twee')`), await ev(`return LS.get('exam').ans`));
+  chk('the other tab marks the answered task', await ev(`return document.querySelectorAll('main .seg .ok').length===2`));
+  await other(`d.querySelectorAll('main .seg button')[0].click();await z(200);put(0,'Een twee');await z(200)`);
+  chk('a text changed in the other tab is shown', await ev(`return document.querySelector('main textarea,main input').value==='Een twee'`));
+  await press('Закончить раньше'); await press('Да, закончить', 300); chk('the end reaches the other tab', await other(`return d.querySelector('main h1').textContent==='Экзамен закончен'`));
+  await press('Проверить ответы', 2500); chk('marks reach the other tab', await other(`return [...d.querySelectorAll('main button')].every(b=>b.textContent!=='Проверить ответы'||b.hidden)&&!!d.querySelector('main .big')`), await other(`return d.querySelector('main').innerText.slice(0,300)`));
+  await other(`press('Завершить');await z(300)`); chk('a closed exam closes here and is saved once', await ev(`return !exam&&!LS.get('exam',null)&&[...document.querySelectorAll('main button')].some(b=>b.textContent==='Начать экзамен')&&attempts.length===2`), await ev(`return [exam,attempts.length]`));
   await ev(`__f.remove()`);
 
   // More mistakes in one topic than fit at once.

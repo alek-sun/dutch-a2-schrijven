@@ -45,6 +45,8 @@ try {
    return document.querySelector('main').innerText.replace(/\\s+/g,' ')`)};
   const odd=await ev(`const all=TOPICS.flatMap(t=>questions(t)),ask=all.map(d=>d.q||d.a[0]),seen={};all.forEach((d,i)=>{const k=d.k+(d.k==='o'?d.ru:d.q);(seen[k]??=[]).push(i)});return [...TOPICS.filter(t=>questions(t).length!==12).map(t=>t.id),...Object.entries(seen).filter(x=>x[1].length>1).map(x=>x[0]),...all.filter(d=>!d.a.every(Boolean)||d.k==='g'&&d.q.split('___').length!==2||d.k==='f'&&(d.a.includes(d.q)||!d.why)||d.k!=='f'&&!d.ru).map(d=>d.q||d.a[0])]`);
   chk('twelve sound questions in a topic',!odd.length,odd);
+  const twice=await ev(`const seen={},fill=(d,a)=>d.q.replace(/ \\([^)]*\\)$/,'').replace('___',a);TOPICS.flatMap(t=>questions(t)).forEach(d=>d.a.forEach(a=>{const s=norm(d.k==='g'?fill(d,a):a);(seen[s]??=new Set()).add(d.key)}));return Object.entries(seen).filter(x=>x[1].size>1).map(x=>x[0])`);
+  chk('no sentence belongs to two questions',!twice.length,twice);
   await go('drills-volgorde');chk('a round takes six of them',await ev(`const seen=new Set();for(let i=0;i<30;i++){route();if(run.queue.length!==6||new Set(run.queue.map(d=>d.key)).size!==6)return false;run.queue.forEach(d=>seen.add(d.key))}return seen.size===12`));
   const T=await ev(`return TOPICS[5].id`);
   let r=await play(T,2);

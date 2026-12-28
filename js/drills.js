@@ -30,7 +30,7 @@ g|Hij ___ elke dag. (werken)|werkt|Он работает каждый день.
 g|Hoe laat ___ de cursus? (beginnen)|begint|Во сколько начинается курс?
 g|Wij ___ in Utrecht. (wonen)|wonen|Мы живём в Утрехте.
 f|De verwarming doen het niet.|De verwarming doet het niet./De verwarming werkt niet.|De verwarming стоит в единственном числе: форма с -t.
-f|Ik kunt morgen niet komen.|Ik kan morgen niet komen./Morgen kan ik niet komen.|Ik kan, u kunt.
+f|Ik kunt u morgen bellen.|Ik kan u morgen bellen./Morgen kan ik u bellen.|Ik kan, u kunt.
 g|Mijn ouders ___ een grote tuin. (hebben)|hebben|У моих родителей большой сад.
 g|___ jij morgen mee? (gaan)|ga|Ты пойдёшь завтра с нами?
 g|Mijn zus ___ vandaag niet komen. (kunnen)|kan|Моя сестра не может сегодня прийти.
@@ -89,7 +89,7 @@ f|Ik heb de brief nooit niet gekregen.|Ik heb de brief nooit gekregen./Ik heb de
 g|Er staan drie ___ in de kamer. (stoel)|stoelen|В комнате стоят три стула.
 g|Ik koop vier ___. (appel)|appels|Я покупаю четыре яблока.
 g|In de straat staan veel ___. (boom)|bomen|На улице много деревьев.
-f|Ik wil een afspraak maaken.|Ik wil een afspraak maken./Ik wil graag een afspraak maken.|В открытом слоге долгая гласная пишется один раз: ma-ken.
+f|Wij maaken morgen soep.|Wij maken morgen soep./We maken morgen soep./Morgen maken wij soep.|В открытом слоге долгая гласная пишется один раз: ma-ken.
 f|Ik wordt morgen dertig jaar.|Ik word morgen dertig jaar./Morgen word ik dertig.|С ik глагол без -t.
 g|Mijn zus heeft twee ___. (baby)|baby's|У моей сестры двое малышей.
 g|Wij blijven drie ___. (dag)|dagen|Мы останемся на три дня.
