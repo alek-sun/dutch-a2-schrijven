@@ -225,9 +225,12 @@ function examResult() {
     check.disabled = examBusy = false;
   }, 'go');
   check.hidden = !todo().length;
-  const close = btn(T('Завершить'), () => { for (const id of todo()) record(TASK[id], textOf(TASK[id], x.ans[id]), null, { exam: x.start }); setExam(null); route(); });
+  const finish = () => { for (const id of todo()) record(TASK[id], textOf(TASK[id], x.ans[id]), null, { exam: x.start }); setExam(null); route(); };
+  const nav = h('div', { class: 'r' }), drawNav = () => nav.replaceChildren(check, close);
+  const close = btn(T('Завершить'), () => todo().length && !check.hidden ? nav.replaceChildren(h('span', {}, T`Не проверено ответов: ${todo().length}. Их можно будет проверить в истории.`), btn(T('Да, завершить'), finish, 'go'), btn(T('Вернуться'), drawNav)) : finish());
+  drawNav();
   draw();
-  page(h('h1', {}, T('Экзамен закончен')), card(body, out, h('div', { class: 'r' }, check, close)));
+  page(h('h1', {}, T('Экзамен закончен')), card(body, out, nav));
   if (switching && examBusy) check.click(); // the interrupted text is checked again
   sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответы с образцами.'))); } });
 }
@@ -381,14 +384,46 @@ function drillRun({ id, title, topic, list, round }) {
 /* ---------- errors, history, cheat sheet ---------- */
 const answersHead = cur => [h('h1', {}, T('Мои ответы')), segmented(T('Мои ответы'), [['history', T('История')], ['errors', T('Ошибки')], ['words', T('Слова')]], cur).box];
 const fixedRow = m => { const row = errorRow(m); if (m.ok) row.append(h('p', { class: 'ok small' }, '✓ ' + T('исправлено'))); return row; };
+function mistakeRows(es) {
+  const many = 12, box = h('div'), rows = [...es].sort((a, b) => a.ok - b.ok); let shown = many;
+  const draw = () => box.replaceChildren(...rows.slice(0, shown).map(fixedRow), ...(rows.length > shown ? [h('div', { class: 'more' }, btn(T('Показать ещё'), () => { shown += many; draw(); }))] : []));
+  draw();
+  return box;
+}
 function errorsPage() {
   const groups = {}, left = es => es.filter(m => !m.ok).length;
   for (const m of mistakes()) (groups[m.tag] ??= []).push(m);
   const list = Object.entries(groups).sort((a, b) => left(b[1]) - left(a[1]) || b[1].length - a[1].length);
   page(answersHead('errors'), card(list.length
     ? [h('div', { class: 'r b' }, h('p', {}, T('Сверху темы, где ошибок больше всего.')), openMistakes().length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Тренировать ошибки'))),
-      h('ul', { class: 'list' }, list.map(([tag, es]) => { const t = TOPICS.find(x => x.tags.includes(tag)), k = left(es); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, tagName(tag)), h('span', {}, k ? plural(k, 'ошибка', 'ошибки', 'ошибок') : T('исправлено'))), h('div', { class: 'v' }, h('div', {}, [...es].sort((a, b) => a.ok - b.ok).slice(0, 12).map(fixedRow)), ruleOf(tag), t && h('div', {}, h('a', { class: 'btn', href: '#drills-' + t.id }, T('Потренировать')))))); }))]
+      h('ul', { class: 'list' }, list.map(([tag, es]) => { const t = TOPICS.find(x => x.tags.includes(tag)), k = left(es); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, tagName(tag)), h('span', {}, k ? plural(k, 'ошибка', 'ошибки', 'ошибок') : T('исправлено'))), h('div', { class: 'v' }, mistakeRows(es), ruleOf(tag), t && h('div', {}, h('a', { class: 'btn', href: '#drills-' + t.id }, T('Потренировать')))))); }))]
     : [h('p', {}, T('Здесь соберутся ошибки из проверенных текстов. Пока их нет.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]));
+}
+const late = new Map(); // running checks of saved answers by row id. They outlive a language switch, but not leaving the page
+function redrawHistory() {
+  const rows = () => [...document.querySelectorAll('main .list > li > details')], open = rows().map(d => d.open), y = scrollY, root = document.documentElement;
+  root.classList.add('still'); historyPage(); rows().forEach((d, i) => { d.open = !!open[i]; }); scrollTo(0, y);
+  setTimeout(() => root.classList.remove('still'), 60);
+}
+function lateCheck(a) {
+  const t = TASK[a.task], box = h('div', { class: 'v s' });
+  const ask = m => box.replaceChildren(...[m && h('p', { class: 'low', role: 'status' }, m), h('div', {}, btn(T('Проверить'), start, 'go'))].filter(Boolean));
+  const follow = async c => {
+    let left = false; onLeave(() => { left = true; if (!switching) { c.ctl.abort(); late.delete(a.id); } });
+    box.replaceChildren(busy(T('Claude проверяет текст'), c.ctl, c.since));
+    await c.done;
+    if (left || !box.isConnected) return;
+    late.delete(a.id);
+    c.error ? ask(failText(c.error)) : redrawHistory();
+  };
+  const start = () => {
+    const c = { ctl: new AbortController(), since: Date.now() };
+    late.set(a.id, c);
+    c.done = checkWriting(t, a.text, c.ctl.signal).then(r => markAttempt(a.id, r), e => { c.error = e; });
+    follow(c);
+  };
+  if (late.has(a.id)) follow(late.get(a.id)); else sampler.then(s => { if (s) ask(); });
+  return box;
 }
 function historyPage() {
   onLeave(() => { if (!switching) moved = null; });
@@ -396,10 +431,10 @@ function historyPage() {
   page(answersHead('history'), card(attempts.some(a => TASK[a.task])
     ? [marked.length > 0 && h('p', {}, T`Последние ответы (${Math.min(5, marked.length)}): в среднем ${pct(marked.slice(0, 5))}% баллов.` + (marked.length > 5 ? T` До этого: ${pct(marked.slice(5))}%.` : '')),
       h('ul', { class: 'list' }, attempts.filter(a => TASK[a.task]).map(a => {
-        const t = TASK[a.task], del = h('div', { class: 'r' }), ask = () => del.replaceChildren(btn(T('Удалить'), () => { del.replaceChildren(h('span', {}, T('Удалить без возможности вернуть?')), btn(T('Да, удалить'), () => { dropAttempt(a.id); historyPage(); }), btn(T('Оставить'), ask)); }, 'link'));
+        const t = TASK[a.task], del = h('div', { class: 'r' }), ask = () => del.replaceChildren(btn(T('Удалить'), () => { del.replaceChildren(h('span', {}, T('Удалить без возможности вернуть?')), btn(T('Да, удалить'), () => { late.get(a.id)?.ctl.abort(); late.delete(a.id); dropAttempt(a.id); historyPage(); }), btn(T('Оставить'), ask)); }, 'link'));
         ask();
         return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, titleOf(t)), h('span', {}, `${when(a.at)}${a.exam ? T(', экзамен') : ''}, ${scoreText(a)}`)),
-          h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), a.scores && feedback(t, a), h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, T('Открыть задание')), del))));
+          h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), a.scores ? feedback(t, a) : lateCheck(a), h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, T('Открыть задание')), del))));
       }))]
     : [h('p', {}, T('Здесь будут ваши ответы с баллами и исправлениями.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]), transferCard());
 }
@@ -413,7 +448,7 @@ function notesPage() {
 /* ---------- routing ---------- */
 const PAGES = { tasks: tasksPage, task: taskPage, new: newPage, exam: examPage, drills: drillsPage, errors: errorsPage, words: wordsPage, history: historyPage, notes: notesPage };
 function route() {
-  cleanUp(); closeTip(); stopVoice();
+  cleanUp(); closeTip(); stopVoice(); drafts = LS.get('drafts', drafts);
   const [name, arg, sub] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', new: 'tasks', errors: 'history', words: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
   PAGES[cur](arg, sub);
@@ -432,7 +467,7 @@ const langs = segmented('Язык / Language', Object.entries(LANGS), lang, setL
 $('#lang').append(langs.box);
 addEventListener('hashchange', () => { route(); enter(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
 function boot(data) {
-  if (data?.drafts) drafts = { ...data.drafts, ...drafts };
+  if (data?.drafts) LS.set('drafts', drafts = { ...data.drafts, ...drafts });
   if (data?.exam && !exam) { exam = data.exam; learnTasks(); }
   route(); enter();
   // Redraw only pages that show saved answers and hold no typing.

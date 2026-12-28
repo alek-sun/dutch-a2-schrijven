@@ -77,6 +77,8 @@ input,textarea{font:inherit;color:var(--ink);background:none;border:0;border-bot
 textarea{display:block;font-size:18px;line-height:34px;padding:0;min-height:307px;resize:vertical;border-top:1px solid var(--line);background:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px) local}
 textarea.few{min-height:103px}input:focus,textarea:focus{outline:0;border-bottom-color:var(--pen);box-shadow:0 1px var(--pen)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}.wide{grid-column:1/-1}
+/* the menu next to the language switch */
+@media(min-width:561px) and (max-width:640px){#nav{gap:0}#nav a{padding:0 6px;font-size:15px}#nav a:first-child{margin-left:-6px}}
 /* five periods in one row on the narrowest phones */
 @media(max-width:360px){.card .seg:has(>:nth-child(6)) button{padding:0;font-size:12px;letter-spacing:-.02em}}
 @media(max-width:560px){
@@ -94,7 +96,7 @@ header{position:fixed;inset:auto 0 0;border:0;border-top:1px solid var(--line);b
 .tip>div+div{border-top:1px solid var(--line);padding-top:12px}.tip b{font-weight:650}
 .keep{display:flex;gap:4px 14px;align-items:center}.keep .link{min-height:32px}.word{display:flex;gap:16px;align-items:center;justify-content:space-between}.word button{flex:none}
 .play{gap:8px;justify-self:start;min-height:40px;padding:6px 16px 6px 12px}.play svg{display:block;width:20px;height:20px;fill:var(--pen)}.play.failed svg{fill:var(--wrong)}
-.play.bare{min-height:0;padding:3px;margin:-4px 0 -4px 6px;border:0;border-radius:50%;vertical-align:middle}.play.on{background:var(--soft)}
+.play.bare{min-height:0;padding:3px;margin:-4px 0 -4px 6px;border:0;border-radius:50%;vertical-align:middle}.play.on{background:var(--soft)}.nosound{display:inline-block;margin-left:8px;font-weight:400}.sit>.nosound{margin-left:0}
 .tr{padding:10px 0;border-bottom:1px solid var(--line)}.tr:last-child{border:0}.tr b{font-weight:600}
 /* result */
 .big{font-size:44px;font-weight:650;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}

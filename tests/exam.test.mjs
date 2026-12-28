@@ -1,0 +1,49 @@
+// Closing the mock exam with unmarked answers, and marking them later from the history.
+import { open } from './lib.mjs';
+import { init } from './stub.mjs';
+
+const p = await open('exam', init), { ev, chk, txt, at, pic, sw, cyr } = p;
+const press = (x, ms = 100) => ev(`click('${x}');await z(${ms})`);
+const first = () => ev(`return document.querySelector('main .list>li>details').innerText.replace(/\\s+/g,' ')`);
+try {
+  await p.theme('light'); await p.size(760); await p.go('tasks'); await p.wipe([]);
+  await at('exam'); await press('Начать экзамен', 200);
+  await ev(`setExam({...exam,ans:Object.fromEntries(exam.ids.map(id=>[id,TASK[id].fields?{f0:'Elena'}:{text:'Ik kwijt sleutels.'}]))})`);
+  await press('Закончить раньше'); await press('Да, закончить', 200);
+  await press('Завершить'); let t = await txt();
+  chk('closing asks first', t.includes('Не проверено ответов: 4') && await ev(`return !!exam&&!attempts.length`), t); await pic('ask', 760);
+  await press('Вернуться'); chk('going back keeps the exam', (await txt()).includes('Проверить ответы'));
+  await press('Завершить'); await press('Да, завершить', 200);
+  chk('answers are saved without marks', await ev(`return !exam&&attempts.length===4&&attempts.every(a=>!a.scores)`));
+
+  await at('history'); await ev(`document.querySelectorAll('main .list>li>details')[0].open=true;await z(400)`);
+  await pic('unmarked', 760);
+  await ev(`window.__bad='usage_limit'`); await press('Проверить', 500); t = await first();
+  chk('a failed check is explained', t.includes('Закончился лимит') && t.includes('Проверить'), t); await ev(`window.__bad='';window.__ms=900`);
+  await press('Проверить'); chk('busy', (await first()).includes('Claude проверяет текст')); await press('Остановить', 150);
+  chk('stopped', (await first()).includes('Проверить') && await ev(`return attempts.every(a=>!a.scores)`));
+  await press('Проверить'); await sw('EN'); chk('a language switch keeps the check', (await first()).includes('Claude is checking') && !(await cyr()).length, await cyr()); await sw('RU');
+  const was = await ev(`return [attempts[0].id,attempts[0].at,__q.length]`); await p.sleep(1200); t = await first();
+  chk('marks are shown in the open row', /из \d+/.test(t) && t.includes('Что исправить') && !t.includes('без оценки'), t); await pic('marked', 760);
+  chk('marks go to the same row', await ev(`const a=attempts[0];return attempts.length===4&&a.id==='${was[0]}'&&a.at===${was[1]}&&!!a.scores&&__q.length===${was[2]}`));
+  chk('marks reach the server', await ev(`for(let i=0;i<40&&attempts.some(a=>a.p);i++)await z(50);return (await (await fetch('api/attempts')).json()).filter(a=>a.scores).length===1`));
+  await ev(`document.querySelectorAll('main .list>li>details')[1].open=true;[...document.querySelectorAll('main button')].filter(b=>b.textContent==='Проверить')[0].click();await z(100);location.hash='tasks';await z(1100)`);
+  chk('leaving the page stops the check', await ev(`return attempts.filter(a=>a.scores).length===1&&!late.size`));
+
+  // Two tabs of one browser: a frame has its own page and the same storage.
+  await at('task-m1'); await ev(`const f=window.__f=document.createElement('iframe');f.src='/#task-m2';f.width=800;document.body.append(f);await z(1500);type(document.querySelector('main textarea'),'Tekst een')`);
+  await ev(`const w=__f.contentWindow,e=w.document.querySelector('main textarea');e.value='Tekst twee';e.dispatchEvent(new w.Event('input',{bubbles:true}));await z(100)`);
+  chk('two tabs keep both drafts', await ev(`const d=LS.get('drafts');return d.m1?.text==='Tekst een'&&d.m2?.text==='Tekst twee'`), await ev(`return LS.get('drafts')`));
+  await at('task-m2'); chk('a draft of the other tab opens here', await ev(`return document.querySelector('main textarea').value==='Tekst twee'`));
+  await ev(`click('Очистить');await z(100)`); chk('clearing one leaves the other', await ev(`const d=LS.get('drafts');return !d.m2&&d.m1?.text==='Tekst een'`));
+  await ev(`__f.remove()`);
+
+  // More mistakes in one topic than fit at once.
+  await p.wipe([1, 2].map(n => ({ id: 'x' + n, at: Date.now() - n, task: 'm' + n, text: 't', scores: { adequaatheid: 2, grammatica: 1, spelling: 1, woordgebruik: 1, coherentie: 1 }, errors: Array.from({ length: 10 }, (_, i) => ({ wrong: `fout ${n} ${i}`, right: `goed ${n} ${i}`, why: 'x', tag: 'артикль' })) })));
+  await at('errors'); await ev(`document.querySelector('main .list details').open=true`);
+  chk('all mistakes of a topic can be shown', await ev(`const n=()=>document.querySelectorAll('main .err').length,a=n();click('Показать ещё');return a===12&&n()===20&&![...document.querySelectorAll('main button')].some(b=>b.textContent==='Показать ещё')`));
+
+  for (const l of ['RU', 'EN']) { await sw(l); for (const w of [561, 600, 640, 641, 700]) { await p.size(w); for (const x of ['tasks', 'drills', 'notes']) { await at(x); const [a, b] = await ev(`return [[...document.querySelectorAll('#nav a')].at(-1).getBoundingClientRect().right,document.querySelector('#lang').getBoundingClientRect().left]`); if (a > b || await p.wide()) chk(`menu is clear of the switch: ${l} ${w} ${x}`, false, [a, b]); } } }
+  chk('menu checked at every width', true);
+} catch (e) { p.stop(e); }
+await p.end();

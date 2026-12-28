@@ -31,7 +31,8 @@ let gone = LS.get('gone', []);         // ids deleted here but not yet in the ac
 let drafts = LS.get('drafts', {});
 let exam = LS.get('exam', null);
 const snap = () => window.claude?.hot?.snapshot(() => ({ drafts, exam }));
-function setDraft(id, v) { delete drafts[id]; if (v) drafts[id] = v; /* the newest draft is the last key */ LS.set('drafts', drafts); snap(); }
+// Another tab may have written its own drafts, so the saved ones are read again first.
+function setDraft(id, v) { drafts = LS.get('drafts', drafts); delete drafts[id]; if (v) drafts[id] = v; /* the newest draft is the last key */ LS.set('drafts', drafts); snap(); }
 function setExam(v) { exam = v; LS.set('exam', exam); snap(); }
 
 const LOCAL_ONLY = 'История сохраняется только в этом браузере.';
@@ -64,6 +65,11 @@ function addAttempt(a) {
   attempts.sort((x, y) => y.at - x.at);
   keep(); sync();
   return row;
+}
+// Adds the marks to an answer that was saved without them.
+function markAttempt(id, r) {
+  const row = attempts.find(a => a.id === id);
+  if (row) { Object.assign(row, r, { p: stamp() }); keep(); sync(); }
 }
 // One row per topic and day: how many times it was done and the best result.
 function addDrill(drill, right, total) {

@@ -26,7 +26,7 @@ const { playBtn, stopVoice } = (() => {
   function playBtn(texts, label) {
     const list = clipsOf([texts].flat());
     if (!list) return null;
-    let on = false;
+    let on = false, failed = null;
     const b = h('button', { type: 'button', class: label ? 'play' : 'play bare', onclick: async () => {
       if (on) return stop();
       stop();
@@ -34,10 +34,10 @@ const { playBtn, stopVoice } = (() => {
       stop = () => { mine = false; el.pause(); show(false); };
       show(true);
       try { await play(list, () => mine && b.isConnected); if (mine) show(false); }
-      catch (e) { if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.title = T('Звук не загрузился. Перезапустите server.py.'); } }
+      catch (e) { if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.after(failed = h('span', { class: 'low small nosound', role: 'alert' }, window.claude ? T('Звук не загрузился. Проверьте интернет и нажмите ещё раз.') : T('Звук не загрузился. Перезапустите server.py.'))); } }
     } });
     function show(playing) {
-      on = playing; b.classList.toggle('on', on); b.classList.remove('failed'); b.title = '';
+      on = playing; b.classList.toggle('on', on); b.classList.remove('failed'); failed?.remove();
       b.setAttribute('aria-label', on ? T('Остановить') : T('Послушать'));
       b.replaceChildren(svg('', 24, on ? '<path d="M7 7h10v10H7z"/>' : '<path d="M8 5.5v13l10.500-6.500z"/>'), ...(label ? [label] : []));
     }

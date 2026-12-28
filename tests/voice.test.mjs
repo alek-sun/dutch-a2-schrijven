@@ -44,7 +44,8 @@ try {
   await at('exam'); await ev(`click('Начать экзамен');await z(200)`); chk('no reading in the mock exam', await ev(`return !document.querySelector('main .play')`)); await ev(`setExam(null)`);
   await at('task-m1'); await ev(`const f=window.fetch;window.fetch=(u,o)=>/audio/.test(u)?Promise.resolve(new Response('',{status:404})):f(u,o)`);
   await at('task-m3'); await ev(`document.querySelector('.sit .play').click();await z(200)`);
-  chk('a missing file is explained', await ev(`const b=document.querySelector('.sit .play');return b.matches('.failed')&&b.title.includes('server.py')`));
+  chk('a missing file is explained', await ev(`const b=document.querySelector('.sit .play');return b.matches('.failed')&&b.nextElementSibling?.textContent.includes('server.py')&&b.nextElementSibling.getBoundingClientRect().height>0`)); await pic('failed', 760);
+  await ev(`document.querySelector('.sit .play').click();await z(200)`); chk('the message is not repeated', await ev(`return document.querySelectorAll('.nosound').length===1`));
   await p.size(375); await at('task-m2'); chk('fits a phone', !await p.wide()); await pic('phone', 375);
   await sw('EN'); chk('English', (await txt()).includes('Listen') && !(await cyr()).length, await cyr());
 } catch (e) { p.stop(e); }
