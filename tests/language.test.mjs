@@ -43,7 +43,7 @@ try {
   await sw('EN');t=await txt();
   chk('answer stays after a switch',t.includes('Correct')&&t.includes('You can also say:')&&t.includes('verb goes')&&await ev(`return run.right`)===rr,t);await sleep(300);
   await pic('sw-drill',760);
-  await ev(`for(let i=0;i<30&&!document.querySelector('main .big');i++){const g=[...document.querySelectorAll('main button')].find(b=>b.textContent==='Next');if(g){g.click();await z(20);continue}const d=run.queue[run.n];if(d.k==='o'){for(const w of d.a[0].split(' ').slice(1))[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===w).click()}else type(document.querySelector('#drill'),d.a[0]);click('Check');await z(20)}`);
+  await ev(`for(let i=0;i<30&&!document.querySelector('main .big');i++){const g=[...document.querySelectorAll('main button')].find(b=>b.textContent==='Next');if(g){g.click();await z(20);continue}const d=run.queue[run.n];if(d.k==='o'){for(const w of d.a[0].replace(/[.?!]$/,'').split(' ').slice(1))[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===w).click()}else type(document.querySelector('#drill'),d.a[0]);click('Check');await z(20)}`);
   const cnt=()=>ev(`return attempts.find(a=>a.drill==='voegwoorden').n`),c1=await cnt();
   await sw('RU');
   chk('finished drill counted once',await cnt()===c1&&(await txt()).includes('Верно с первого раза'));

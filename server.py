@@ -86,7 +86,7 @@ def read_reply(raw):
 class Handler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
 
-    def send(self, status, body, kind='application/json; charset=utf-8'):
+    def send(self, status, body, kind='application/json; charset=utf-8', extra=()):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
@@ -94,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        for name, value in extra:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -139,7 +141,15 @@ class Handler(BaseHTTPRequestHandler):
             path = '/index.html'
         if not re.fullmatch(r'/index\.html|/(css|js)/[\w-]+\.(css|js)|/audio/\w+\.mp3', path) or not (ROOT / path[1:]).is_file():
             return self.send(404, b'Not found', 'text/plain')
-        self.send(200, (ROOT / path[1:]).read_bytes(), 'audio/mpeg' if path.endswith('.mp3') else (mimetypes.guess_type(path)[0] or 'text/plain') + '; charset=utf-8')
+        body = (ROOT / path[1:]).read_bytes()
+        if not path.endswith('.mp3'):
+            return self.send(200, body, (mimetypes.guess_type(path)[0] or 'text/plain') + '; charset=utf-8')
+        # One recording is asked for as a range of its file.
+        part = re.fullmatch(r'bytes=(\d{1,9})-(\d{1,9})', self.headers.get('Range', ''))
+        first, last = (int(part[1]), min(int(part[2]), len(body) - 1)) if part else (0, -1)
+        if first > last:
+            return self.send(200, body, 'audio/mpeg')
+        self.send(206, body[first:last + 1], 'audio/mpeg', [('Content-Range', f'bytes {first}-{last}/{len(body)}')])
 
     def handle_any(self):
         path = unquote(urlsplit(self.path).path)

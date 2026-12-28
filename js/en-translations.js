@@ -221,7 +221,7 @@ Write how she can reach you.|Phone or email: Je kunt mij bellen.
 =
 Tomorrow I am going on holiday, and I will be away for a week.|
 Will you water the plants twice?|
-You have the key.|
+You already have the key.|
 If anything comes up, you can call me.|
 My number is 06 12345678.|
 Thank you very much!|`,

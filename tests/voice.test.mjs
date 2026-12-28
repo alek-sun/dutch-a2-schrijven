@@ -27,7 +27,7 @@ try {
   let want = await ev(`const t=TASK.m1;return [t.sit,...t.points].flatMap(sentences)`), [heard, bad] = await press('.sit', 9000);
   chk('a task is read sentence by sentence', JSON.stringify(heard) === JSON.stringify(want) && !bad, [heard, want]);
   await pic('task', 760);
-  await ev(`window.__hold=1;const b=document.querySelector('.sit .play');b.click();await z(200);window.__a=b.getAttribute('aria-label');b.click();await z(100);window.__b=b.getAttribute('aria-label');window.__hold=0`);
+  await ev(`window.__hold=1;const b=document.querySelector('.sit .play');b.click();await z(200);window.__a=b.textContent;b.click();await z(100);window.__b=b.textContent;window.__hold=0`);
   chk('a second press stops it', await ev(`return __a==='Остановить'&&__b==='Послушать'&&__heard.length>0`), await ev(`return [__a,__b,__heard]`));
   await ev(`[...document.querySelectorAll('main .w')].find(w=>w.textContent==='ziek').click();window.__want=['ziek'];await z(80)`);
   [heard] = await press('.tip'); chk('a word is read in its pop-up', heard[0] === 'ziek', heard);

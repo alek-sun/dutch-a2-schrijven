@@ -68,7 +68,7 @@ const { live, translationOf, closeTip, retell, sentences } = (() => {
       const raw = text.slice(t.from, t.to), word = !g?.only && (own.get(t.key) || words.get(t.key));
       end = t.to;
       if (!word && !g) return out.push(raw);
-      const s = h('span', { class: g ? 'w p' : 'w', tabindex: first ? 0 : -1 }, raw);
+      const s = h('span', { class: g ? 'w p' : 'w', role: 'button', tabindex: first ? 0 : -1 }, raw);
       first = false;
       g?.spans.push(s);
       data.set(s, { raw, word, group: g, gap: ids => gapOf(text, toks, ids), at: i });

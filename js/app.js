@@ -5,11 +5,12 @@ const leave = [];
 const onLeave = f => leave.push(f);
 const cleanUp = () => leave.splice(0).forEach(f => f());
 const page = (...kids) => $('#app').replaceChildren(h('div', { class: 'v' }, kids));
+const lostFocus = () => document.activeElement === document.body; // the focused button was disabled or removed
 const lastOf = id => attempts.find(a => a.task === id);
 // Tasks never done come first, then the ones done longest ago.
 const byNeed = list => shuffle(list).sort((a, b) => (lastOf(a.id)?.at || 0) - (lastOf(b.id)?.at || 0));
 const scoreText = a => a.scores ? T`${sum(a.scores)} из ${maxOf(TASK[a.task])}` : T('без оценки');
-const when = at => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
+const when = at => { const d = new Date(at); return d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }); };
 
 /* ---------- home ---------- */
 const card = (...kids) => h('section', { class: 'card v' }, kids);
@@ -52,7 +53,7 @@ function feedbackParts(t, r) {
   const low = keysOf(t).filter(k => r.scores[k] < BASE[k]), prev = r.prev && attempts.find(a => a.id === r.prev);
   return [[
     h('div', { class: 'verdict' }, ring(sum(r.scores), maxOf(t), !low.length),
-      h('p', { class: low.length ? 'low' : 'ok' }, low.length ? T('Пока не засчитано. Ниже нужного уровня: ') + low.map(k => T(LABEL[k]).toLowerCase()).join(', ') + '.' : T('Засчитано: все критерии не ниже уровня из модели DUO.'))),
+      h('p', { class: low.length ? 'low' : 'ok', tabindex: -1 }, low.length ? T('Пока не засчитано. Ниже нужного уровня: ') + low.map(k => T(LABEL[k]).toLowerCase()).join(', ') + '.' : T('Засчитано: все критерии не ниже уровня из модели DUO.'))),
     h('div', { class: 'score' }, keysOf(t).flatMap(k => [h('span', { class: low.includes(k) && 'low' }, T(LABEL[k])), pips(r.scores[k], MAX[k]), h('span', { class: low.includes(k) && 'low' }, T`${r.scores[k]} из ${MAX[k]}`)])),
     r.summary && h('p', {}, say(r.summary)),
     r.missing?.length ? h('div', {}, h('h3', {}, T('Не хватает')), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, say(m))))) : null],
@@ -85,13 +86,15 @@ const record = (t, text, r, extra) => addAttempt({ task: t.id, title: t.title, t
 
 // The check of the open task. It outlives a language switch, but not leaving the page.
 let marking = null;
-function startMarking(t, text) {
+// `same`: the saved answer when its text has not changed, so there is nothing new to mark.
+function startMarking(t, text, same) {
   const c = marking = { id: t.id, ctl: new AbortController(), since: Date.now() }, last = attempts.find(a => a.task === t.id && a.scores);
+  if (same) { c.r = { ...same }; c.same = c.over = true; return c; }
   c.done = sampler.then(s => s ? checkWriting(t, text, c.ctl.signal, last?.text !== text.slice(0, 4000) ? last : null) : null).then(r => { const row = record(t, text, r); c.r = r && { ...r, id: row.id }; }, e => { c.error = e; }).then(() => { c.over = true; });
   return c;
 }
 function taskPage(id, mode) {
-  const t = TASK[id], again = mode === 'again'; // `again`: the task is written once more, without help
+  const t = TASK[id], opened = Date.now(), again = mode === 'again'; // `again`: the task is written once more, without help
   if (!t) return tasksPage();
   if (mode === 'steps' && !t.fields) return stepsPage(id);
   const out = h('div', { class: 'v' }), box = h('div');
@@ -105,18 +108,24 @@ function taskPage(id, mode) {
     if (c.error) { const m = failText(c.error); return out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : [])); }
     if (!c.r) return out.replaceChildren(card(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.')), selfCheck(), modelOf(t), next()));
     const [verdict, change, errors, tips, corrected] = feedbackParts(t, c.r);
-    out.replaceChildren(card(verdict, next()), ...[change, errors, tips].filter(Boolean).map(x => card(x)), card(corrected, modelOf(t)));
+    out.replaceChildren(card(c.same && h('p', { class: 'dim small' }, T('Текст не изменился, поэтому здесь прежний разбор.')), verdict, next()), ...[change, errors, tips].filter(Boolean).map(x => card(x)), card(corrected, modelOf(t)));
   };
+  // An answer written from memory counts as a new one, even when it says the same.
+  const unchanged = () => { const last = attempts.find(a => a.task === id && a.scores); return last?.text === textOf(t, v).slice(0, 4000) && (!again || last.at >= opened) && last; };
   const follow = async c => {
-    if (c.over) return result(c);
+    if (c.over) { result(c); if (c.same) reveal(); return; }
     let left = false; onLeave(() => { left = true; if (!switching) c.ctl.abort(); });
     go.disabled = true; out.replaceChildren(card(busy(T('Claude проверяет текст'), c.ctl, c.since)), skeleton());
     await c.done;
     if (left) return;
     go.disabled = false; result(c);
-    if (c.r) out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    if (c.r) reveal(); else if (lostFocus()) go.focus();
   };
-  const go = btn(T('Проверить'), () => hasText(t, v) ? follow(startMarking(t, textOf(t, v))) : out.replaceChildren(h('p', { role: 'status' }, T('Сначала напишите ответ.'))), 'go');
+  const reveal = () => {
+    if (lostFocus() || document.activeElement === go) $('.verdict p[tabindex]', out)?.focus({ preventScroll: true });
+    out.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const go = btn(T('Проверить'), () => hasText(t, v) ? follow(startMarking(t, textOf(t, v), unchanged())) : out.replaceChildren(h('p', { role: 'status' }, T('Сначала напишите ответ.'))), 'go');
   draw();
   page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#tasks' }, T('Все задания')), h('h1', {}, titleOf(t)), h('p', { class: 'dim' }, T(ONE[t.type]), ' ', tagOf(t))), card(situation(t, !again), again ? h('div', {}, h('p', {}, T('Пишите по памяти, без подсказок и прошлого текста. После проверки увидите, что изменилось.')), h('a', { href: '#task-' + id }, T('Показать подсказки'))) : h('div', {}, translation(t),
     h('details', {}, h('summary', {}, T('Подсказка: как начать предложения')), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s, t.words))))),
@@ -221,6 +230,7 @@ function examResult() {
         draw();
       }
       out.replaceChildren(); check.hidden = true;
+      if (lostFocus()) close.focus();
     } catch (e) { if (left) return; const m = failText(e); out.replaceChildren(m ? h('p', { class: 'low', role: 'status' }, m) : ''); }
     check.disabled = examBusy = false;
   }, 'go');
@@ -347,13 +357,13 @@ function drillRun({ id, title, topic, list, round }) {
       follow();
     };
     if (d.k === 'o') {
-      const words = d.a[0].split(' '), slot = h('div', { class: 'tiles slot', lang: 'nl' }), rest = h('div', { class: 'tiles', lang: 'nl' });
+      const [, text, end] = d.a[0].match(/^(.*?)([.?!]?)$/), words = text.split(' '), slot = h('div', { class: 'tiles slot', lang: 'nl' }), rest = h('div', { class: 'tiles', lang: 'nl' });
       const picked = now.picked ??= [words[0]], pool = now.pool ??= shuffle(words.slice(1));
       const draw = () => {
-        slot.replaceChildren(...picked.map((w, i) => i ? btn(w, () => { pool.push(...picked.splice(i, 1)); draw(); }) : h('button', { type: 'button', disabled: true }, w)));
+        slot.replaceChildren(...picked.map((w, i) => i ? btn(w, () => { pool.push(...picked.splice(i, 1)); draw(); }) : h('button', { type: 'button', disabled: true }, w)), h('span', { class: 'end' }, end));
         rest.replaceChildren(...pool.map((w, i) => btn(w, () => { picked.push(...pool.splice(i, 1)); draw(); })));
       };
-      draw(); read = () => pool.length ? '' : picked.join(' ');
+      draw(); read = () => pool.length ? '' : picked.join(' ') + end;
       field = h('div', { class: 'v' }, h('p', { class: 'dim' }, T('Соберите предложение')), h('p', { class: 'q' }, d.ru), slot, rest);
     } else {
       const fix = d.k === 'f', common = { id: 'drill', lang: 'nl', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } };
@@ -402,7 +412,7 @@ function errorsPage() {
 const late = new Map(); // running checks of saved answers by row id. They outlive a language switch, but not leaving the page
 function redrawHistory() {
   const rows = () => [...document.querySelectorAll('main .list > li > details')], open = rows().map(d => d.open), y = scrollY, root = document.documentElement;
-  root.classList.add('still'); historyPage(); rows().forEach((d, i) => { d.open = !!open[i]; }); scrollTo(0, y);
+  root.classList.add('still'); historyPage(); rows().forEach((d, i) => openDetails(d, open[i])); scrollTo(0, y);
   setTimeout(() => root.classList.remove('still'), 60);
 }
 function lateCheck(a) {
@@ -414,7 +424,9 @@ function lateCheck(a) {
     await c.done;
     if (left || !box.isConnected) return;
     late.delete(a.id);
-    c.error ? ask(failText(c.error)) : redrawHistory();
+    if (c.error) return ask(failText(c.error));
+    const lost = lostFocus(); redrawHistory();
+    if (lost) $(`#row-${a.id}`)?.focus({ preventScroll: true });
   };
   const start = () => {
     const c = { ctl: new AbortController(), since: Date.now() };
@@ -433,8 +445,9 @@ function historyPage() {
       h('ul', { class: 'list' }, attempts.filter(a => TASK[a.task]).map(a => {
         const t = TASK[a.task], del = h('div', { class: 'r' }), ask = () => del.replaceChildren(btn(T('Удалить'), () => { del.replaceChildren(h('span', {}, T('Удалить без возможности вернуть?')), btn(T('Да, удалить'), () => { late.get(a.id)?.ctl.abort(); late.delete(a.id); dropAttempt(a.id); historyPage(); }), btn(T('Оставить'), ask)); }, 'link'));
         ask();
-        return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, titleOf(t)), h('span', {}, `${when(a.at)}${a.exam ? T(', экзамен') : ''}, ${scoreText(a)}`)),
-          h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), a.scores ? feedback(t, a) : lateCheck(a), h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, T('Открыть задание')), del))));
+        const marks = a.scores ? h('div') : lateCheck(a), fill = () => { if (a.scores && !marks.firstChild) marks.append(feedback(t, a)); };
+        return h('li', {}, h('details', { onfill: fill, ontoggle: fill }, h('summary', { class: 'row', id: 'row-' + a.id, onclick: fill }, h('b', {}, titleOf(t)), h('span', {}, `${when(a.at)}${a.exam ? T(', экзамен') : ''}, ${scoreText(a)}`)),
+          h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), marks, h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, T('Открыть задание')), del))));
       }))]
     : [h('p', {}, T('Здесь будут ваши ответы с баллами и исправлениями.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]), transferCard());
 }
@@ -452,6 +465,7 @@ function route() {
   const [name, arg, sub] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', new: 'tasks', errors: 'history', words: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
   PAGES[cur](arg, sub);
+  document.title = (cur === 'tasks' ? '' : $('main h1').textContent + ' · ') + T('Письмо А2');
 }
 // The calendar is drawn for one width.
 let width = innerWidth;
@@ -465,7 +479,15 @@ function enter() {
 showLang();
 const langs = segmented('Язык / Language', Object.entries(LANGS), lang, setLang);
 $('#lang').append(langs.box);
-addEventListener('hashchange', () => { route(); enter(); scrollTo(0, 0); $('#app').focus({ preventScroll: true }); });
+// A list opens where it was left. The menu always opens it from the top.
+let spots = {}, shown = location.hash || '#tasks', byMenu = false;
+$('#nav').addEventListener('click', e => { const a = e.target.closest('a'); byMenu = !!a && a.hash !== shown; });
+addEventListener('hashchange', () => {
+  if (byMenu) spots = {}; else spots[shown] = scrollY;
+  byMenu = false; shown = location.hash || '#tasks';
+  route(); enter(); scrollTo(0, !shown.includes('-') && spots[shown] || 0);
+  $('#app').focus({ preventScroll: true });
+});
 function boot(data) {
   if (data?.drafts) LS.set('drafts', drafts = { ...data.drafts, ...drafts });
   if (data?.exam && !exam) { exam = data.exam; learnTasks(); }

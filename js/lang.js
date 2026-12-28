@@ -14,12 +14,13 @@ const topicName = t => isEn() ? EN.DRILLS[t.id][0] : t.ru;
 const notes = () => isEn() ? EN.NOTES : NOTES;
 function showLang() {
   document.documentElement.lang = lang;
-  document.title = T('Письмо А2');
   $('#nav').setAttribute('aria-label', T('Разделы'));
 }
 // Explanations by Claude are saved in both languages; older rows are plain strings.
 const say = x => typeof x === 'object' && x ? x[lang] || x.ru || x.en || '' : x || '';
 const noteOf = x => x?.[lang] || ''; // a remark that may exist in one language only
+// Some blocks build their contents only when they are opened.
+const openDetails = (d, on) => { if (on) d.dispatchEvent(new Event('fill')); d.open = !!on; };
 let switching = false; // pages keep their state while this is on
 function setLang(k) {
   if (k === lang) return;
@@ -28,7 +29,7 @@ function setLang(k) {
   showLang(); retell(); note(noted);
   root.classList.add('still');
   switching = true; route(); switching = false;
-  document.querySelectorAll('main details').forEach((d, i) => { d.open = !!open[i]; });
+  document.querySelectorAll('main details').forEach((d, i) => openDetails(d, open[i]));
   scrollTo(0, y);
   setTimeout(() => root.classList.remove('still'), 60);
 }

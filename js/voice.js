@@ -3,15 +3,27 @@ const { playBtn, stopVoice } = (() => {
   const RATE = .9, PAUSE = 300; // a little slower than recorded; ms between sentences
   const files = {}, el = new Audio();
   let stop = () => {};
-  const file = name => files[name] ??= fetch(`audio/${name}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).catch(e => { delete files[name]; throw e; });
+  // Asks for one clip only. A host without range requests sends the whole file, which is kept for the other clips.
+  const load = async ([name, from, size]) => {
+    if (files[name]) return files[name].slice(from, from + size);
+    const r = await fetch(`audio/${name}.mp3`, { headers: { Range: `bytes=${from}-${from + size - 1}` } });
+    if (!r.ok) throw Error(r.status);
+    const buf = await r.arrayBuffer();
+    if (r.status === 206) return buf;
+    files[name] = buf;
+    return buf.slice(from, from + size);
+  };
+  const clips = new Map();
+  const clip = c => { const key = c.join(); if (!clips.has(key)) clips.set(key, load(c).catch(e => { clips.delete(key); throw e; })); return clips.get(key); };
   // The clips of a text, or null when some part of it was not recorded.
   const clipsOf = texts => { const list = texts.flatMap(t => CLIPS[t] ? [t] : sentences(t)).map(t => CLIPS[t]); return list.length && list.every(Boolean) ? list : null; };
   async function play(list, live) {
-    for (const [i, [name, from, size]] of list.entries()) {
-      const buf = await file(name);
+    for (const [i, c] of list.entries()) {
+      const buf = await clip(c);
+      if (list[i + 1]) clip(list[i + 1]).catch(() => {}); // the next sentence in advance
       if (i) await new Promise(done => setTimeout(done, PAUSE));
       if (!live()) return;
-      const url = URL.createObjectURL(new Blob([buf.slice(from, from + size)], { type: 'audio/mpeg' }));
+      const url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
       try {
         await new Promise((done, fail) => {
           el.onended = el.onpause = done; el.onerror = () => fail(Error('audio'));
@@ -38,8 +50,9 @@ const { playBtn, stopVoice } = (() => {
     } });
     function show(playing) {
       on = playing; b.classList.toggle('on', on); b.classList.remove('failed'); failed?.remove();
-      b.setAttribute('aria-label', on ? T('Остановить') : T('Послушать'));
-      b.replaceChildren(svg('', 24, on ? '<path d="M7 7h10v10H7z"/>' : '<path d="M8 5.5v13l10.500-6.500z"/>'), ...(label ? [label] : []));
+      const does = on ? T('Остановить') : T('Послушать');
+      if (!label) b.setAttribute('aria-label', does + ': ' + texts);
+      b.replaceChildren(svg('', 24, on ? '<path d="M7 7h10v10H7z"/>' : '<path d="M8 5.5v13l10.500-6.500z"/>'), ...(label ? [does] : []));
     }
     show(false);
     return b;

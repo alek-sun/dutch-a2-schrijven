@@ -40,7 +40,7 @@ try {
   const play=async(id,bad)=>{await go('drills-'+id);await ev('route()');return ev(`let miss=${bad};for(let i=0;i<40;i++){if(document.querySelector('main .big'))break;
    const q=document.querySelector('main .q')?.textContent;const all=TOPICS.flatMap(t=>t.rows.split('\\n')).map(parse);const inp=document.querySelector('#drill');
    if(inp){const d=inp.value?all.find(x=>x.k==='f'&&x.q===inp.value):all.find(x=>x.k==='g'&&x.q===q);inp.value=miss-->0?'zzz':d.a[0];inp.dispatchEvent(new Event('input',{bubbles:true}))}
-   else{const d=all.find(x=>x.k==='o'&&x.ru===q);const ws=d.a[0].split(' ').slice(1);if(miss-->0)ws.reverse();for(const w of ws){[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===w).click()}}
+   else{const d=all.find(x=>x.k==='o'&&x.ru===q);const ws=d.a[0].replace(/[.?!]$/,'').split(' ').slice(1);if(miss-->0)ws.reverse();for(const w of ws){[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===w).click()}}
    const c=[...document.querySelectorAll('main button')].find(b=>b.textContent==='Проверить');if(c)c.click();await z(10);const g=[...document.querySelectorAll('main button')].find(b=>b.textContent==='Дальше');if(!g)throw Error('stuck '+q);g.click();await z(10)}
    return document.querySelector('main').innerText.replace(/\\s+/g,' ')`)};
   const T=await ev(`return TOPICS[5].id`);

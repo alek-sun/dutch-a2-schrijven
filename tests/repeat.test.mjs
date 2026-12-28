@@ -48,7 +48,7 @@ try {
   // rewrite
   const reply=o=>JSON.stringify(o),R2={scores:{adequaatheid:3,grammatica:2,spelling:1,woordgebruik:2,coherentie:1},summary:{ru:'Итог',en:'Sum'},missing:[],errors:[{wrong:'omdat ik wil jou zien',options:['omdat ik jou wil zien'],why:{ru:'Правило',en:'Rule'},tag:'порядок слов'}],tips:[],corrected:'x',earlier:[{n:0,state:'fixed'},{n:1,state:'same'}]};
   const stub=o=>ev(`const f=window.__f??=fetch;window.__q=[];window.fetch=(u,x)=>String(u).includes('api/check')?(__q.push(JSON.parse(x.body).prompt),new Promise(r=>setTimeout(()=>r(new Response(${JSON.stringify(reply(o))})),400))):f(u,x)`);
-  await stub(R2);await ev(`location.hash='task-m8'`);await sleep(300);const put=v=>ev(`type(document.querySelector('#a-m8'),${JSON.stringify(v)});click(isEn()?'Check':'Проверить');await z(900)`);
+  await stub(R2);await ev(`location.hash='task-m8-again'`);await sleep(300);const put=v=>ev(`type(document.querySelector('#a-m8'),${JSON.stringify(v)});click(isEn()?'Check':'Проверить');await z(900)`);
   await put(text);t=await txt();
   chk('same text: no comparison',!t.includes('Было и стало')&&await ev(`return !__q[0].includes('<earlier>')&&!attempts[0].prev`),t);
   chk('mistake made again starts again',await ev(`return dueMistakes().some(m=>m.wrong==='omdat ik wil jou zien'&&m.ok===0)`));

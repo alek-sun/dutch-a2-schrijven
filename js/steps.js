@@ -78,6 +78,7 @@ function stepsPage(id) {
         field.readOnly = false;
       }
       result(c);
+      if (lostFocus()) $('.go', nav)?.focus();
     };
     const check = () => {
       if (!text()) return ask();
