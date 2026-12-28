@@ -98,9 +98,16 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
   <tr>
     <td width="42%" valign="top">
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
-      <b>Practise mistakes</b> shows your own sentence, what you wanted to say and a hint: correct the marked part right in the sentence. If your version is not in the list of answers, Claude checks it, so another correct sentence is not marked as a mistake. After each mistake Claude writes three new sentences with a similar one, new every time. A corrected mistake comes back after 1, 3, 7 and 14 days, and the home page shows how many are due today.
+      <b>The full rule</b> for each of the 12 topics, with examples and traps, opens right in the practice. It is also in the list of mistakes, in the drills and in the cheat sheet.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: a button to practise mistakes, word order mistakes with corrections, then other topics with counts"></picture></td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <b>Practise mistakes</b> gives a round of about 12 sentences: your own mistakes, new sentences by Claude with similar ones, and sentences on other topics. Some have no mistake at all, and nothing tells you which, so you look for the mistake yourself. Correct it right in the sentence or press <b>No mistakes</b>. A hint first shows the place, then the topic, then the rule.<br><br>
+      If your version is not in the list of answers, Claude checks it, so another correct sentence is not marked as a mistake. Corrected mistakes turn up again now and then, until you remember them time after time.
+    </td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/practice-dark.png"><img src="docs/screenshots/practice-light.png" alt="Practice of mistakes, sentence 4 of 12: the meaning, a sentence to correct, two hints that show the place and the topic, and the buttons Check and No mistakes"></picture></td>
   </tr>
 </table>
 
@@ -109,11 +116,11 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
 <table>
   <tr>
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/steps-dark.png"><img src="docs/screenshots/steps-light.png" alt="Step 2 of 5: a sentence with a word order mistake, its correction and the rule"></picture></td>
-    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/words-dark.png"><img src="docs/screenshots/words-light.png" alt="Words page: four words with translations and the date of the next review"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/words-dark.png"><img src="docs/screenshots/words-light.png" alt="Words page: four words with translations"></picture></td>
   </tr>
   <tr>
     <td valign="top"><b>Hard to start?</b> Write a text one part at a time: the salutation, each point and the closing. Claude checks every part, then the parts are put together.</td>
-    <td valign="top"><b>Every word you click</b> in a task goes to your word list. It comes back after 1, 3, 7 and 14 days, like your mistakes: you fill it in, in the sentence where you met it.</td>
+    <td valign="top"><b>Every word you click</b> in a task goes to your word list. You fill it in, in the sentence where you met it. A word you know turns up again now and then, until you remember it time after time.</td>
   </tr>
 </table>
 
@@ -182,11 +189,13 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/translations.js` | Russian translations of tasks and model answers |
 | `js/drills.js` | Drills by topic |
 | `js/notes.js` | Cheat sheet |
+| `js/rules.js` | Full rules by topic and ready sentences for the practice of mistakes |
 | `js/en-*.js` | The same content and the interface in English |
 | `js/lang.js` | Language choice and lookup of interface strings |
 | `js/core.js` | State, storage and the prompts for Claude |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
-| `js/vocab.js` | Your own word list and its schedule |
+| `js/practice.js` | Rounds of your own mistakes mixed with other sentences |
+| `js/vocab.js` | Your own word list |
 | `js/steps.js` | Writing a text step by step |
 | `js/transfer.js` | History as a file: download, upload, joining |
 | `js/progress.js` | Next step, exam plan, course progress and activity calendar |

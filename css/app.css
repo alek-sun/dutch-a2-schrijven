@@ -115,6 +115,7 @@ del{color:var(--wrong)}ins{text-decoration:none;font-weight:600;color:var(--ok)}
 .bar{height:6px;border-radius:3px;background:var(--a0);overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--pen)}
 /* drills */
 .edit{padding:3px 5px;margin-inline:-1px;border-radius:5px 5px 0 0;background:var(--soft);box-shadow:0 2px var(--pen);-webkit-box-decoration-break:clone;box-decoration-break:clone;overflow-wrap:anywhere}.edit:empty{padding-inline:40px 5px}.edit:focus{outline:0;background:color-mix(in srgb,var(--pen) 16%,transparent)}.edit[contenteditable=false]{padding-inline:0;margin-inline:0;background:none;box-shadow:none;font-weight:600}.q:has(.edit){line-height:1.75}
+mark{padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--wrong) 16%,transparent);color:inherit}.hints:not(:empty){display:grid;gap:8px;padding:12px 16px;border-radius:10px;background:var(--fill)}
 .goal{font-size:19px;font-weight:600;line-height:1.4}
 .q{font-size:23px;line-height:1.4}.slot{min-height:58px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}.tiles button{padding:8px 14px;font-weight:400}

@@ -48,7 +48,7 @@ try {
   await sw('RU');
   chk('finished drill counted once',await cnt()===c1&&(await txt()).includes('Верно с первого раза'));
   // own mistakes accept every variant
-  await go('drills-mine');await ev(`const q=run.queue[0];type(document.querySelector('#drill'),q.a.at(-1));click('Проверить')`);
+  await go('drills-mine');await ev(`const k=run.queue.findIndex(d=>d.m);run.queue.unshift(...run.queue.splice(k,1));switching=true;route();switching=false;await z(100);const q=run.queue[0];type(document.querySelector('#drill'),q.a.at(-1));click('Проверить')`);
   chk('own mistake: any variant is right',(await txt()).includes('Верно'));
   await sw('EN');
   chk('own mistakes survive a switch',(await txt()).includes('My mistakes'));

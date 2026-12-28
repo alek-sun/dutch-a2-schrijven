@@ -10,7 +10,6 @@ const lastOf = id => attempts.find(a => a.task === id);
 const byNeed = list => shuffle(list).sort((a, b) => (lastOf(a.id)?.at || 0) - (lastOf(b.id)?.at || 0));
 const scoreText = a => a.scores ? T`${sum(a.scores)} из ${maxOf(TASK[a.task])}` : T('без оценки');
 const when = at => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'long' });
-const dayName = at => dayKey(at) === dayKey(shift(new Date(), 1)) ? T('завтра') : when(at);
 
 /* ---------- home ---------- */
 const card = (...kids) => h('section', { class: 'card v' }, kids);
@@ -23,7 +22,7 @@ function tasksPage() {
   draw();
   page(h('h1', {}, T('Письмо на экзамене А2')),
     h('section', { class: 'card next r b' }, h('div', {}, h('p', { class: 'dim small' }, next.over), h('h2', {}, next.title), h('p', { class: 'dim small' }, next.sub)), h('a', { class: 'btn go', href: next.href }, next.go)),
-    planCard(), due + learn > 0 && !planned() && h('section', { class: 'card r b' }, h('div', {}, h('h2', {}, T`Сегодня повторить: ${due + learn}`), h('p', { class: 'dim small' }, T('Ошибки из ваших текстов и слова из вашего словаря'))), h('div', { class: 'r' }, due > 0 && h('a', { class: 'btn', href: '#drills-mine' }, T`Ошибки: ${due}`), learn > 0 && h('a', { class: 'btn', href: '#drills-words' }, T`Слова: ${learn}`))),
+    planCard(), due + learn > 0 && !planned() && h('section', { class: 'card r b' }, h('div', {}, h('h2', {}, T('Повторение')), h('p', { class: 'dim small' }, T('Ошибки из ваших текстов и слова из вашего словаря'))), h('div', { class: 'r' }, due > 0 && h('a', { class: 'btn', href: '#drills-mine' }, toFix().length ? T`Ошибки: ${toFix().length}` : T('Ошибки')), learn > 0 && h('a', { class: 'btn', href: '#drills-words' }, T`Слова: ${learn}`))),
     progressCard(), activityCard(), h('section', { class: 'card v m' }, h('h2', {}, T('Задания')), tabs.box, list));
 }
 // `help` makes the words clickable; it stays off while the mock exam is running.
@@ -58,7 +57,7 @@ function feedbackParts(t, r) {
     r.summary && h('p', {}, say(r.summary)),
     r.missing?.length ? h('div', {}, h('h3', {}, T('Не хватает')), h('ul', { class: 'rules' }, r.missing.map(m => h('li', {}, say(m))))) : null],
     prev?.scores ? changes(t, prev, r) : null,
-    r.errors?.length ? h('div', {}, h('h3', {}, T('Что исправить')), r.errors.map(errorRow), dueMistakes().some(m => m.refs.some(([a]) => a.id === r.id)) && h('div', { class: 'more' }, h('a', { class: 'btn', href: '#drills-mine-' + r.id }, T('Тренировать эти ошибки')))) : null,
+    r.errors?.length ? h('div', {}, h('h3', {}, T('Что исправить')), r.errors.map(errorRow), openMistakes().some(m => m.refs.some(([a]) => a.id === r.id)) && h('div', { class: 'more' }, h('a', { class: 'btn', href: '#drills-mine-' + r.id }, T('Тренировать эти ошибки')))) : null,
     r.tips?.length ? h('div', {}, h('h3', {}, T('Как сказать лучше')), r.tips.map(tipRow)) : null,
     r.corrected ? h('div', { class: 'v s' }, h('h3', {}, T('Ваш текст без ошибок')), h('p', { class: 'pre', lang: 'nl' }, r.corrected)) : null];
 }
@@ -242,18 +241,16 @@ function questions(t) {
   const en = EN.DRILLS[t.id][1].split('\n');
   return list.map((d, i) => ({ ...d, [d.k === 'f' ? 'why' : 'ru']: en[i], q: d.q?.replace(/\(([^)]+)\)$/, (m, x) => EN.HINTS[x] ? `(${EN.HINTS[x]})` : m) }));
 }
-const MINE = 4; // own mistakes in one round, each is followed by new sentences
 function drillsPage(id, from) {
-  const topic = TOPICS.find(t => t.id === id), open = dueMistakes().filter(m => !from || m.refs.some(([a]) => a.id === from));
+  const topic = TOPICS.find(t => t.id === id), open = openMistakes().filter(m => !from || m.refs.some(([a]) => a.id === from));
   if (topic) return drillRun({ id, title: topicName(topic), topic, list: questions(topic) });
   if (id === 'mix') return drillRun({ id, title: T('Упражнения по всем темам'), list: TOPICS.flatMap(questions) });
-  // The least corrected mistakes come first, then the oldest; mistakes of one answer keep the order of the text.
-  if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), list: open.sort((a, b) => a.ok - b.ok || a.refs.at(-1)[0].at - b.refs.at(-1)[0].at).slice(0, MINE).map(m => ({ k: 'f', q: m.wrong, a: [m.right, ...(m.more || [])], say: m.say, why: m.why, tag: m.tag, m, done: ok => markMistake(m, ok) })) });
+  if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), round: switching && run?.id === id ? null : mineRound(from) });
   const learn = wordDrill();
   if (id === 'words' && (learn.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои слова'), list: learn });
   if (from) { location.hash = 'drills'; return; }
   page(h('h1', {}, T('Упражнения')), h('p', {}, T('Короткая разминка: собрать предложение, вставить слово, исправить ошибку.')),
-    h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, mistakes().length ? [reviewText(), openMistakes().length > 0 && ' ' + T`Исправленная ошибка возвращается через ${STEPS.slice(0, -1).join(', ')} и ${STEPS.at(-1)} дней.`, open.length > 0 && ' ' + T('После каждой ошибки Claude даст три новых предложения с похожей ошибкой.')] : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
+    h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, mistakes().length ? [reviewText(), open.length > 0 && ' ' + T('Они идут вперемешку с другими предложениями, и в некоторых ошибок нет.')] : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
       open.length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Начать'))),
     h('section', { class: 'card r b' }, h('div', { class: 'grow' }, h('h2', {}, T('Мои слова')), h('p', { class: 'dim small' }, myWords().length ? wordsText() : T(EMPTY_WORDS))), learn.length > 0 ? h('a', { class: 'btn', href: '#drills-words' }, T('Повторить слова')) : myWords().length > 0 && h('a', { class: 'btn', href: '#words' }, T('Открыть'))),
     h('section', { class: 'card v m' }, h('div', {}, h('a', { class: 'btn', href: '#drills-mix' }, T('Восемь вопросов по всем темам'))),
@@ -263,48 +260,35 @@ function drillsPage(id, from) {
 // Messages about a text that stays saved do not fit a drill.
 const judgeFail = e => ['rate_limited', 'not_granted', 'sampling_disabled', 'session_expired', 'no_cli', 'cli_login'].includes(e?.code) && e.reason !== 'usage_limit' ? failText(e) : T('Claude сейчас не ответил, сравните сами.');
 let run = null; // the drill on the screen: a language switch continues it
-// New sentences go right after their mistake, or after the current question when the mistake is already done.
-async function addSimilar(s) {
-  try {
-    const found = await similarTo(s.queue.map(d => d.m), s.ctl.signal);
-    for (const [m, item] of found) {
-      const own = s.queue.findIndex(d => d.m === m), at = Math.min(Math.max(own, s.n) + 1, s.queue.length);
-      for (const d of s.queue) if (d.m === m) d.say ||= item.say;
-      for (const [a, e] of m.refs) if (!e.say) { e.say = item.say; a.p = stamp(); } // the next round shows the meaning at once
-      s.queue.splice(at, 0, ...item.ex.map((x, i) => ({ k: 'f', ...x, say: x.ru, why: say(x.why) ? x.why : m.why, tag: m.tag, no: i + 1, of: item.ex.length })));
-      s.total += item.ex.length;
-    }
-    keep(); sync();
-  } catch (e) { s.failed = e; }
-  s.wait = false;
-  if (!s.left) s.fresh();
-}
-function drillRun({ id, title, topic, list }) {
-  if (switching && run?.id === id) run.queue = run.queue.map(d => { const now = list.find(x => x.key && x.key === d.key); return now ? { ...now, again: d.again } : d; });
+function drillRun({ id, title, topic, list, round }) {
+  if (switching && run?.id === id) run.queue = run.queue.map(d => { const now = list?.find(x => x.key && x.key === d.key); return now ? { ...now, again: d.again } : d; });
   else {
-    const mine = id === 'mine', queue = mine ? list : shuffle(list).slice(0, 8);
-    run = { id, total: queue.length, queue, n: 0, right: 0, now: {}, wait: mine, ctl: new AbortController() };
-    if (mine) addSimilar(run);
+    const queue = round ? round.list : shuffle(list).slice(0, 8);
+    run = { id, total: queue.length, queue, n: 0, right: 0, now: {}, missed: new Set(), ctl: new AbortController(), ...(round && { wait: true, plan: queue.length + round.own.length * SIMILAR }) };
+    if (round) growRound(run, round.own);
   }
-  const s = run, bar = h('i'), box = h('div', { class: 'v' });
+  const s = run, bar = h('i'), where = h('p', { class: 'dim small' }), box = h('div', { class: 'v' });
   onLeave(() => { if (!switching) { s.left = true; s.ctl.abort(); } });
   // Capitals and punctuation count only when they are the mistake.
   const plain = x => x.trim().replace(/[’‘`]/g, "'").replace(/\s+/g, ' ');
   const same = (a, b, q) => q && norm(a) === norm(q) ? plain(a) === plain(b) : norm(a) === norm(b);
-  const progress = () => { bar.style.width = s.n / s.queue.length * 100 + '%'; };
+  const progress = () => { const of = Math.max(s.plan || 0, s.queue.length); bar.style.width = s.n / of * 100 + '%'; where.replaceChildren(s.n < of ? T`${s.n + 1} из ${of}` : ''); };
   const show = () => {
     progress(); s.fresh = progress;
     if (s.n === s.queue.length && s.wait) { s.fresh = show; return box.replaceChildren(busy(T('Claude придумывает похожие предложения'), s.ctl)); }
     if (s.n === s.queue.length) {
       if (!s.saved) { s.saved = true; addDrill(id, s.right, s.total); }
-      const good = s.total - s.right <= DRILL_SLIPS, own = id === 'mine' || id === 'words', left = (id === 'words' ? dueWords() : dueMistakes()).length;
+      const good = s.total - s.right <= DRILL_SLIPS, own = id === 'mine' || id === 'words', left = (id === 'words' ? openWords() : openMistakes()).length, missed = [...s.missed];
       box.replaceChildren(h('div', { class: 'verdict' }, ring(s.right, s.total, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? T('Тема засчитана') : T('Пока не засчитано')), h('p', { class: 'dim' }, T('Верно с первого раза.'), topic && !good && T(' Можно ошибиться не больше одного раза.')),
-        own && h('p', {}, id === 'mine' ? reviewText() : wordsText()), s.failed && h('p', { class: 'dim small' }, T('Похожие предложения не получились. '), failText(s.failed)))),
-      h('div', { class: 'r' }, (!own || left > 0) && btn(own ? T('Продолжить') : T('Ещё раз'), () => { if (id === 'mine' && location.hash !== '#drills-mine') location.hash = 'drills-mine'; else route(); }, 'go'), h('a', { class: 'btn', href: id === 'words' ? '#words' : '#drills' }, id === 'words' ? T('Все слова') : T('Все темы'))));
+        own && h('p', {}, id === 'mine' ? reviewText() : wordsText()), s.failed && h('p', { class: 'dim small' }, T('Новые предложения от Claude не получились, вместо них были готовые. '), failText(s.failed)))),
+      id === 'mine' && missed.length > 0 && h('div', { class: 'v m' }, h('h3', {}, T('Правила по темам, где были ошибки')), missed.map(tag => ruleOf(tag, tagName(tag)))),
+      h('div', { class: 'r' }, (!own || left > 0) && btn(own ? T('Ещё раунд') : T('Ещё раз'), () => { if (id === 'mine' && location.hash !== '#drills-mine') location.hash = 'drills-mine'; else route(); }, 'go'), h('a', { class: 'btn', href: id === 'words' ? '#words' : '#drills' }, id === 'words' ? T('Все слова') : T('Все темы'))));
       return;
     }
-    const d = s.queue[s.n], now = s.now, own = d.m && sentenceOf(d.m), out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
+    const d = s.queue[s.n], now = s.now, out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
     let read, field;
+    const hints = h('div', { class: 'hints', role: 'status' }), tell = d.mix ? hintsOf(d) : [], more = btn('', () => { now.hint = (now.hint || 0) + 1; hint(); }, 'link');
+    const hint = () => { hints.replaceChildren(...tell.slice(0, now.hint || 0)); more.textContent = now.hint ? T('Ещё подсказка') : T('Подсказка'); more.hidden = (now.hint || 0) >= tell.length; };
     // The sentence of a word with the gaps filled in.
     const inPlace = ({ q, a }) => { const parts = a.split(' … '); return q ? q.split('___').flatMap((x, i) => i ? [h('b', {}, parts[i - 1]), x] : [x]) : h('b', {}, a); };
     const fill = a => d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? a[0].toUpperCase() + a.slice(1) : a) : a;
@@ -314,25 +298,28 @@ function drillRun({ id, title, topic, list }) {
     // The result of a corrected mistake. `now.state`: right, other (correct, but another meaning), wrong, or unsure (nobody could judge it).
     const verdict = () => {
       const { sent: val, state } = now, known = d.a.filter(a => !same(a, val, d.q)), rule = h('p', { class: 'dim' }, say(d.why)); // the answer itself stays visible above
+      if (state === 'clean') return [rule];
+      if (state === 'spare') return [h('p', {}, T('Предложение было верным, менять ничего не нужно:')), h('p', { lang: 'nl' }, h('b', {}, d.q)), rule];
       if (state === 'right') return [part(T('Было'), h('p', { class: 'was', lang: 'nl' }, diff(d.q, val)[0])), known.length > 0 && part(T('Можно и так:'), list('', ...known)), rule];
       if (state === 'other') return [say(now.means) && h('p', {}, T`Ваш ответ значит: ${say(now.means)}`), say(now.why) && h('p', { class: 'dim' }, say(now.why)), part(T('Можно сказать так:'), list('', ...known)), h('p', { class: 'dim small' }, T('Засчитано: ошибка исправлена.'))];
       if (state === 'unsure') return [now.note && h('p', { class: 'dim small' }, now.note), part(T('Возможные ответы'), list('', ...known)), rule];
-      const fix = now.fix && !same(now.fix, val, val) ? now.fix : d.a[0], more = known.filter(a => norm(a) !== norm(fix)), [before, after] = diff(val, fix);
+      const fix = state === 'wrong' && now.fix && !same(now.fix, val, val) ? now.fix : d.a[0], more = known.filter(a => norm(a) !== norm(fix)), [before, after] = diff(val, fix);
       return [h('div', {}, h('p', { class: 'was', lang: 'nl' }, before), list('yes', after)), h('p', {}, say(now.why) || say(d.why)), more.length > 0 && part(T('Можно и так:'), list('', ...more))];
     };
-    const HEAD = { right: ['yes', T('Верно')], other: ['', T('Без ошибок, но смысл другой')], unsure: ['', T('Такого ответа нет в списке. Он тоже может быть верным')], wrong: ['no', T('Ещё есть ошибка')] };
+    const HEAD = { right: ['yes', T('Верно')], other: ['', T('Без ошибок, но смысл другой')], unsure: ['', T('Такого ответа нет в списке. Он тоже может быть верным')], wrong: ['no', T('Ещё есть ошибка')], clean: ['yes', T('Верно, ошибок нет')], spare: ['no', T('Здесь ошибки не было')], missed: ['no', T('Здесь есть ошибка')] };
     const go = () => { s.n++; s.now = {}; show(); };
     const reveal = () => {
+      hints.replaceChildren();
       const hit = d.a.find(a => same(a, now.sent)) || d.a[0], more = d.a.filter(a => a !== hit).map(fill), [cls, head] = d.k === 'f' ? HEAD[now.state] : now.ok ? HEAD.right : ['no', T('Неверно')];
       freeze();
       out.className = 'v s answer ' + cls;
-      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head), ...(d.k === 'f' ? verdict() : d.w ? [h('p', { lang: 'nl' }, inPlace(d.w.word)), h('p', { class: 'dim' }, h('span', { lang: 'nl' }, d.w.word.nl), ': ', say(d.say)), noteOf(d.w.word.info) && h('p', { class: 'dim small' }, noteOf(d.w.word.info))] : [h('p', { lang: 'nl' }, fill(hit)), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]).filter(Boolean));
+      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head), ...[...(d.k === 'f' ? verdict() : d.w ? [h('p', { lang: 'nl' }, inPlace(d.w.word)), h('p', { class: 'dim' }, h('span', { lang: 'nl' }, d.w.word.nl), ': ', say(d.say)), noteOf(d.w.word.info) && h('p', { class: 'dim small' }, noteOf(d.w.word.info))] : [h('p', { lang: 'nl' }, fill(hit)), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]), ...(d.mix ? [TASK[d.m?.refs[0][0].task] && h('p', { class: 'dim small' }, T`Это предложение из вашего ответа «${titleOf(TASK[d.m.refs[0][0].task])}».`), ruleOf(d.tag)] : [])].filter(Boolean));
       const mine = ok => () => { count(ok); go(); };
       nav.replaceChildren(...(now.state === 'unsure' ? [btn(T('Мой ответ верный'), mine(true), 'go'), btn(T('У меня ошибка'), mine(false))] : [btn(T('Дальше'), go, 'go')]));
       if (!switching) nav.firstChild.focus();
     };
-    const count = ok => { now.ok = ok; if (!d.again) { if (ok) s.right++; else s.queue.push({ ...d, again: true }); d.done?.(ok); } };
-    const settle = (state, more) => { Object.assign(now, { state }, more); if (state !== 'unsure') count(state === 'right' || state === 'other'); };
+    const count = ok => { now.ok = ok; if (!d.again) { if (ok) s.right++; else { d.tag && s.missed.add(d.tag); if (!d.clean) s.queue.push({ ...d, again: true }); } d.done?.(ok, now.hint > 0); } };
+    const settle = (state, more) => { Object.assign(now, { state }, more); if (state !== 'unsure') count(['right', 'other', 'clean'].includes(state)); };
     // Shows the judging that is under way; a language switch follows the same one.
     const follow = async () => {
       let left = false; onLeave(() => { left = true; if (!switching) now.ctl.abort(); });
@@ -346,12 +333,13 @@ function drillRun({ id, title, topic, list }) {
     const check = () => {
       const val = read(); if (!val || now.judging) return;
       if (d.k !== 'f') { now.sent = val; count(d.a.some(a => same(a, val))); return reveal(); }
-      if (same(val, d.q, d.q)) return out.replaceChildren(h('p', { class: 'dim' }, T('Пока ничего не изменилось. Исправьте ошибку и проверьте снова.')));
+      if (same(val, d.q, d.q)) return out.replaceChildren(h('p', { class: 'dim' }, d.mix ? T('Вы ничего не изменили. Исправьте предложение или нажмите «Ошибок нет».') : T('Пока ничего не изменилось. Исправьте ошибку и проверьте снова.')));
       out.replaceChildren(); now.sent = val;
+      if (d.clean) { settle('spare'); return reveal(); }
       if (d.a.some(a => same(a, val, d.q))) { settle('right'); return reveal(); }
       if (d.a.some(a => norm(a) === norm(val))) { settle('wrong', { fix: d.a.find(a => norm(a) === norm(val)) }); return reveal(); }
       now.ctl = new AbortController(); now.since = Date.now();
-      now.judging = judge({ before: own?.[0], wrong: d.q, after: own?.[2], known: d.a, say: d.say || d.ru, why: d.why }, val, now.ctl.signal)
+      now.judging = judge({ wrong: d.q, known: d.a, say: d.say || d.ru, why: d.why }, val, now.ctl.signal)
         .then(r => settle(r.state, r), e => { if (!now.ctl.signal.aborted && e?.code !== 'cancelled') settle('unsure', { note: e?.code === 'no_claude' ? '' : judgeFail(e) }); });
       follow();
     };
@@ -367,37 +355,39 @@ function drillRun({ id, title, topic, list }) {
     } else {
       const fix = d.k === 'f', common = { id: 'drill', lang: 'nl', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } };
       // A correction is typed right in the sentence.
-      const inp = fix ? h('span', { ...common, class: 'edit', role: 'textbox', tabindex: 0, 'aria-label': own ? T('Исправленная часть') : T('Исправленное предложение'), oninput: () => { now.val = inp.textContent; } }, now.val ?? d.q)
+      const inp = fix ? h('span', { ...common, class: 'edit', role: 'textbox', tabindex: 0, 'aria-label': T('Исправленное предложение'), oninput: () => { now.val = inp.textContent; } }, now.val ?? d.q)
         : h('input', { ...common, autocomplete: 'off', class: 'q', 'aria-label': T('Пропущенное слово'), placeholder: d.w && d.a[0][0] + '…', value: now.val ?? '', oninput: () => { now.val = inp.value; } });
       if (fix) lock(inp, false);
       read = () => (fix ? inp.textContent : inp.value).replace(/\s+/g, ' ').trim();
-      const kind = d.tag ? ': ' + T(d.tag) : '', meaning = h('div'), drawMeaning = () => { const x = say(d.say || (fix && d.ru)), late = !x && d.m && s.wait; meaning.hidden = !x && !late; meaning.replaceChildren(h('p', { class: 'dim small' }, d.w ? T('Значение') : T('Нужно сказать')), h('p', { class: late ? 'dim' : 'goal' }, late ? T('Claude переводит…') : x)); };
+      const meaning = h('div'), drawMeaning = () => { const x = say(d.say || (fix && d.ru) || (d.m && !s.wait && d.m.say)), late = !x && d.m && s.wait; meaning.hidden = !x && !late; meaning.replaceChildren(h('p', { class: 'dim small' }, d.w ? T('Значение') : T('Нужно сказать')), h('p', { class: late ? 'dim' : 'goal' }, late ? T('Claude переводит…') : x)); };
       drawMeaning();
       if (d.m) s.fresh = () => { progress(); drawMeaning(); };
-      const title = d.w && !d.q ? T('Напишите по-нидерландски') : d.q?.split('___').length > 2 ? T('Вставьте слова по порядку, через пробел') : !fix ? T('Вставьте слово') : d.no ? T`Похожая ошибка, ${d.no} из ${d.of}` + kind : own ? T('Исправьте выделенную часть') + kind : T('Исправьте ошибку') + kind;
+      const title = d.w && !d.q ? T('Напишите по-нидерландски') : d.q?.split('___').length > 2 ? T('Вставьте слова по порядку, через пробел') : !fix ? T('Вставьте слово') : d.mix ? T('Есть ли здесь ошибка? Исправьте её прямо в предложении.') : T('Исправьте ошибку');
       field = h('div', { class: 'v m' }, h('p', { class: 'dim' }, title), !fix && d.q && h('p', { class: 'q', lang: 'nl' }, d.q), meaning,
-        fix ? h('p', { class: 'q', lang: 'nl' }, own?.[0], inp, own?.[2]) : inp,
-        d.tag && say(d.why) && h('details', { class: 'quiet' }, h('summary', {}, T('Подсказка')), h('p', {}, say(d.why))));
+        fix ? h('p', { class: 'q', lang: 'nl' }, inp) : inp,
+        d.mix && hints);
     }
     field.classList.add('work');
     nav.append(btn(T('Проверить'), check, 'go'));
+    if (d.mix) { nav.append(btn(T('Ошибок нет'), () => { $('#drill', field).textContent = now.val = now.sent = d.q; settle(d.clean ? 'clean' : 'missed'); reveal(); }), more); hint(); }
     box.replaceChildren(h('div', { class: 'v fade' }, field, out, nav));
     if (now.state || now.ok !== undefined) reveal(); else if (now.judging) follow(); else if (!switching) { const e = $('#drill', field); e?.focus(); if (e?.matches('.edit')) getSelection().selectAllChildren(e), getSelection().collapseToEnd(); }
   };
-  page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#drills' }, T('Все темы')), h('h1', {}, title)), card(h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), box));
+  page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#drills' }, T('Все темы')), h('h1', {}, title)), card(h('div', { class: 'v s' }, h('div', { class: 'bar', 'aria-hidden': 'true' }, bar), s.plan > 0 && where), box),
+    topic && h('section', { class: 'card v m' }, h('h2', {}, T('Правила')), topic.tags.map(tag => ruleOf(tag, tagName(tag)))));
   show();
 }
 
 /* ---------- errors, history, cheat sheet ---------- */
 const answersHead = cur => [h('h1', {}, T('Мои ответы')), segmented(T('Мои ответы'), [['history', T('История')], ['errors', T('Ошибки')], ['words', T('Слова')]], cur).box];
-const fixedRow = m => { const row = errorRow(m); if (m.ok >= FIXED) row.append(h('p', { class: 'ok small' }, '✓ ' + T('исправлено'))); else if (m.due > Date.now()) row.append(h('p', { class: 'small' }, T`Повторить: ${dayName(m.due)}`)); return row; };
+const fixedRow = m => { const row = errorRow(m); if (m.ok) row.append(h('p', { class: 'ok small' }, '✓ ' + T('исправлено'))); return row; };
 function errorsPage() {
-  const groups = {}, left = es => es.filter(m => m.ok < FIXED).length, name = tag => { const x = T(tag); return x[0].toUpperCase() + x.slice(1); };
+  const groups = {}, left = es => es.filter(m => !m.ok).length;
   for (const m of mistakes()) (groups[m.tag] ??= []).push(m);
   const list = Object.entries(groups).sort((a, b) => left(b[1]) - left(a[1]) || b[1].length - a[1].length);
   page(answersHead('errors'), card(list.length
-    ? [h('div', { class: 'r b' }, h('p', {}, T('Сверху темы, где ошибок больше всего.')), dueMistakes().length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Тренировать ошибки'))),
-      h('ul', { class: 'list' }, list.map(([tag, es]) => { const t = TOPICS.find(x => x.tags.includes(tag)), k = left(es); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, name(tag)), h('span', {}, k ? plural(k, 'ошибка', 'ошибки', 'ошибок') : T('исправлено'))), h('div', { class: 'v' }, h('div', {}, [...es].sort((a, b) => a.ok - b.ok).slice(0, 12).map(fixedRow)), t && h('div', {}, h('a', { class: 'btn', href: '#drills-' + t.id }, T('Потренировать')))))); }))]
+    ? [h('div', { class: 'r b' }, h('p', {}, T('Сверху темы, где ошибок больше всего.')), openMistakes().length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Тренировать ошибки'))),
+      h('ul', { class: 'list' }, list.map(([tag, es]) => { const t = TOPICS.find(x => x.tags.includes(tag)), k = left(es); return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, tagName(tag)), h('span', {}, k ? plural(k, 'ошибка', 'ошибки', 'ошибок') : T('исправлено'))), h('div', { class: 'v' }, h('div', {}, [...es].sort((a, b) => a.ok - b.ok).slice(0, 12).map(fixedRow)), ruleOf(tag), t && h('div', {}, h('a', { class: 'btn', href: '#drills-' + t.id }, T('Потренировать')))))); }))]
     : [h('p', {}, T('Здесь соберутся ошибки из проверенных текстов. Пока их нет.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]));
 }
 function historyPage() {
@@ -416,7 +406,8 @@ function historyPage() {
 function notesPage() {
   page(h('h1', {}, T('Шпаргалка')), notes().map(n => h('section', { class: 'card v s' }, h('h2', {}, n.t), n.rows
     ? h('dl', { class: 'pairs' }, n.rows.split('\n').flatMap(l => { const [nl, ru] = l.split('|'); return [h('dt', { lang: 'nl' }, nl), h('dd', { class: 'dim' }, ru)]; }))
-    : h('ul', { class: 'rules' }, n.text.split('\n').map(l => h('li', {}, rich(l)))))));
+    : h('ul', { class: 'rules' }, n.text.split('\n').map(l => h('li', {}, rich(l)))))),
+    h('section', { class: 'card v m' }, h('h2', {}, T('Правила по темам')), TAGS.map(tag => ruleOf(tag, tagName(tag)))));
 }
 
 /* ---------- routing ---------- */

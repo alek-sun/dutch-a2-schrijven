@@ -63,8 +63,8 @@ function nextOf(type) {
   return of('new').sort((a, b) => !!b.made - !!a.made)[0] || of('retry').sort((a, b) => lastOf(a.id).at - lastOf(b.id).at)[0];
 }
 function todayList() {
-  const start = shift(new Date(), 0).getTime(), now = attempts.filter(a => a.at >= start), written = now.filter(a => TASK[a.task]).length, due = dueMistakes().length, list = [];
-  if (due) list.push([false, T('Повторить ошибки'), String(due), '#drills-mine']);
+  const start = shift(new Date(), 0).getTime(), now = attempts.filter(a => a.at >= start), written = now.filter(a => TASK[a.task]).length, due = dueMistakes().length, open = toFix().length, list = [];
+  if (due) list.push([false, T('Повторить ошибки'), open ? String(open) : '', '#drills-mine']);
   else if (now.some(a => a.drill === 'mine' && a.at <= Date.now())) list.push([true, T('Повторить ошибки'), T('готово'), '#drills']);
   const learn = dueWords().length;
   if (learn) list.push([false, T('Повторить слова'), String(learn), '#drills-words']);

@@ -7,7 +7,7 @@ const all = check => x => Array.isArray(x) && x.every(check);
 const isExpl = opt(x => isStr(x) || isObj(x) && Object.values(x).every(isStr)); // plain text or { ru, en }
 const isLine = x => isObj(x) && isStr(x.nl) && isExpl(x.tr) && isExpl(x.note);
 const hasSchedule = x => [x.ok, x.due, x.t].every(opt(Number.isFinite));
-const isMistake = x => isObj(x) && [x.wrong, x.right, x.tag].every(isStr) && opt(all(isStr))(x.more) && isExpl(x.say) && isExpl(x.why) && hasSchedule(x);
+const isMistake = x => isObj(x) && [x.wrong, x.right, x.tag].every(isStr) && opt(all(isStr))(x.more) && isExpl(x.say) && isExpl(x.mean) && isExpl(x.why) && hasSchedule(x);
 const isTip = x => isObj(x) && isStr(x.from) && isStr(x.right) && all(isStr)(x.more) && isExpl(x.why);
 const isTask = t => isObj(t) && !!TYPE[t.type] && isExpl(t.title) && isStr(t.sit) && isStr(t.model) && all(isStr)(t.points) && all(isStr)(t.starts) && opt(isStr)(t.open)
   && opt(all(isStr))(t.focus) && (t.type === 'formulier' ? all(f => isObj(f) && isStr(f.l))(t.fields) : !t.fields) && isObj(t.tr) && ['sit', 'points', 'fields', 'model'].every(k => all(isLine)(t.tr[k])) && all(w => isLine(w) && isStr(w.base))(t.words);
@@ -35,7 +35,7 @@ function joinRows(a, b) {
   else if (a.drill) { a.n = Math.max(a.n, b.n); if (a.total === b.total) a.right = Math.max(a.right, b.right); }
   else if (a.id === 'plan') { if ((b.t || 0) > (a.t || 0)) Object.assign(a, { date: b.date, at: b.at, t: b.t }); }
   else if (!a.scores && b.scores && a.text === b.text) Object.assign(a, b);
-  else for (const e of a.errors || []) { const x = b.errors?.find(x => x.wrong === e.wrong && x.right === e.right); if (x) { copySchedule(e, x); if (x.say && !e.say) e.say = x.say; } }
+  else for (const e of a.errors || []) { const x = b.errors?.find(x => x.wrong === e.wrong && x.right === e.right); if (x) { copySchedule(e, x); if (x.say && !e.say) e.say = x.say; if (x.mean && !e.mean) e.mean = x.mean; } }
   return JSON.stringify(a) !== was;
 }
 // Joins the rows of a file with the saved ones: { added, changed, bad }.

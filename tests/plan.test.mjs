@@ -26,7 +26,7 @@ try {
   chk('English',t.includes('40 days until the exam')&&t.includes('Plan for today')&&!(await cyr()).length,await cyr());
   await sw('RU');
   await ev(`const e=attempts.find(a=>a.task==='b2');e.errors=[{wrong:'a b',right:'b a',why:'x',tag:'артикль'}];keep()`);t=await home();
-  chk('mistakes are in the plan, not twice',t.includes('Повторить ошибки 1')&&!t.includes('Сегодня повторить'),t.slice(0,700));
+  chk('mistakes are in the plan, not twice',t.includes('Повторить ошибки 1')&&!t.includes('Повторение'),t.slice(0,700));
   await ev(`addAttempt({task:'f1',title:'x',text:'t',scores:${JSON.stringify(ok)},errors:[]});markMistake(mistakes()[0],true);addDrill('mine',1,1)`);t=await home();
   chk('done today',t.includes('Написать задания готово')&&t.includes('Повторить ошибки готово')&&t.includes('Анкеты 1 из 3'),t.slice(0,700));
   await set(iso(5));t=await home();

@@ -16,35 +16,35 @@ try {
   await size(760,900);
   await go('tasks');for(let i=0;i<50&&!await ev(`return typeof boot!=='undefined'&&!!document.querySelector('main>.v')`).catch(()=>0);i++)await sleep(100);await ev(`for(const a of [...attempts])gone.push(a.id);attempts=${JSON.stringify(rows)}.map(a=>({...a,p:1}));keep();await sync();LS.set('lang','ru')`);
 
-  const day=at=>ev(`return Math.round((new Date(new Date(${at}).setHours(0,0,0,0))-new Date(new Date().setHours(0,0,0,0)))/864e5)`),first=()=>ev(`const e=attempts.find(a=>a.id==='aa1').errors[0];return [e.ok||0,e.due||0]`);
+  const first=()=>ev(`const e=attempts.find(a=>a.id==='aa1').errors[0];return [e.ok||0,e.due||0]`),W="m.wrong==='Op dit dag'",mark=(right,hint=false)=>ev(`markMistake(mistakes().find(m=>${W}),${right},${hint})`);
   await ev(`window.similarTo=async()=>new Map();route()`);let t=await txt();
-  chk('home shows the count',t.includes('Сегодня повторить: 3')&&t.includes('Ошибки из ваших текстов'),t.slice(0,300));
+  chk('home shows the count',t.includes('Повторение')&&t.includes('Ошибки: 3')&&t.includes('Ошибки из ваших текстов'),t.slice(0,300));
   await pics('rep-home',760);
-  for(const [k,d] of [[1,1],[2,3],[3,7],[4,14]]){await ev(`location.hash='drills'`);await sleep(80);await ev(`const m=mistakes().find(m=>m.wrong==='Op dit dag');markMistake(m,true)`);const [ok,due]=await first();
-  chk('right '+k+' -> '+d+' days',ok===k&&await day(due)===d&&await ev(`return !dueMistakes().some(m=>m.wrong==='Op dit dag')`),[ok,due])
-  await ev(`const d=Date.now;window.__d=d;Date.now=()=>${due}-1;window.__a=dueMistakes().some(m=>m.wrong==='Op dit dag');Date.now=()=>${due}+1;window.__b=dueMistakes().some(m=>m.wrong==='Op dit dag');Date.now=d`);
-  chk('comes back that day',await ev(`return !__a&&__b`))}
-  await ev(`markMistake(mistakes().find(m=>m.wrong==='Op dit dag'),true)`);
-  chk('fifth right: done',await ev(`return !openMistakes().some(m=>m.wrong==='Op dit dag')`));
-  await ev(`markMistake(mistakes().find(m=>m.wrong==='Op dit dag'),false)`);
-  chk('a slip starts again',(await first()).join()==='0,0');
-  // rows of the earlier version: corrected twice, no date
+  await mark(true,true);chk('right with a hint: still to correct',(await first()).join()==='0,0'&&await ev(`return toFix().length===3`));
+  for(const k of [1,2,3]){await mark(true);const [ok,due]=await first(),days=Math.round((due-Date.now())/864e5);
+    chk('right '+k+': left alone for some days',ok===k&&days>=3&&days<=4&&await ev(`return !toFix().some(m=>${W})&&!dueMistakes().some(m=>${W})`),[ok,days]);
+    await mark(true);chk('another right answer the same day proves nothing',(await first())[0]===k);
+    await ev(`for(const a of attempts)for(const e of a.errors||[])if(e.wrong==='Op dit dag')e.due=1`);
+    chk('then it may turn up again',await ev(`return dueMistakes().some(m=>${W})&&mineRound().list.some(d=>d.m&&d.q==='Op dit dag geef ik een feest.')`))}
+  await mark(true);chk('fourth right: never again',await ev(`return !openMistakes().some(m=>${W})`));
+  await mark(false);chk('a slip starts again',(await first()).join()==='0,0');
+  // rows of the earlier version keep working
   await ev(`const e=attempts.find(a=>a.id==='aa1').errors[0];e.ok=2;delete e.due`);
-  chk('old corrected mistake returns once',await ev(`return dueMistakes().some(m=>m.wrong==='Op dit dag')`));
-  await ev(`mistakes().forEach(m=>markMistake(m,true));location.hash='tasks'`);await sleep(300);t=await txt();
-  chk('nothing due: no card',!t.includes('Сегодня повторить'),t.slice(0,300));
+  chk('old row without a date',await ev(`return dueMistakes().some(m=>${W})`));
+  await ev(`mistakes().forEach(m=>markMistake(m,true));location.hash='tasks';route()`);await sleep(300);t=await txt();
+  chk('all corrected: no card',!t.includes('Повторение'),t.slice(0,300));
+  const noDates=x=>!/завтра|возвращается|Следующее|Повторить: |через \d|tomorrow|Next review|comes back/.test(x);
   await ev(`location.hash='drills'`);await sleep(300);t=await txt();
-  chk('next day named',t.includes('На сегодня всё. Следующее повторение: завтра, ошибок: 2.')&&t.includes('через 1, 3, 7 и 14 дней')&&!t.includes('Начать'),t.slice(0,500));
+  chk('no intervals, practice stays open',t.includes('Все ошибки исправлены. Старые иногда попадаются снова')&&noDates(t)&&await ev(`return !!document.querySelector('a[href="#drills-mine"]')`),t.slice(0,500));
   await pics('rep-drills',760);
   await ev(`location.hash='errors'`);await sleep(300);await ev(`document.querySelectorAll('main details').forEach(d=>d.open=true)`);await sleep(300);t=await txt();
-  chk('dates in the list',t.includes('Повторить: завтра')&&!t.includes('Тренировать ошибки'),t);
+  chk('no dates in the list',t.includes('✓ исправлено')&&noDates(t),t);
   await pics('rep-errors',760);
   await sw('EN');t=await txt();
-  chk('English list',t.includes('Next review: tomorrow')&&!(await cyr()).filter(x=>!/RU|Старое/.test(x)).length,await cyr());await ev(`location.hash='drills'`);await sleep(300);t=await txt();
-  chk('English text',t.includes('Done for today. Next review: tomorrow, mistakes: 2. A corrected mistake comes back after 1, 3, 7 and 14 days.'),t);
+  chk('English list',t.includes('✓ corrected')&&noDates(t)&&!(await cyr()).filter(x=>!/RU|Старое/.test(x)).length,await cyr());
   await sw('RU');
   await cmd('Page.reload');await sleep(700);
-  chk('dates are saved',await ev(`return openMistakes().length===3&&!dueMistakes().length&&!attempts.some(a=>a.p)`),await ev(`return {open:openMistakes().length,due:dueMistakes().length,p:attempts.filter(a=>a.p).length,n:attempts.length,ready:document.readyState}`));
+  chk('progress is saved',await ev(`return openMistakes().length===3&&!dueMistakes().length&&!attempts.some(a=>a.p)`),await ev(`return {open:openMistakes().length,due:dueMistakes().length,p:attempts.filter(a=>a.p).length,n:attempts.length,ready:document.readyState}`));
   // rewrite
   const reply=o=>JSON.stringify(o),R2={scores:{adequaatheid:3,grammatica:2,spelling:1,woordgebruik:2,coherentie:1},summary:{ru:'Итог',en:'Sum'},missing:[],errors:[{wrong:'omdat ik wil jou zien',options:['omdat ik jou wil zien'],why:{ru:'Правило',en:'Rule'},tag:'порядок слов'}],tips:[],corrected:'x',earlier:[{n:0,state:'fixed'},{n:1,state:'same'}]};
   const stub=o=>ev(`const f=window.__f??=fetch;window.__q=[];window.fetch=(u,x)=>String(u).includes('api/check')?(__q.push(JSON.parse(x.body).prompt),new Promise(r=>setTimeout(()=>r(new Response(${JSON.stringify(reply(o))})),400))):f(u,x)`);
