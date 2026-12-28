@@ -1,5 +1,6 @@
 // English interface. Keys are the Russian strings of the code; {} stands for an inserted value.
 window.EN = { UI: {
+'Послушать': 'Listen', 'Звук не загрузился. Перезапустите server.py.': 'The sound did not load. Restart server.py.',
 'Письмо А2': 'Schrijven A2', 'Письмо на экзамене А2': 'Writing for the A2 exam', 'Разделы': 'Sections',
 'Главная': 'Home', 'Экзамен': 'Exam', 'Упражнения': 'Drills', 'Ответы': 'Answers', 'Шпаргалка': 'Cheat sheet',
 'Письма': 'Emails', 'Записки': 'Notes', 'Тексты': 'Texts', 'Анкеты': 'Forms', 'анкеты': 'forms', 'письма и тексты': 'letters and texts',

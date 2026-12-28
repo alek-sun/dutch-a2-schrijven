@@ -194,6 +194,8 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/lang.js` | Language choice and lookup of interface strings |
 | `js/core.js` | State, storage and the prompts for Claude |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
+| `js/voice.js` | Buttons that play the recorded sentences |
+| `js/clips.js`, `audio/` | Which recording belongs to a sentence, and the recordings |
 | `js/practice.js` | Rounds of your own mistakes mixed with other sentences |
 | `js/vocab.js` | Your own word list |
 | `js/steps.js` | Writing a text step by step |

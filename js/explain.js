@@ -1,5 +1,5 @@
 // Clickable words and phrases with a pop-up, and full translations of a task.
-const { live, translationOf, closeTip, retell } = (() => {
+const { live, translationOf, closeTip, retell, sentences } = (() => {
   const TOKEN = /’s(?!\p{L})|[\p{L}\p{N}]+(?:[-'’.][\p{L}\p{N}]+)*/gu;
   const GAP = 10; // most words that may stand between the parts of a split phrase
   const rows = s => s.trim().split('\n').map(l => l.split('|'));
@@ -85,7 +85,7 @@ const { live, translationOf, closeTip, retell } = (() => {
     const box = h('p', { class: 'small keep' }), stop = f => e => { e.stopPropagation(); f(); draw(); };
     const draw = () => box.replaceChildren(...(wordRow(word.nl) ? [h('span', { class: 'dim' }, T('В словаре')), btn(T('Убрать'), stop(() => dropAttempt(wordId(word.nl))), 'link')] : [btn(T('Добавить в словарь'), stop(() => addWord(word)), 'link')]));
     draw();
-    return h('div', {}, h('p', {}, h('b', { lang: 'nl' }, head), base && h('span', { class: 'dim', lang: 'nl' }, ' ' + base)), h('p', {}, say(x.tr)), noteOf(x.info) && h('p', { class: 'dim small' }, noteOf(x.info)), box);
+    return h('div', {}, h('p', {}, h('b', { lang: 'nl' }, head), base && h('span', { class: 'dim', lang: 'nl' }, ' ' + base), playBtn(word.nl)), h('p', {}, say(x.tr)), noteOf(x.info) && h('p', { class: 'dim small' }, noteOf(x.info)), box);
   }
   function closeTip() {
     if (!open) return;
@@ -136,5 +136,6 @@ const { live, translationOf, closeTip, retell } = (() => {
     const res = { sit: take([t.sit], task), points: take(t.points, task), fields: take((t.fields || []).map(f => f.l), []), model: take([t.model], model) };
     return { ...res, left: task.length + model.length };
   }
-  return { live, translationOf, closeTip, retell };
+  // A closed pop-up must not keep buttons in the other language.
+  return { live, translationOf, closeTip, retell: () => { retell(); tip.replaceChildren(); }, sentences };
 })();

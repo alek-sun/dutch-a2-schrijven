@@ -26,7 +26,7 @@ const wordDrill = () => (dueWords().length ? dueWords() : openWords()).slice(0, 
 const EMPTY_WORDS = 'Нажимайте на слова в заданиях, чтобы увидеть перевод. Они соберутся здесь и вернутся на повторение.';
 function wordsPage() {
   const list = h('div'), many = 30; let shown = many;
-  const line = a => h('div', { class: 'tr word' }, h('div', {}, h('p', { lang: 'nl' }, h('b', {}, a.word.nl)), h('p', {}, say(a.word.tr)), a.word.ok >= KNOWN && h('p', { class: 'ok small' }, '✓ ' + T('выучено'))),
+  const line = a => h('div', { class: 'tr word' }, h('div', {}, h('p', { lang: 'nl' }, h('b', {}, a.word.nl), playBtn(a.word.nl)), h('p', {}, say(a.word.tr)), a.word.ok >= KNOWN && h('p', { class: 'ok small' }, '✓ ' + T('выучено'))),
     btn(T('Убрать'), () => { dropAttempt(a.id); wordsPage(); }, 'link'));
   const draw = () => { const rows = myWords(); list.replaceChildren(...rows.slice(0, shown).map(line), ...(rows.length > shown ? [h('div', { class: 'more' }, btn(T('Показать ещё'), () => { shown += many; draw(); }))] : [])); };
   draw();

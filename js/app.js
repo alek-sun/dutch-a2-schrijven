@@ -27,7 +27,7 @@ function tasksPage() {
 }
 // `help` makes the words clickable; it stays off while the mock exam is running.
 const situation = (t, help) => h('div', { class: 'sit' }, h('p', { lang: 'nl' }, help ? live(t.sit, t.words) : t.sit), h('ul', { lang: 'nl' }, t.points.map(p => h('li', {}, help ? live(p, t.words) : p))),
-  help && h('p', { class: 'dim small' }, T('Нажмите на слово или подчёркнутую фразу, чтобы увидеть объяснение.')));
+  help && [playBtn([t.sit, ...t.points], T('Послушать')), h('p', { class: 'dim small' }, T('Нажмите на слово или подчёркнутую фразу, чтобы увидеть объяснение.'))]);
 const lines = list => h('div', {}, list.map(s => h('div', { class: 'tr' }, h('p', { lang: 'nl' }, h('b', {}, s.nl)), h('p', {}, s.ru), s.info && h('p', { class: 'dim small' }, s.info))));
 function translation(t) {
   const x = translationOf(t);
@@ -46,7 +46,7 @@ function answerFields(t, val, onChange, help) {
   count();
   return h('label', {}, h('span', { lang: t.open && 'nl' }, t.open ? help ? live(t.open, t.words) : t.open : T('Ваш текст')), h('textarea', { ...common, id: 'a-' + t.id, value: v.text || '', oninput: e => { set('text', e.target.value); count(); } }), words);
 }
-const modelOf = t => h('details', {}, h('summary', {}, T('Образец ответа')), h('div', { class: 'v s' }, h('p', { class: 'pre', lang: 'nl' }, live(t.model, t.words)), h('details', {}, h('summary', {}, T('Перевод образца')), lines(translationOf(t).model))));
+const modelOf = t => h('details', {}, h('summary', {}, T('Образец ответа')), h('div', { class: 'v s' }, playBtn(t.model, T('Послушать')), h('p', { class: 'pre', lang: 'nl' }, live(t.model, t.words)), h('details', {}, h('summary', {}, T('Перевод образца')), lines(translationOf(t).model))));
 // Blocks of a marked answer: the verdict, the comparison with the earlier answer, the mistakes, better ways to say it, the corrected text.
 function feedbackParts(t, r) {
   const low = keysOf(t).filter(k => r.scores[k] < BASE[k]), prev = r.prev && attempts.find(a => a.id === r.prev);
@@ -294,7 +294,7 @@ function drillRun({ id, title, topic, list, round }) {
     const fill = a => d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? a[0].toUpperCase() + a.slice(1) : a) : a;
     const lock = (e, on) => { try { e.contentEditable = on ? 'false' : 'plaintext-only'; } catch { e.contentEditable = 'true'; } }; // older browsers know only `true`
     const freeze = () => box.querySelectorAll('.work :is(button,input,.edit)').forEach(b => b.matches('.edit') ? lock(b, true) : b.disabled = true);
-    const part = (label, ...kids) => h('div', {}, h('p', { class: 'dim small' }, label), kids), list = (cls, ...items) => h('ul', { class: 'opts ' + cls, lang: 'nl' }, items.map(x => h('li', {}, x)));
+    const part = (label, ...kids) => h('div', {}, h('p', { class: 'dim small' }, label), kids), list = (cls, ...items) => h('ul', { class: 'opts ' + cls, lang: 'nl' }, items.map(x => h('li', {}, x, typeof x === 'string' && playBtn(x))));
     // The result of a corrected mistake. `now.state`: right, other (correct, but another meaning), wrong, or unsure (nobody could judge it).
     const verdict = () => {
       const { sent: val, state } = now, known = d.a.filter(a => !same(a, val, d.q)), rule = h('p', { class: 'dim' }, say(d.why)); // the answer itself stays visible above
@@ -303,17 +303,17 @@ function drillRun({ id, title, topic, list, round }) {
       if (state === 'right') return [part(T('Было'), h('p', { class: 'was', lang: 'nl' }, diff(d.q, val)[0])), known.length > 0 && part(T('Можно и так:'), list('', ...known)), rule];
       if (state === 'other') return [say(now.means) && h('p', {}, T`Ваш ответ значит: ${say(now.means)}`), say(now.why) && h('p', { class: 'dim' }, say(now.why)), part(T('Можно сказать так:'), list('', ...known)), h('p', { class: 'dim small' }, T('Засчитано: ошибка исправлена.'))];
       if (state === 'unsure') return [now.note && h('p', { class: 'dim small' }, now.note), part(T('Возможные ответы'), list('', ...known)), rule];
-      const fix = state === 'wrong' && now.fix && !same(now.fix, val, val) ? now.fix : d.a[0], more = known.filter(a => norm(a) !== norm(fix)), [before, after] = diff(val, fix);
-      return [h('div', {}, h('p', { class: 'was', lang: 'nl' }, before), list('yes', after)), h('p', {}, say(now.why) || say(d.why)), more.length > 0 && part(T('Можно и так:'), list('', ...more))];
+      const fix = state === 'wrong' && now.fix && !same(now.fix, val, val) ? now.fix : d.a[0], more = known.filter(a => norm(a) !== norm(fix)), [before, after] = diff(val, fix), heard = playBtn(fix);
+      return [h('div', {}, h('p', { class: 'was', lang: 'nl' }, before), list('yes', [after, heard])), h('p', {}, say(now.why) || say(d.why)), more.length > 0 && part(T('Можно и так:'), list('', ...more))];
     };
     const HEAD = { right: ['yes', T('Верно')], other: ['', T('Без ошибок, но смысл другой')], unsure: ['', T('Такого ответа нет в списке. Он тоже может быть верным')], wrong: ['no', T('Ещё есть ошибка')], clean: ['yes', T('Верно, ошибок нет')], spare: ['no', T('Здесь ошибки не было')], missed: ['no', T('Здесь есть ошибка')] };
     const go = () => { s.n++; s.now = {}; show(); };
     const reveal = () => {
       hints.replaceChildren();
-      const hit = d.a.find(a => same(a, now.sent)) || d.a[0], more = d.a.filter(a => a !== hit).map(fill), [cls, head] = d.k === 'f' ? HEAD[now.state] : now.ok ? HEAD.right : ['no', T('Неверно')];
+      const known = d.a.find(a => same(a, now.sent)), hit = known || d.a[0], heard = now.state === 'right' ? known : ['clean', 'spare'].includes(now.state) && hit, more = d.a.filter(a => a !== hit).map(fill), [cls, head] = d.k === 'f' ? HEAD[now.state] : now.ok ? HEAD.right : ['no', T('Неверно')];
       freeze();
       out.className = 'v s answer ' + cls;
-      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head), ...[...(d.k === 'f' ? verdict() : d.w ? [h('p', { lang: 'nl' }, inPlace(d.w.word)), h('p', { class: 'dim' }, h('span', { lang: 'nl' }, d.w.word.nl), ': ', say(d.say)), noteOf(d.w.word.info) && h('p', { class: 'dim small' }, noteOf(d.w.word.info))] : [h('p', { lang: 'nl' }, fill(hit)), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]), ...(d.mix ? [TASK[d.m?.refs[0][0].task] && h('p', { class: 'dim small' }, T`Это предложение из вашего ответа «${titleOf(TASK[d.m.refs[0][0].task])}».`), ruleOf(d.tag)] : [])].filter(Boolean));
+      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head, d.k === 'f' && playBtn(heard || '')), ...[...(d.k === 'f' ? verdict() : d.w ? [h('p', { lang: 'nl' }, inPlace(d.w.word)), h('p', { class: 'dim' }, h('span', { lang: 'nl' }, d.w.word.nl), ': ', say(d.say), playBtn(d.w.word.nl)), noteOf(d.w.word.info) && h('p', { class: 'dim small' }, noteOf(d.w.word.info))] : [h('p', { lang: 'nl' }, fill(hit), playBtn(fill(hit))), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]), ...(d.mix ? [TASK[d.m?.refs[0][0].task] && h('p', { class: 'dim small' }, T`Это предложение из вашего ответа «${titleOf(TASK[d.m.refs[0][0].task])}».`), ruleOf(d.tag)] : [])].filter(Boolean));
       const mine = ok => () => { count(ok); go(); };
       nav.replaceChildren(...(now.state === 'unsure' ? [btn(T('Мой ответ верный'), mine(true), 'go'), btn(T('У меня ошибка'), mine(false))] : [btn(T('Дальше'), go, 'go')]));
       if (!switching) nav.firstChild.focus();
@@ -405,7 +405,7 @@ function historyPage() {
 }
 function notesPage() {
   page(h('h1', {}, T('Шпаргалка')), notes().map(n => h('section', { class: 'card v s' }, h('h2', {}, n.t), n.rows
-    ? h('dl', { class: 'pairs' }, n.rows.split('\n').flatMap(l => { const [nl, ru] = l.split('|'); return [h('dt', { lang: 'nl' }, nl), h('dd', { class: 'dim' }, ru)]; }))
+    ? h('dl', { class: 'pairs' }, n.rows.split('\n').flatMap(l => { const [nl, ru] = l.split('|'); return [h('dt', { lang: 'nl' }, nl, playBtn(nl)), h('dd', { class: 'dim' }, ru)]; }))
     : h('ul', { class: 'rules' }, n.text.split('\n').map(l => h('li', {}, rich(l)))))),
     h('section', { class: 'card v m' }, h('h2', {}, T('Правила по темам')), TAGS.map(tag => ruleOf(tag, tagName(tag)))));
 }
@@ -413,7 +413,7 @@ function notesPage() {
 /* ---------- routing ---------- */
 const PAGES = { tasks: tasksPage, task: taskPage, new: newPage, exam: examPage, drills: drillsPage, errors: errorsPage, words: wordsPage, history: historyPage, notes: notesPage };
 function route() {
-  cleanUp(); closeTip();
+  cleanUp(); closeTip(); stopVoice();
   const [name, arg, sub] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
   $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', new: 'tasks', errors: 'history', words: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
   PAGES[cur](arg, sub);

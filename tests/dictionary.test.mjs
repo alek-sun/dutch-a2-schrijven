@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8');
 globalThis.window = {}; (0, eval)(read('en-ui'));
-const { UI } = globalThis.window.EN, src = ['core', 'lang', 'ui', 'explain', 'progress', 'practice', 'vocab', 'transfer', 'steps', 'app'].map(read).join('\n').replace(/^\s*\/\/.*/gm, '');
+const { UI } = globalThis.window.EN, src = ['core', 'lang', 'ui', 'explain', 'voice', 'progress', 'practice', 'vocab', 'transfer', 'steps', 'app'].map(read).join('\n').replace(/^\s*\/\/.*/gm, '');
 // T('…') and the strings that reach T() through a constant.
 const used = new Set([/\bT\('((?:[^'\\\n]|\\.)*)'/g, /(?:name: |const [A-Z_]+ = )'([^'\n]*[а-яё][^'\n]*)'/gi].flatMap(re => [...src.matchAll(re)].map(m => m[1])));
 // Tagged templates: T`… ${value} …` has the key '… {} …'.
