@@ -51,10 +51,10 @@ const link = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener
 
 /* ---------- where a task comes from ---------- */
 const sourceOf = t => t.src && SOURCES[t.src[0]];
-const tagOf = t => sourceOf(t)?.duo && h('span', { class: 'tag', title: T('По образцу официального пробного экзамена DUO') }, 'DUO');
+const tagOf = t => t.made ? h('span', { class: 'tag', title: T('Задание придумал Claude') }, 'Claude') : sourceOf(t)?.duo && h('span', { class: 'tag', title: T('По образцу официального пробного экзамена DUO') }, 'DUO');
 function sourceNote(t) {
   const s = sourceOf(t);
-  return h('p', { class: 'source dim small' }, h('b', {}, T('Источник: ')), !s ? T('придумано для этого приложения в формате экзамена DUO.')
+  return h('p', { class: 'source dim small' }, h('b', {}, T('Источник: ')), t.made ? [T('придумано Claude в формате экзамена DUO, вместе с переводом. Возможны неточности.'), t.focus?.length > 0 && ' ' + T`Упор на ваши частые ошибки: ${t.focus.map(x => T(x)).join(', ')}.`] : !s ? T('придумано для этого приложения в формате экзамена DUO.')
     : s.duo ? [T`по образцу задания ${t.src[1]} из `, link(s.url, s.name), T('. Ситуация и текст свои.')]
       : [T('тема учебного задания с сайта '), link(s.url, s.name), T('. Ситуация и текст свои. Это не экзамен.')]);
 }
@@ -63,6 +63,6 @@ function sourcesCard() {
   return h('section', { class: 'card v m' }, h('h2', {}, T('Откуда задания')),
     h('p', {}, T('Настоящие варианты экзамена А2 не публикуют: '), link('https://www.inburgeren.nl/examen-doen/regels-voor-het-examen.jsp', T('DUO держит их в секрете')), T('. Открыто лежат три официальных пробных экзамена:')),
     h('ul', { class: 'rules' }, duo.map(s => h('li', {}, link(s.url, s.name)))),
-    h('p', {}, T`В приложении ${plural(TASKS.length, 'задание', 'задания', 'заданий')}. По образцу официальных: ${n}, у них есть метка `, h('span', { class: 'tag' }, 'DUO'), T`. По темам учебных сайтов: ${sites}. Остальные ${TASKS.length - n - sites} придуманы для приложения. Источник указан в каждом задании.`),
+    h('p', {}, T`В приложении ${plural(TASKS.length, 'задание', 'задания', 'заданий')}. По образцу официальных: ${n}, у них есть метка `, h('span', { class: 'tag' }, 'DUO'), T`. По темам учебных сайтов: ${sites}. Остальные ${TASKS.length - n - sites} придуманы для приложения. Источник указан в каждом задании.`, everyTask().length > TASKS.length && ' ' + T`Ещё для вас придумал Claude: ${everyTask().length - TASKS.length}.`),
     h('p', { class: 'dim small' }, T('Критерии и баллы взяты из моделей оценки DUO: '), link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-vrij-schrijven-correspondentie.pdf', T('письма и тексты')), ', ', link('https://duo.nl/zakelijk/images/beoordelingsmodel-schrijven-a2-formulier.pdf', T('анкеты')), '.'));
 }

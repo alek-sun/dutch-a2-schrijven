@@ -37,7 +37,7 @@ Open <http://localhost:8771>. Press `Ctrl+C` in the terminal to stop.
 
 On a Mac you can start it with a double click instead. Run `./launcher/build.sh` once: it creates **Письмо А2.app** in the project folder. Keep the app there; you can drag it to the Dock. Open it again to stop the server.
 
-Without Claude Code everything except the marking still works, and every task has a model answer to compare with.
+Without Claude Code the marking and new tasks do not work. Everything else does, and every task has a model answer to compare with.
 
 ## What's inside
 
@@ -45,10 +45,11 @@ Without Claude Code everything except the marking still works, and every task ha
 
 <table>
   <tr>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, course progress of 24 percent, a calendar of daily activity with a choice of period and a list of tasks with their points"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.png"><img src="docs/screenshots/home-light.png" alt="Home page: the next task, 24 days until the exam with a plan for today, course progress of 24 percent, a calendar of daily activity with a choice of period and a list of tasks with their points"></picture></td>
     <td width="42%" valign="top">
       <b>The next step is always on top:</b> an open draft, a running exam or a new task.<br><br>
       The course has 58 steps: 49 tasks and 9 drill topics. A task counts when every criterion reaches the level highlighted in the DUO model. A drill topic counts with one mistake at most.<br><br>
+      <b>Set your exam date</b> to see the days left, which of the four task types still needs work, and a short plan for today. A type is ready when your latest answers to three different tasks all count.<br><br>
       The calendar shows how much you practised each day. Choose the last 7 days, the last 30 days, 3 months, 6 months or a year, and click a day to see the details.
     </td>
   </tr>
@@ -60,7 +61,8 @@ Without Claude Code everything except the marking still works, and every task ha
   <tr>
     <td width="42%" valign="top">
       <b>49 tasks</b> in the four exam formats: emails, notes, short texts and forms. Every task names its source.<br><br>
-      Click any word or underlined phrase to see what it means. A full translation with notes is one click away, and every task has sentence starters.
+      Click any word or underlined phrase to see what it means. A full translation with notes is one click away, and every task has sentence starters.<br><br>
+      Need more? <b>Claude writes a new task</b> in the exam format, with a focus on your frequent mistakes, a translation, word explanations and a model answer.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="Task page: an email to move an appointment, an open explanation of the phrase Geef een reden, and a link to the DUO practice exam it is modelled on"></picture></td>
   </tr>
@@ -74,7 +76,7 @@ Without Claude Code everything except the marking still works, and every task ha
       <b>Each answer gets points per criterion,</b> a list of all real mistakes with a one-line rule, better ways to say what is already correct, and your own text in correct Dutch. Each correction offers up to three versions.<br><br>
       The verdict says whether the task counts and which criterion is still too low. Then write the same text again without hints and see your points before and now, and which mistakes are gone.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 8 out of 10, points per criterion, a comparison with the earlier answer (6 out of 10), four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, a comparison with the earlier answer (6 out of 10), four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
   </tr>
 </table>
 
@@ -96,7 +98,7 @@ Without Claude Code everything except the marking still works, and every task ha
   <tr>
     <td width="42%" valign="top">
       Mistakes from all marked answers are grouped by topic: word order, articles, verb forms and so on. The weakest topic is on top.<br><br>
-      <b>Practise mistakes</b> shows your own sentence with the wrong part marked, what you wanted to say and a hint. After each mistake Claude writes three new sentences with a similar one, new every time. A corrected mistake comes back after 1, 3, 7 and 14 days, and the home page shows how many are due today.
+      <b>Practise mistakes</b> shows your own sentence, what you wanted to say and a hint: correct the marked part right in the sentence. If your version is not in the list of answers, Claude checks it, so another correct sentence is not marked as a mistake. After each mistake Claude writes three new sentences with a similar one, new every time. A corrected mistake comes back after 1, 3, 7 and 14 days, and the home page shows how many are due today.
     </td>
     <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/errors-dark.png"><img src="docs/screenshots/errors-light.png" alt="Mistakes page: a button to practise mistakes, word order mistakes with corrections, then other topics with counts"></picture></td>
   </tr>
@@ -129,6 +131,8 @@ On the first visit the app follows your browser: Russian if it is among your bro
 
 The criteria and maximum points follow the public DUO marking models for Schrijven A2: task completion, grammar, spelling, vocabulary and coherence. Forms are marked without grammar and coherence.
 
+In the drills an answer from the list is accepted at once. Any other correction goes to Claude, which looks for mistakes first and compares the meaning second: a correct sentence with another meaning counts, with a note about the difference. If Claude is not available, you compare the answers yourself.
+
 The points are an estimate by a language model. They can be wrong, and they do not predict your exam result.
 
 ## Where the tasks come from
@@ -138,14 +142,15 @@ Real A2 exams are [kept secret](https://www.inburgeren.nl/examen-doen/regels-voo
 - **12 tasks** follow the format of the three public [DUO practice exams](https://www.inburgeren.nl/examen-doen/oefenen.jsp), with new situations and texts. They have a DUO label.
 - **5 tasks** take their theme from exercises on training sites.
 - **32 tasks** and all drills are made up for this app.
+- **Tasks by Claude** appear only when you ask for one. They have a Claude label, stay in your own history and do not count towards the course. They can contain inaccuracies.
 
-Each task page links to the exact practice exam or site.
+Each task page names its source and links to the exact practice exam or site if there is one.
 
 ## Your data
 
-- **Answers, points and drill results** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
+- **Answers, points, drill results, tasks by Claude and the exam date** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
 - **Drafts** and an unfinished exam stay in your browser.
-- **Marking** sends the task and your text to Claude through your own Claude Code account, and uses that account's limits. Nothing is sent until you press the button.
+- **Marking** sends the task and your text to Claude through your own Claude Code account, and uses that account's limits. A new task sends examples of your frequent mistakes, and drills on your mistakes send those sentences and your corrections. Nothing is sent until you press a button or start such a drill.
 - **The server** listens on `127.0.0.1` only and refuses requests from other websites.
 
 ## Development
@@ -163,9 +168,9 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/notes.js` | Cheat sheet |
 | `js/en-*.js` | The same content and the interface in English |
 | `js/lang.js` | Language choice and lookup of interface strings |
-| `js/core.js` | State, storage and the marking prompt |
+| `js/core.js` | State, storage and the prompts for Claude |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
-| `js/progress.js` | Next step, course progress and activity calendar |
+| `js/progress.js` | Next step, exam plan, course progress and activity calendar |
 | `js/ui.js` | Icons, switches, score ring and source notes |
 | `js/app.js` | Pages and navigation |
 

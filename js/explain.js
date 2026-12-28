@@ -32,8 +32,8 @@ const { live, translationOf, closeTip, retell } = (() => {
     }
     return got;
   }
-  function group(toks, text) {
-    for (const p of phrases) for (let i = 0; i < toks.length; i++) {
+  function group(toks, text, list) {
+    for (const p of list) for (let i = 0; i < toks.length; i++) {
       const ids = match(p, toks, text, i);
       if (!ids || ids.some(k => toks[k].group)) continue;
       const head = ids.map((k, n) => (n ? k === ids[n - 1] + 1 ? text.slice(toks[k - 1].to, toks[k].from) : ' … ' : '') + text.slice(toks[k].from, toks[k].to)).join('');
@@ -43,14 +43,19 @@ const { live, translationOf, closeTip, retell } = (() => {
   }
 
   const data = new WeakMap();
-  function live(text) {
-    const toks = tokens(text), out = [];
-    group(toks, text);
+  // `extra`: explanations that belong to one task, { nl, base, tr }.
+  function live(text, extra = []) {
+    const toks = tokens(text), out = [], own = new Map(), long = [];
+    for (const { nl, base, tr } of extra) {
+      const keys = tokens(nl).map(t => t.key);
+      if (keys.length > 1) long.push({ parts: [keys], ru: say(tr) }); else if (keys.length) own.set(keys[0], { base, ru: say(tr) });
+    }
+    group(toks, text, [...long, ...phrases]);
     let end = 0, first = true;
     toks.forEach((t, i) => {
       const gap = text.slice(end, t.from), g = t.group;
       if (g && g === toks[i - 1]?.group) { const s = h('span', { class: 'p' }, gap); g.spans.push(s); out.push(s); } else out.push(gap);
-      const raw = text.slice(t.from, t.to), word = !g?.only && words.get(t.key);
+      const raw = text.slice(t.from, t.to), word = !g?.only && (own.get(t.key) || words.get(t.key));
       end = t.to;
       if (!word && !g) return out.push(raw);
       const s = h('span', { class: g ? 'w p' : 'w', tabindex: first ? 0 : -1 }, raw);
@@ -107,6 +112,7 @@ const { live, translationOf, closeTip, retell } = (() => {
   const sentences = text => text.split('\n').flatMap(l => l.match(/.+?[.?!](?=\s+[\p{Lu}’]|\s*$)|.+$/gu) || []).map(s => s.trim()).filter(Boolean);
   // Each list holds { nl, ru, info }; `left` counts translations that found no sentence.
   function translationOf(t) {
+    if (t.made) return { ...Object.fromEntries(Object.entries(t.tr).map(([k, list]) => [k, list.map(s => ({ nl: s.nl, ...(s.tr ? { ru: say(s.tr), info: say(s.note) } : same.get(s.nl)) }))])), left: 0 };
     const [task, model] = (isEn() ? EN : window).FULL[t.id].split('\n=\n').map(rows);
     const take = (texts, own) => texts.flatMap(sentences).map(nl => { const s = same.get(nl) || (([ru, info]) => ({ ru, info }))(own.shift() || []); return { nl, ...s }; });
     const res = { sit: take([t.sit], task), points: take(t.points, task), fields: take((t.fields || []).map(f => f.l), []), model: take([t.model], model) };

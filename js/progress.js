@@ -22,15 +22,86 @@ function nextStep() {
     return !exam.done && left > 0 ? { over: T('Экзамен идёт'), title: T('Пробный экзамен'), sub: T('Осталось ') + mmss(left / 1000), href: '#exam', go: T('Вернуться') }
       : { over: T('Экзамен закончен'), title: T('Пробный экзамен'), sub: T('Посмотрите разбор ответов'), href: '#exam', go: T('Открыть') };
   }
-  const state = new Map(TASKS.map(t => [t, taskState(t).kind])), step = (t, over, go) => ({ over, title: titleOf(t), sub: T(ONE[t.type]), href: '#task-' + t.id, go });
+  const all = everyTask(), state = new Map(all.map(t => [t, taskState(t).kind])), step = (t, over, go) => ({ over, title: titleOf(t), sub: T(ONE[t.type]), href: '#task-' + t.id, go });
   const draft = Object.keys(drafts).reverse().map(id => TASK[id]).find(t => t && openDraft(t));
   if (draft) return step(draft, T('Есть черновик'), T('Продолжить'));
-  const count = type => TASKS.filter(t => t.type === type && state.get(t) !== 'new').length;
-  const fresh = TASKS.filter(t => state.get(t) === 'new').sort((a, b) => count(a.type) - count(b.type))[0];
+  if (planned()) {
+    const type = weakest(), t = nextOf(type);
+    return t ? step(t, T('Следующее задание'), T('Начать')) : { over: T('Все задания этого типа засчитаны'), title: T('Новое задание от Claude'), sub: T(ONE[type]), href: '#new-' + type, go: T('Открыть') };
+  }
+  const count = type => all.filter(t => t.type === type && state.get(t) !== 'new').length;
+  const fresh = all.filter(t => state.get(t) === 'new').sort((a, b) => count(a.type) - count(b.type))[0];
   if (fresh) return step(fresh, attempts.some(a => a.task) ? T('Следующее задание') : T('Первое задание'), T('Начать'));
-  const again = TASKS.filter(t => state.get(t) === 'retry').sort((a, b) => lastOf(a.id).at - lastOf(b.id).at)[0];
+  const again = all.filter(t => state.get(t) === 'retry').sort((a, b) => lastOf(a.id).at - lastOf(b.id).at)[0];
   if (again) return step(again, T('Ещё не засчитано'), T('Попробовать снова'));
   return { over: T('Все задания засчитаны'), title: T('Пробный экзамен'), sub: T`4 задания, ${EXAM_MIN} минут`, href: '#exam', go: T('Открыть') };
+}
+
+/* ---------- plan for the exam ---------- */
+const STEADY = 3; // the latest tasks of a type that must all be passed
+const EXAM_SOON = 21, EXAM_EVERY = 7; // days: when mock exams start and how often they are suggested
+const examDay = () => { const [y, m, d] = (attempts.find(a => a.id === 'plan')?.date || '').split('-').map(Number); return d ? new Date(y, m - 1, d) : null; };
+const daysLeft = () => { const d = examDay(); return d && Math.round((d - shift(new Date(), 0)) / 864e5); };
+const planned = () => daysLeft() > 0;
+// The date is a saved row too. Its time keeps it among the newest rows.
+function setExamDay(date) {
+  const old = attempts.filter(a => a.id !== 'plan');
+  attempts = [{ id: 'plan', at: Math.max(Date.now(), date ? new Date(date).getTime() : 0), date, p: stamp() }, ...old].sort((a, b) => b.at - a.at);
+  keep(); sync();
+}
+// Results of the latest tasks of a type, one per task, the newest first.
+function latest(type, before = Infinity) {
+  const seen = new Set();
+  return attempts.filter(a => a.scores && a.at < before && TASK[a.task]?.type === type && !seen.has(a.task) && seen.add(a.task)).slice(0, STEADY).map(a => passed(TASK[a.task], a));
+}
+const steady = (type, before) => latest(type, before).filter(Boolean).length;
+const lastAt = type => attempts.find(a => TASK[a.task]?.type === type)?.at || 0;
+const weakest = () => Object.keys(TYPE).sort((a, b) => steady(a) - steady(b) || lastAt(a) - lastAt(b))[0];
+// The next task of a type: a new one, the learner's own first, then the one not passed for the longest time.
+function nextOf(type) {
+  const list = everyTask().filter(t => t.type === type).map(t => [t, taskState(t).kind]), of = kind => list.filter(x => x[1] === kind).map(x => x[0]);
+  return of('new').sort((a, b) => !!b.made - !!a.made)[0] || of('retry').sort((a, b) => lastOf(a.id).at - lastOf(b.id).at)[0];
+}
+function todayList() {
+  const start = shift(new Date(), 0).getTime(), now = attempts.filter(a => a.at >= start), written = now.filter(a => TASK[a.task]).length, due = dueMistakes().length, list = [];
+  if (due) list.push([false, T('Повторить ошибки'), String(due), '#drills-mine']);
+  else if (now.some(a => a.drill === 'mine' && a.at <= Date.now())) list.push([true, T('Повторить ошибки'), T('готово'), '#drills']);
+  const mock = attempts.filter(a => a.exam && a.exam < start).reduce((m, a) => Math.max(m, a.exam), 0), mockToday = now.some(a => a.exam >= start);
+  if (daysLeft() <= EXAM_SOON && start - mock > (EXAM_EVERY - 1) * 864e5) list.push([mockToday, T('Пробный экзамен'), mockToday ? T('готово') : T`${EXAM_MIN} минут`, '#exam']);
+  else {
+    // What was missing this morning, spread over the days that are left.
+    const missing = Object.keys(TYPE).reduce((n, k) => n + STEADY - steady(k, start), 0), goal = Math.min(4, Math.max(1, Math.ceil(missing / daysLeft())));
+    list.push([written >= goal, T('Написать задания'), written >= goal ? T('готово') : T`${written} из ${goal}`, nextStep().href]);
+  }
+  return list;
+}
+let dating = false; // the date form is open
+function planCard() {
+  if (!switching) dating = false;
+  const box = h('section', { class: 'card v m' }), left = daysLeft(), day = examDay();
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const form = () => {
+    dating = true;
+    const today = iso(new Date()), inp = h('input', { type: 'date', id: 'exam-day', min: today, value: left >= 0 && day ? iso(day) : '' }), msg = h('p', { class: 'low small', role: 'status' });
+    const save = v => { setExamDay(v); route(); };
+    box.replaceChildren(h('h2', {}, T('Дата экзамена')), h('label', { class: 'date' }, h('span', { class: 'dim small' }, T('День, когда вы сдаёте письмо')), inp), msg,
+      h('div', { class: 'r' }, btn(T('Сохранить'), () => inp.value >= today && inp.value < '2100' ? save(inp.value) : msg.replaceChildren(T('Выберите сегодняшний день или более поздний.')), 'go'), btn(T('Отмена'), () => { dating = false; draw(); }), day && btn(T('Убрать дату'), () => save(''), 'link')));
+    if (!switching) inp.focus();
+  };
+  const draw = () => {
+    if (!day || left < 0) return box.replaceChildren(h('div', { class: 'r b' }, h('div', { class: 'grow' }, h('h2', {}, day ? T`Экзамен был ${when(day)}` : T('Когда у вас экзамен?')), h('p', { class: 'dim small' }, day ? T('Если будет ещё один, укажите новую дату.') : T('Здесь появятся оставшиеся дни, слабые места и план на сегодня.'))), btn(T('Указать дату'), form)));
+    const head = h('div', { class: 'r b' }, h('h2', {}, left ? T`До экзамена ${plural(left, 'день', 'дня', 'дней')}` : T('Экзамен сегодня. Удачи!')), h('span', { class: 'dim small' }, when(day), ' ', btn(T('Изменить'), form, 'link')));
+    if (!left) return box.replaceChildren(head);
+    const types = Object.keys(TYPE), weak = weakest(), ready = types.filter(k => steady(k) === STEADY).length;
+    const info = h('p', { class: 'dim small' }, T('Часть готова, когда засчитаны три последних задания этого типа. Это ориентир по оценкам Claude, а не прогноз результата.'));
+    sampler.then(s => { if (!s) info.append(T(' Без проверки через Claude задания не засчитываются.')); });
+    box.replaceChildren(head, h('div', { class: 'parts' }, types.map(k => h('div', {}, h('div', {}, T(TYPE[k])), h('div', { class: 'dim small' }, steady(k) === STEADY ? h('span', { class: 'ok' }, T('готово')) : T`${steady(k)} из ${STEADY}`), meter(T(TYPE[k]), steady(k), STEADY)))),
+      h('p', {}, ready === types.length ? T('Все четыре части готовы. Пишите понемногу, чтобы не забыть.') : T`Готово частей: ${ready} из 4. Сейчас важнее всего: ${T(TYPE[weak]).toLowerCase()}.`),
+      h('div', {}, h('h3', {}, T('План на сегодня')), h('ul', { class: 'list' }, todayList().map(([done, label, info, href]) => h('li', {}, h('a', { href }, dot(done ? 'done' : 'new'), h('b', {}, label), h('span', {}, info)))))),
+      h('details', { class: 'quiet' }, h('summary', {}, T('Как это считается')), info));
+  };
+  dating ? form() : draw();
+  return box;
 }
 
 /* ---------- progress ---------- */
@@ -45,6 +116,7 @@ function progressCard() {
   const n = parts.reduce((s, p) => s + p[1], 0), of = parts.reduce((s, p) => s + p[2], 0);
   const info = h('p', { class: 'dim small' }, T('Задание засчитано, если все критерии не ниже уровня из модели DUO. Тема упражнений засчитана, если в ней не больше одной ошибки.'));
   sampler.then(s => { if (!s) info.append(T(' Без проверки через Claude задания не засчитываются.')); });
+  if (everyTask().length > TASKS.length) info.append(' ' + T('Задания, которые придумал Claude, в курс не входят.'));
   return h('section', { class: 'card v m' }, h('div', { class: 'r b' }, h('h2', {}, T`Курс пройден на ${Math.round(n / of * 100)}%`), h('span', { class: 'dim small' }, T`${n} из ${of}`)), meter(T('Курс'), n, of),
     h('div', { class: 'parts' }, parts.map(([label, k, all]) => h('div', {}, h('div', {}, label), h('div', { class: 'dim small' }, T`${k} из ${all}`), meter(label, k, all)))), h('details', { class: 'quiet' }, h('summary', {}, T('Как это считается')), info));
 }

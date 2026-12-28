@@ -9,7 +9,7 @@ function T(s, ...v) {
   return (isEn() ? EN.UI[key] ?? key : key).replace(/\{\}/g, () => v[i++]);
 }
 const locale = () => isEn() ? 'en-GB' : 'ru';
-const titleOf = t => isEn() ? EN.TITLES[t.id] : t.title;
+const titleOf = t => t.made ? say(t.title) : isEn() ? EN.TITLES[t.id] : t.title;
 const topicName = t => isEn() ? EN.DRILLS[t.id][0] : t.ru;
 const notes = () => isEn() ? EN.NOTES : NOTES;
 function showLang() {
