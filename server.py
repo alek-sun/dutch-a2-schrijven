@@ -169,9 +169,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # with the default of 5, two tabs opened at once lose requests
+
+
 if __name__ == '__main__':
     try:
-        server = ThreadingHTTPServer(('127.0.0.1', PORT), Handler)
+        server = Server(('127.0.0.1', PORT), Handler)
     except OSError as e:
         sys.exit(f'Port {PORT} is not available: {e.strerror}')
     print(f'http://localhost:{PORT}', flush=True)

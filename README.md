@@ -76,7 +76,7 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
       <b>Each answer gets points per criterion,</b> a list of all real mistakes with a one-line rule, better ways to say what is already correct, and your own text in correct Dutch. Each correction offers up to three versions.<br><br>
       The verdict says whether the task counts and which criterion is still too low. Then write the same text again without hints and see your points before and now, and which mistakes are gone.
     </td>
-    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, a comparison with the earlier answer (6 out of 10), four mistakes and three better ways to say it, each with three versions and an explanation, and the corrected text"></picture></td>
+    <td><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/feedback-dark.png"><img src="docs/screenshots/feedback-light.png" alt="Feedback: 9 out of 10, points per criterion, a comparison with the earlier answer (6 out of 10), four mistakes and four better ways to say it, each with other versions and an explanation, and the corrected text"></picture></td>
   </tr>
 </table>
 
@@ -104,6 +104,19 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
   </tr>
 </table>
 
+### Step by step, and your own words
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/steps-dark.png"><img src="docs/screenshots/steps-light.png" alt="Step 2 of 5: a sentence with a word order mistake, its correction and the rule"></picture></td>
+    <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/words-dark.png"><img src="docs/screenshots/words-light.png" alt="Words page: four words with translations and the date of the next review"></picture></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Hard to start?</b> Write a text one part at a time: the salutation, each point and the closing. Claude checks every part, then the parts are put together.</td>
+    <td valign="top"><b>Every word you click</b> in a task goes to your word list. It comes back after 1, 3, 7 and 14 days, like your mistakes: you fill it in, in the sentence where you met it.</td>
+  </tr>
+</table>
+
 ### Short drills and a history
 
 <table>
@@ -113,7 +126,7 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
   </tr>
   <tr>
     <td valign="top"><b>9 topics, 54 questions.</b> Build a sentence, fill in a word, fix a mistake. A wrong answer comes back at the end, and the best result is saved.</td>
-    <td valign="top"><b>Every saved answer</b> with its points, and the average of the last five.</td>
+    <td valign="top"><b>Every saved answer</b> with its points, and the average of the last five. Download the history as a file to keep a copy or to move it to another device.</td>
   </tr>
 </table>
 
@@ -133,6 +146,8 @@ The criteria and maximum points follow the public DUO marking models for Schrijv
 
 In the drills an answer from the list is accepted at once. Any other correction goes to Claude, which looks for mistakes first and compares the meaning second: a correct sentence with another meaning counts, with a note about the difference. If Claude is not available, you compare the answers yourself.
 
+The marks of one text are mostly the same every time. Texts on the border between two levels can move by one point. You can measure it: see [Development](#development).
+
 The points are an estimate by a language model. They can be wrong, and they do not predict your exam result.
 
 ## Where the tasks come from
@@ -148,7 +163,8 @@ Each task page names its source and links to the exact practice exam or site if 
 
 ## Your data
 
-- **Answers, points, drill results, tasks by Claude and the exam date** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
+- **Answers, points, words, drill results, tasks by Claude and the exam date** are kept in `data/history.json` on your computer, with a copy in the browser. Git ignores the `data` folder.
+- **A copy as a file:** *Download history* at the bottom of **My answers** saves all of this. *Upload history* joins the file with what is already there: nothing is lost, and the later progress counts.
 - **Drafts** and an unfinished exam stay in your browser.
 - **Marking** sends the task and your text to Claude through your own Claude Code account, and uses that account's limits. A new task sends examples of your frequent mistakes, and drills on your mistakes send those sentences and your corrections. Nothing is sent until you press a button or start such a drill.
 - **The server** listens on `127.0.0.1` only and refuses requests from other websites.
@@ -170,11 +186,30 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/lang.js` | Language choice and lookup of interface strings |
 | `js/core.js` | State, storage and the prompts for Claude |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
+| `js/vocab.js` | Your own word list and its schedule |
+| `js/steps.js` | Writing a text step by step |
+| `js/transfer.js` | History as a file: download, upload, joining |
 | `js/progress.js` | Next step, exam plan, course progress and activity calendar |
 | `js/ui.js` | Icons, switches, score ring and source notes |
 | `js/app.js` | Pages and navigation |
+| `tests/` | Browser tests |
 
 Russian strings in the code are the keys of the English dictionary in `js/en-ui.js`. A new task, word or drill needs a row in both languages.
+
+### Tests
+
+You need Node.js 22 or later and Google Chrome. There is nothing to install.
+
+```sh
+node tests/run.mjs              # all suites, about a minute
+node tests/run.mjs words steps  # only these
+```
+
+Each suite starts its own server with an empty data folder, so your history is not touched. Claude is replaced by fixed answers. Set `CHROME` if Chrome is in an unusual place, and `SHOTS=folder` to save pictures.
+
+`node tests/marks.mjs` shows how steady the marks are: real Claude marks six texts five times each. This uses the limits of your account.
+
+### Settings
 
 Optional settings are environment variables: `SCHRIJVEN_PORT` (default `8771`), `SCHRIJVEN_MODEL` (default `sonnet`) and `SCHRIJVEN_DATA` (default `data`).
 

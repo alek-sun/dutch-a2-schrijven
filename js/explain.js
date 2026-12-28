@@ -5,15 +5,14 @@ const { live, translationOf, closeTip, retell } = (() => {
   const rows = s => s.trim().split('\n').map(l => l.split('|'));
   const tokens = text => [...text.matchAll(TOKEN)].map(m => ({ key: m[0].toLowerCase(), from: m.index, to: m.index + m[0].length }));
   const table = text => new Map(rows(text).map(([key, ...rest]) => [key, rest]));
-  let words, phrases, same;
-  // Dictionaries for the current language. The Dutch part always comes from the Russian files.
-  function retell() {
-    const en = isEn(), w = en && table(EN.WORDS), p = en && table(EN.PHRASES);
-    words = new Map(rows(WORDS).flatMap(([forms, base, ru, info]) => { const all = forms.split(','), [tr, more] = w ? w.get(all[0]) : [ru, info]; return all.map(f => [f, { base, ru: tr, info: more }]); }));
-    phrases = rows(PHRASES).map(([text, ru, info, only]) => { const [tr, more] = p ? p.get(text) : [ru, info]; return { only, parts: text.split('…').map(x => tokens(x).map(t => t.key)), ru: tr, info: more }; })
-      .sort((a, b) => b.parts.flat().length - a.parts.flat().length || a.parts.length - b.parts.length);
-    same = new Map(rows(en ? EN.SAME : SAME).map(([nl, ru, info]) => [nl, { ru, info }]));
-  }
+  // Explanations are kept in both languages: { tr: { ru, en }, info: { ru, en } }.
+  const both = (ru, info, [en, more] = []) => ({ tr: { ru, en: en || ru }, info: info || more ? { ru: info || '', en: more || '' } : '' });
+  const enWords = table(EN.WORDS), enPhrases = table(EN.PHRASES);
+  const words = new Map(rows(WORDS).flatMap(([forms, base, ru, info]) => { const keys = forms.split(','), x = { base, ...both(ru, info, enWords.get(keys[0])) }; return keys.map(f => [f, x]); }));
+  const phrases = rows(PHRASES).map(([text, ru, info, only]) => ({ only, parts: text.split('…').map(x => tokens(x).map(t => t.key)), ...both(ru, info, enPhrases.get(text)) }))
+    .sort((a, b) => b.parts.flat().length - a.parts.flat().length || a.parts.length - b.parts.length);
+  let same; // sentences of many tasks in the current language
+  const retell = () => { same = new Map(rows(isEn() ? EN.SAME : SAME).map(([nl, ru, info]) => [nl, { ru, info }])); };
   retell();
 
   // Token indexes of phrase `p` starting at token `i`, or null.
@@ -37,9 +36,20 @@ const { live, translationOf, closeTip, retell } = (() => {
       const ids = match(p, toks, text, i);
       if (!ids || ids.some(k => toks[k].group)) continue;
       const head = ids.map((k, n) => (n ? k === ids[n - 1] + 1 ? text.slice(toks[k - 1].to, toks[k].from) : ' … ' : '') + text.slice(toks[k].from, toks[k].to)).join('');
-      const g = { head, ru: p.ru, info: p.info, only: p.only, spans: [] };
+      const g = { head, tr: p.tr, info: p.info, only: p.only, spans: [], ids };
       ids.forEach(k => { toks[k].group = g; });
     }
+  }
+
+  // The sentence around the tokens `ids` with ___ in their place, or '' when nothing else is left.
+  function gapOf(text, toks, ids) {
+    const from = toks[ids[0]].from, end = toks[ids.at(-1)].to, stop = /[.?!](?=\s|$)|\n/g;
+    let start = 0, last = text.length;
+    for (const m of text.matchAll(stop)) { if (m.index < from) start = m.index + 1; else if (m.index >= end) { last = m.index + 1; break; } }
+    let out = '', at = start;
+    ids.forEach((k, n) => { if (!n || k !== ids[n - 1] + 1 || text.slice(at, toks[k].from).includes('…')) out += text.slice(at, toks[k].from) + '___'; at = toks[k].to; });
+    out = (out + text.slice(at, last)).trim();
+    return /[\p{L}\p{N}]/u.test(out) ? out : '';
   }
 
   const data = new WeakMap();
@@ -48,7 +58,7 @@ const { live, translationOf, closeTip, retell } = (() => {
     const toks = tokens(text), out = [], own = new Map(), long = [];
     for (const { nl, base, tr } of extra) {
       const keys = tokens(nl).map(t => t.key);
-      if (keys.length > 1) long.push({ parts: [keys], ru: say(tr) }); else if (keys.length) own.set(keys[0], { base, ru: say(tr) });
+      if (keys.length > 1) long.push({ parts: [keys], tr }); else if (keys.length) own.set(keys[0], { base, tr });
     }
     group(toks, text, [...long, ...phrases]);
     let end = 0, first = true;
@@ -61,7 +71,7 @@ const { live, translationOf, closeTip, retell } = (() => {
       const s = h('span', { class: g ? 'w p' : 'w', tabindex: first ? 0 : -1 }, raw);
       first = false;
       g?.spans.push(s);
-      data.set(s, { raw, word, group: g });
+      data.set(s, { raw, word, group: g, gap: ids => gapOf(text, toks, ids), at: i });
       out.push(s);
     });
     return h('span', { class: 'live', lang: 'nl' }, out, text.slice(end));
@@ -71,24 +81,32 @@ const { live, translationOf, closeTip, retell } = (() => {
   const tip = h('div', { class: 'tip', role: 'status', hidden: true });
   document.body.append(tip);
   let open = null;
-  const entry = (head, base, ru, info) => h('div', {}, h('p', {}, h('b', { lang: 'nl' }, head), base && h('span', { class: 'dim', lang: 'nl' }, ' ' + base)), h('p', {}, ru), info && h('p', { class: 'dim small' }, info));
+  function entry(head, base, x, word) {
+    const box = h('p', { class: 'small keep' }), stop = f => e => { e.stopPropagation(); f(); draw(); };
+    const draw = () => box.replaceChildren(...(wordRow(word.nl) ? [h('span', { class: 'dim' }, T('В словаре')), btn(T('Убрать'), stop(() => dropAttempt(wordId(word.nl))), 'link')] : [btn(T('Добавить в словарь'), stop(() => addWord(word)), 'link')]));
+    draw();
+    return h('div', {}, h('p', {}, h('b', { lang: 'nl' }, head), base && h('span', { class: 'dim', lang: 'nl' }, ' ' + base)), h('p', {}, say(x.tr)), noteOf(x.info) && h('p', { class: 'dim small' }, noteOf(x.info)), box);
+  }
   function closeTip() {
     if (!open) return;
     document.querySelectorAll('.w.on,.p.on').forEach(s => s.classList.remove('on'));
     open = null; tip.hidden = true;
   }
-  function openTip(s) {
+  // `learn`: the word was looked up, so it goes to the word list. Walking over the words with the arrow keys adds nothing.
+  function openTip(s, learn) {
     closeTip();
-    const { raw, word, group: g } = data.get(s);
+    const { raw, word, group: g, gap, at } = data.get(s), item = (nl, ids, a, x) => ({ nl, q: gap(ids), a, tr: x.tr, info: x.info || '' });
+    const found = [g && [g.head, '', g, item(g.head, g.ids, g.head, g)], word && [raw, word.base.toLowerCase() !== raw.toLowerCase() && word.base, word, item(word.base || raw, [at], raw, word)]].filter(Boolean);
+    if (learn) addWord(found[0][3]);
     open = s;
     (g?.spans || [s]).forEach(x => x.classList.add('on'));
-    tip.replaceChildren(...[g && entry(g.head, '', g.ru, g.info), word && entry(raw, word.base.toLowerCase() !== raw.toLowerCase() && word.base, word.ru, word.info)].filter(Boolean));
+    tip.replaceChildren(...found.map(x => entry(...x)));
     tip.hidden = false;
     const r = s.getClientRects()[0], room = document.documentElement.clientWidth, top = r.bottom + 8;
     tip.style.left = Math.max(12, Math.min(r.left, room - tip.offsetWidth - 12)) + scrollX + 'px';
     tip.style.top = (top + tip.offsetHeight > innerHeight && r.top - tip.offsetHeight > 8 ? r.top - tip.offsetHeight - 8 : top) + scrollY + 'px';
   }
-  const toggle = s => open === s ? closeTip() : openTip(s);
+  const toggle = s => open === s ? closeTip() : openTip(s, true);
   document.addEventListener('click', e => {
     const s = e.target.closest('.w');
     if (!s) { if (!tip.contains(e.target)) closeTip(); return; }

@@ -1,0 +1,72 @@
+// Tasks written by Claude.
+import { open } from './lib.mjs';
+import { init } from './stub.mjs';
+
+const p = await open('new-task', init), {ev,chk,txt,at,pic,sw,cyr}=p;
+const rows=[{id:'aa1',at:Date.now()-5e3,task:'m1',title:'x',text:'Ik wil dit dag.',scores:{adequaatheid:3,grammatica:1,spelling:2,woordgebruik:1,coherentie:1},summary:'',missing:[],corrected:'',errors:[{wrong:'dit dag',right:'deze dag',why:'x',tag:'местоимение'}]}];
+try {
+  await p.theme('light');await p.size(760);await p.go('tasks');await p.wipe(rows);await ev(`LS.set('type','briefje');route()`);
+  chk('link under the list',await ev(`return document.querySelector('a[href="#new-briefje"]').textContent==='Новое задание от Claude'`));
+  await at('new-briefje');let t=await txt();
+  chk('page',t.includes('Упор на ваши частые ошибки: местоимение.')&&await ev(`return __q.length===0&&document.querySelector('main [aria-pressed=true]').textContent==='Записки'`),t);
+  await pic('n1-page',760);
+  await ev(`window.__ms=900;click('Придумать задание');await z(150)`);
+  await sw('EN');t=await txt();
+  chk('switch keeps the request',t.includes('Claude is writing a task')&&!(await cyr()).length&&await ev(`return __q.length===1`),[t,await cyr()]);
+  await sw('RU');await p.sleep(1100);
+  t=await txt();
+  chk('opens the task',await ev(`return /^#task-c[a-z0-9]+$/.test(location.hash)`)&&t.includes('Потерянные ключи')&&t.includes('придумано Claude')&&t.includes('Упор на ваши частые ошибки: местоимение'),t);
+  await pic('n2-task',760);
+  const id=await ev(`return location.hash.slice(6)`);
+  chk('prompt',await ev(`const q=__q[0];return q.includes('"topic":"pronoun"')&&q.includes('dit dag')&&q.includes('- U gaat een week op vakantie')&&!q.includes('undefined')`));
+  await ev(`[...document.querySelectorAll('.w')].find(w=>w.textContent==='kwijt').click();await z(200)`);
+  chk('word explained',await ev(`return document.querySelector('.tip').innerText.includes('потерян')`));
+  await ev(`document.body.click();[...document.querySelectorAll('.w')].find(w=>w.textContent==='gebeurd').click();await z(200)`);
+  chk('phrase explained',await ev(`return document.querySelector('.tip').innerText.includes('случилось')`),await ev(`return document.querySelector('.tip').innerText`));await ev(`document.body.click();document.querySelectorAll('details').forEach(d=>d.open=true);await z(400)`);
+  t=await txt();
+  chk('translation',t.includes('Вы потеряли ключи.')&&t.includes('Kwijt zijn: потерять.')&&t.includes('Напишите, где вы сейчас.')&&!t.includes('undefined'),t);
+  await sw('EN');
+  chk('English page',!(await cyr()).length&&(await txt()).includes('You have lost your keys.'),await cyr());
+  await sw('RU');
+  await ev(`type(document.querySelector('#a-${id}'),'Ik kwijt sleutels');click('Проверить');await z(1300);document.querySelectorAll('details').forEach(d=>d.open=true);await z(500)`);t=await txt();
+  chk('marked like any task',t.includes('Засчитано')&&t.includes('Groetjes, Elena')&&t.includes('Пока!'),t);
+  chk('meaning of an error is saved',await ev(`return attempts.find(a=>a.task).errors[0].say.ru.includes('ключи')`));
+  await at('history');
+  chk('in the history',(await txt()).includes('Потерянные ключи'));
+  await at('tasks');t=await txt();
+  chk('home',t.includes('Потерянные ключи Claude')&&await ev(`return [...document.querySelectorAll('details p')].some(p=>p.textContent.includes('в курс не входят'))`),t.slice(0,900));
+  await pic('n3-home',760,3200);
+  await p.cmd('Page.reload');await p.sleep(900);
+  chk('kept after a reload',(await txt()).includes('Потерянные ключи'));
+  await ev(`LS.set('attempts',[]);`);await p.cmd('Page.reload');await p.sleep(900);
+  await at('task-'+id);
+  chk('kept in the account',(await txt()).includes('Потерянные ключи'));
+  await at('new-formulier');await ev(`window.__ms=100;click('Придумать задание');await z(500);document.querySelectorAll('details').forEach(d=>d.open=true);await z(300)`);t=await txt();
+  chk('form',t.includes('Datum van het feest')&&await ev(`return TASK[location.hash.slice(6)].model.includes('Ik ben jarig.')`)&&t.includes('Впишите все данные.')&&!t.includes('undefined'),t);const f=await ev(`return location.hash.slice(6)`);
+  await pic('n4-form',760,2600);
+  // exam with a task by Claude, deleted meanwhile
+  await ev(`setExam({ids:['m1','${id}','t1','${f}'],made:[TASK['${id}'],TASK['${f}']],i:1,start:Date.now(),ans:{}});await z(50);location.hash='exam';await z(300)`);
+  chk('in the exam',(await txt()).includes('U bent uw sleutels kwijt.'));
+  await ev(`dropAttempt('${id}')`);await p.cmd('Page.reload');await p.sleep(900);
+  await at('exam');
+  chk('exam keeps its copy',(await txt()).includes('U bent uw sleutels kwijt.'));await ev(`setExam(null);learnTasks()`);
+  await at('task-'+f);await ev(`type(document.querySelector('#a-${f}-0'),'x');click('Удалить задание');await z(100)`);t=await txt();
+  chk('asks before deleting',t.includes('без возможности вернуть'));await ev(`click('Да, удалить');await z(400)`);
+  chk('deleted',await ev(`return !TASK['${f}']&&!drafts['${f}']&&location.hash==='#tasks'`));
+  await at('new-mail');await ev(`window.__task={title:['x','y']};window.__q=[];click('Придумать задание');await z(700)`);t=await txt();
+  chk('broken reply: asked twice, then a message',t.includes('Задание пришло неполным')&&await ev(`return __q.length===2`),t);
+  await ev(`window.__bad='usage_limit';click('Придумать задание');await z(400)`);t=await txt();
+  chk('limit',t.includes('Закончился лимит Claude. Попробуйте позже.'),t);
+  await ev(`window.__bad='failed';click('Придумать задание');await z(400)`);
+  chk('failure',(await txt()).includes('Задание не получилось'));
+  await ev(`window.__bad='';window.__ms=1500;click('Придумать задание');await z(100);click('Остановить');await z(300)`);t=await txt();
+  chk('stop',t.includes('Придумать задание')&&!t.includes('не получилось'),t);
+  const k=await ev(`return everyTask().length`);await ev(`click('Придумать задание');await z(100);location.hash='tasks';await z(1800)`);
+  chk('leaving stops it',await ev(`return everyTask().length`)===k);
+  await p.size(320,700);
+  await at('new-tekst');
+  chk('320 fits',!await p.wide());
+  await pic('n5-phone',320);
+} catch (e) { p.stop(e); }
+await p.end();
+

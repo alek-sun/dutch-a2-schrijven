@@ -16,14 +16,14 @@ const dayName = at => dayKey(at) === dayKey(shift(new Date(), 1)) ? T('завт�
 const card = (...kids) => h('section', { class: 'card v' }, kids);
 function tasksPage() {
   let type = LS.get('type', 'mail');
-  const next = nextStep(), due = dueMistakes().length, list = h('div'), tabs = segmented(T('Тип задания'), Object.entries(TYPE).map(([k, l]) => [k, T(l)]), type, k => { type = k; LS.set('type', k); draw(); });
+  const next = nextStep(), due = dueMistakes().length, learn = dueWords().length, list = h('div'), tabs = segmented(T('Тип задания'), Object.entries(TYPE).map(([k, l]) => [k, T(l)]), type, k => { type = k; LS.set('type', k); draw(); });
   // A new list element replays its fade-in.
   const draw = () => list.replaceChildren(h('ul', { class: 'list fade' }, everyTask().filter(t => t.type === type).sort((a, b) => !!b.made - !!a.made || !!sourceOf(b)?.duo - !!sourceOf(a)?.duo).map(t => { const s = taskState(t); return h('li', {}, h('a', { href: '#task-' + t.id }, dot(s.kind), h('b', {}, titleOf(t), ' ', tagOf(t)), h('span', {}, s.text))); })),
     h('div', { class: 'more' }, h('a', { class: 'btn', href: '#new-' + type }, T('Новое задание от Claude'))));
   draw();
   page(h('h1', {}, T('Письмо на экзамене А2')),
     h('section', { class: 'card next r b' }, h('div', {}, h('p', { class: 'dim small' }, next.over), h('h2', {}, next.title), h('p', { class: 'dim small' }, next.sub)), h('a', { class: 'btn go', href: next.href }, next.go)),
-    planCard(), due > 0 && !planned() && h('section', { class: 'card r b' }, h('div', {}, h('h2', {}, T`Сегодня повторить: ${due}`), h('p', { class: 'dim small' }, T('Ошибки из ваших текстов'))), h('a', { class: 'btn', href: '#drills-mine' }, T('Повторить'))),
+    planCard(), due + learn > 0 && !planned() && h('section', { class: 'card r b' }, h('div', {}, h('h2', {}, T`Сегодня повторить: ${due + learn}`), h('p', { class: 'dim small' }, T('Ошибки из ваших текстов и слова из вашего словаря'))), h('div', { class: 'r' }, due > 0 && h('a', { class: 'btn', href: '#drills-mine' }, T`Ошибки: ${due}`), learn > 0 && h('a', { class: 'btn', href: '#drills-words' }, T`Слова: ${learn}`))),
     progressCard(), activityCard(), h('section', { class: 'card v m' }, h('h2', {}, T('Задания')), tabs.box, list));
 }
 // `help` makes the words clickable; it stays off while the mock exam is running.
@@ -94,6 +94,7 @@ function startMarking(t, text) {
 function taskPage(id, mode) {
   const t = TASK[id], again = mode === 'again'; // `again`: the task is written once more, without help
   if (!t) return tasksPage();
+  if (mode === 'steps' && !t.fields) return stepsPage(id);
   const out = h('div', { class: 'v' }), box = h('div');
   let v = drafts[id] || {}, old = null;
   const erase = btn(T('Очистить'), () => { const back = old; old = back ? null : v; v = back || {}; setDraft(id, back); marking = null; out.replaceChildren(); draw(); }, 'link');
@@ -119,16 +120,18 @@ function taskPage(id, mode) {
   const go = btn(T('Проверить'), () => hasText(t, v) ? follow(startMarking(t, textOf(t, v))) : out.replaceChildren(h('p', { role: 'status' }, T('Сначала напишите ответ.'))), 'go');
   draw();
   page(h('div', { class: 'v s' }, h('a', { class: 'back', href: '#tasks' }, T('Все задания')), h('h1', {}, titleOf(t)), h('p', { class: 'dim' }, T(ONE[t.type]), ' ', tagOf(t))), card(situation(t, !again), again ? h('div', {}, h('p', {}, T('Пишите по памяти, без подсказок и прошлого текста. После проверки увидите, что изменилось.')), h('a', { href: '#task-' + id }, T('Показать подсказки'))) : h('div', {}, translation(t),
-    h('details', {}, h('summary', {}, T('Подсказка: как начать предложения')), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s, t.words)))))), sourceNote(t)),
-    card(box, h('div', { class: 'r' }, go, erase)), out, t.made && !again && removal(t));
+    h('details', {}, h('summary', {}, T('Подсказка: как начать предложения')), h('ul', { class: 'rules', lang: 'nl' }, t.starts.map(s => h('li', {}, live(s, t.words))))),
+    !t.fields && h('p', {}, T('Трудно начать?'), ' ', h('a', { href: `#task-${id}-steps` }, drafts[stepsKey(id)] ? T('Продолжить по шагам') : T('Напишите по шагам')))), sourceNote(t)),
+    card(mode === 'ready' && hasText(t, v) && h('p', { class: 'ready' }, T('Текст собран. Прочитайте его целиком и проверьте.')), box, h('div', { class: 'r' }, go, erase)), out, t.made && !again && removal(t));
   if (switching && marking?.id === id) follow(marking); else marking = null;
+  if (mode === 'ready' && !switching) requestAnimationFrame(() => $('.ready')?.closest('.card').scrollIntoView({ block: 'start' }));
 }
 
 // A task by Claude can turn out badly, so it can be deleted.
 function removal(t) {
   const box = h('div', { class: 'r' }), n = attempts.filter(a => a.task === t.id).length;
   const ask = () => box.replaceChildren(btn(T('Удалить задание'), () => box.replaceChildren(h('span', {}, n ? T`Удалить задание и ответы к нему (${n})? Их ошибки тоже исчезнут.` : T('Удалить задание без возможности вернуть?')),
-    btn(T('Да, удалить'), () => { setDraft(t.id, null); attempts.filter(a => a.task === t.id).forEach(a => dropAttempt(a.id)); dropAttempt(t.id); location.hash = 'tasks'; }), btn(T('Оставить'), ask)), 'link'));
+    btn(T('Да, удалить'), () => { setDraft(t.id, null); setDraft(stepsKey(t.id), null); attempts.filter(a => a.task === t.id).forEach(a => dropAttempt(a.id)); dropAttempt(t.id); location.hash = 'tasks'; }), btn(T('Оставить'), ask)), 'link'));
   ask();
   return box;
 }
@@ -246,10 +249,13 @@ function drillsPage(id, from) {
   if (id === 'mix') return drillRun({ id, title: T('Упражнения по всем темам'), list: TOPICS.flatMap(questions) });
   // The least corrected mistakes come first, then the oldest; mistakes of one answer keep the order of the text.
   if (id === 'mine' && (open.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои ошибки'), list: open.sort((a, b) => a.ok - b.ok || a.refs.at(-1)[0].at - b.refs.at(-1)[0].at).slice(0, MINE).map(m => ({ k: 'f', q: m.wrong, a: [m.right, ...(m.more || [])], say: m.say, why: m.why, tag: m.tag, m, done: ok => markMistake(m, ok) })) });
+  const learn = wordDrill();
+  if (id === 'words' && (learn.length || switching && run?.id === id)) return drillRun({ id, title: T('Мои слова'), list: learn });
   if (from) { location.hash = 'drills'; return; }
   page(h('h1', {}, T('Упражнения')), h('p', {}, T('Короткая разминка: собрать предложение, вставить слово, исправить ошибку.')),
     h('section', { class: 'card next r b' }, h('div', {}, h('h2', {}, T('Тренировка своих ошибок')), h('p', { class: 'dim small' }, mistakes().length ? [reviewText(), openMistakes().length > 0 && ' ' + T`Исправленная ошибка возвращается через ${STEPS.slice(0, -1).join(', ')} и ${STEPS.at(-1)} дней.`, open.length > 0 && ' ' + T('После каждой ошибки Claude даст три новых предложения с похожей ошибкой.')] : T('Здесь появятся фразы из ваших текстов, когда Claude найдёт в них ошибки.'))),
       open.length > 0 && h('a', { class: 'btn go', href: '#drills-mine' }, T('Начать'))),
+    h('section', { class: 'card r b' }, h('div', { class: 'grow' }, h('h2', {}, T('Мои слова')), h('p', { class: 'dim small' }, myWords().length ? wordsText() : T(EMPTY_WORDS))), learn.length > 0 ? h('a', { class: 'btn', href: '#drills-words' }, T('Повторить слова')) : myWords().length > 0 && h('a', { class: 'btn', href: '#words' }, T('Открыть'))),
     h('section', { class: 'card v m' }, h('div', {}, h('a', { class: 'btn', href: '#drills-mix' }, T('Восемь вопросов по всем темам'))),
       h('ul', { class: 'list' }, TOPICS.map(t => { const b = drillBest(t.id); return h('li', {}, h('a', { href: '#drills-' + t.id }, dot(topicDone(t.id) ? 'done' : b ? 'retry' : 'new'), h('b', {}, topicName(t)), h('span', {}, b ? T`${b.right} из ${b.total}` : plural(questions(t).length, 'вопрос', 'вопроса', 'вопросов')))); }))),
     h('p', { class: 'dim small' }, h('b', {}, T('Источник: ')), T('упражнения придуманы для этого приложения. На экзамене такого формата нет.')));
@@ -291,14 +297,16 @@ function drillRun({ id, title, topic, list }) {
     if (s.n === s.queue.length && s.wait) { s.fresh = show; return box.replaceChildren(busy(T('Claude придумывает похожие предложения'), s.ctl)); }
     if (s.n === s.queue.length) {
       if (!s.saved) { s.saved = true; addDrill(id, s.right, s.total); }
-      const good = s.total - s.right <= DRILL_SLIPS, left = dueMistakes().length;
+      const good = s.total - s.right <= DRILL_SLIPS, own = id === 'mine' || id === 'words', left = (id === 'words' ? dueWords() : dueMistakes()).length;
       box.replaceChildren(h('div', { class: 'verdict' }, ring(s.right, s.total, good), h('div', {}, topic && h('h2', { class: good ? 'ok' : 'low' }, good ? T('Тема засчитана') : T('Пока не засчитано')), h('p', { class: 'dim' }, T('Верно с первого раза.'), topic && !good && T(' Можно ошибиться не больше одного раза.')),
-        id === 'mine' && h('p', {}, reviewText()), s.failed && h('p', { class: 'dim small' }, T('Похожие предложения не получились. '), failText(s.failed)))),
-      h('div', { class: 'r' }, (id !== 'mine' || left > 0) && btn(id === 'mine' ? T('Продолжить') : T('Ещё раз'), () => { if (id === 'mine' && location.hash !== '#drills-mine') location.hash = 'drills-mine'; else route(); }, 'go'), h('a', { class: 'btn', href: '#drills' }, T('Все темы'))));
+        own && h('p', {}, id === 'mine' ? reviewText() : wordsText()), s.failed && h('p', { class: 'dim small' }, T('Похожие предложения не получились. '), failText(s.failed)))),
+      h('div', { class: 'r' }, (!own || left > 0) && btn(own ? T('Продолжить') : T('Ещё раз'), () => { if (id === 'mine' && location.hash !== '#drills-mine') location.hash = 'drills-mine'; else route(); }, 'go'), h('a', { class: 'btn', href: id === 'words' ? '#words' : '#drills' }, id === 'words' ? T('Все слова') : T('Все темы'))));
       return;
     }
     const d = s.queue[s.n], now = s.now, own = d.m && sentenceOf(d.m), out = h('div', { class: 'v s', role: 'status' }), nav = h('div', { class: 'r' });
     let read, field;
+    // The sentence of a word with the gaps filled in.
+    const inPlace = ({ q, a }) => { const parts = a.split(' … '); return q ? q.split('___').flatMap((x, i) => i ? [h('b', {}, parts[i - 1]), x] : [x]) : h('b', {}, a); };
     const fill = a => d.k === 'g' ? d.q.replace(/ \([^)]*\)$/, '').replace('___', d.q.startsWith('___') ? a[0].toUpperCase() + a.slice(1) : a) : a;
     const lock = (e, on) => { try { e.contentEditable = on ? 'false' : 'plaintext-only'; } catch { e.contentEditable = 'true'; } }; // older browsers know only `true`
     const freeze = () => box.querySelectorAll('.work :is(button,input,.edit)').forEach(b => b.matches('.edit') ? lock(b, true) : b.disabled = true);
@@ -318,7 +326,7 @@ function drillRun({ id, title, topic, list }) {
       const hit = d.a.find(a => same(a, now.sent)) || d.a[0], more = d.a.filter(a => a !== hit).map(fill), [cls, head] = d.k === 'f' ? HEAD[now.state] : now.ok ? HEAD.right : ['no', T('Неверно')];
       freeze();
       out.className = 'v s answer ' + cls;
-      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head), ...(d.k === 'f' ? verdict() : [h('p', { lang: 'nl' }, fill(hit)), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]).filter(Boolean));
+      out.replaceChildren(h('h3', { class: { yes: 'ok', no: 'low' }[cls] }, head), ...(d.k === 'f' ? verdict() : d.w ? [h('p', { lang: 'nl' }, inPlace(d.w.word)), h('p', { class: 'dim' }, h('span', { lang: 'nl' }, d.w.word.nl), ': ', say(d.say)), noteOf(d.w.word.info) && h('p', { class: 'dim small' }, noteOf(d.w.word.info))] : [h('p', { lang: 'nl' }, fill(hit)), more.length > 0 && part(T('Можно и так:'), list('', ...more)), h('p', { class: 'dim' }, say(d.ru))]).filter(Boolean));
       const mine = ok => () => { count(ok); go(); };
       nav.replaceChildren(...(now.state === 'unsure' ? [btn(T('Мой ответ верный'), mine(true), 'go'), btn(T('У меня ошибка'), mine(false))] : [btn(T('Дальше'), go, 'go')]));
       if (!switching) nav.firstChild.focus();
@@ -360,14 +368,14 @@ function drillRun({ id, title, topic, list }) {
       const fix = d.k === 'f', common = { id: 'drill', lang: 'nl', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); check(); } } };
       // A correction is typed right in the sentence.
       const inp = fix ? h('span', { ...common, class: 'edit', role: 'textbox', tabindex: 0, 'aria-label': own ? T('Исправленная часть') : T('Исправленное предложение'), oninput: () => { now.val = inp.textContent; } }, now.val ?? d.q)
-        : h('input', { ...common, autocomplete: 'off', class: 'q', 'aria-label': T('Пропущенное слово'), value: now.val ?? '', oninput: () => { now.val = inp.value; } });
+        : h('input', { ...common, autocomplete: 'off', class: 'q', 'aria-label': T('Пропущенное слово'), placeholder: d.w && d.a[0][0] + '…', value: now.val ?? '', oninput: () => { now.val = inp.value; } });
       if (fix) lock(inp, false);
       read = () => (fix ? inp.textContent : inp.value).replace(/\s+/g, ' ').trim();
-      const kind = d.tag ? ': ' + T(d.tag) : '', meaning = h('div'), drawMeaning = () => { const x = say(d.say || (fix && d.ru)), late = !x && d.m && s.wait; meaning.hidden = !x && !late; meaning.replaceChildren(h('p', { class: 'dim small' }, T('Нужно сказать')), h('p', { class: late ? 'dim' : 'goal' }, late ? T('Claude переводит…') : x)); };
+      const kind = d.tag ? ': ' + T(d.tag) : '', meaning = h('div'), drawMeaning = () => { const x = say(d.say || (fix && d.ru)), late = !x && d.m && s.wait; meaning.hidden = !x && !late; meaning.replaceChildren(h('p', { class: 'dim small' }, d.w ? T('Значение') : T('Нужно сказать')), h('p', { class: late ? 'dim' : 'goal' }, late ? T('Claude переводит…') : x)); };
       drawMeaning();
       if (d.m) s.fresh = () => { progress(); drawMeaning(); };
-      const title = !fix ? T('Вставьте слово') : d.no ? T`Похожая ошибка, ${d.no} из ${d.of}` + kind : own ? T('Исправьте выделенную часть') + kind : T('Исправьте ошибку') + kind;
-      field = h('div', { class: 'v m' }, h('p', { class: 'dim' }, title), !fix && h('p', { class: 'q', lang: 'nl' }, d.q), meaning,
+      const title = d.w && !d.q ? T('Напишите по-нидерландски') : d.q?.split('___').length > 2 ? T('Вставьте слова по порядку, через пробел') : !fix ? T('Вставьте слово') : d.no ? T`Похожая ошибка, ${d.no} из ${d.of}` + kind : own ? T('Исправьте выделенную часть') + kind : T('Исправьте ошибку') + kind;
+      field = h('div', { class: 'v m' }, h('p', { class: 'dim' }, title), !fix && d.q && h('p', { class: 'q', lang: 'nl' }, d.q), meaning,
         fix ? h('p', { class: 'q', lang: 'nl' }, own?.[0], inp, own?.[2]) : inp,
         d.tag && say(d.why) && h('details', { class: 'quiet' }, h('summary', {}, T('Подсказка')), h('p', {}, say(d.why))));
     }
@@ -381,7 +389,7 @@ function drillRun({ id, title, topic, list }) {
 }
 
 /* ---------- errors, history, cheat sheet ---------- */
-const answersHead = cur => [h('h1', {}, T('Мои ответы')), segmented(T('Мои ответы'), [['history', T('История')], ['errors', T('Ошибки')]], cur).box];
+const answersHead = cur => [h('h1', {}, T('Мои ответы')), segmented(T('Мои ответы'), [['history', T('История')], ['errors', T('Ошибки')], ['words', T('Слова')]], cur).box];
 const fixedRow = m => { const row = errorRow(m); if (m.ok >= FIXED) row.append(h('p', { class: 'ok small' }, '✓ ' + T('исправлено'))); else if (m.due > Date.now()) row.append(h('p', { class: 'small' }, T`Повторить: ${dayName(m.due)}`)); return row; };
 function errorsPage() {
   const groups = {}, left = es => es.filter(m => m.ok < FIXED).length, name = tag => { const x = T(tag); return x[0].toUpperCase() + x.slice(1); };
@@ -393,6 +401,7 @@ function errorsPage() {
     : [h('p', {}, T('Здесь соберутся ошибки из проверенных текстов. Пока их нет.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]));
 }
 function historyPage() {
+  onLeave(() => { if (!switching) moved = null; });
   const marked = attempts.filter(a => a.scores && TASK[a.task]), pct = l => Math.round(l.reduce((s, a) => s + sum(a.scores) / maxOf(TASK[a.task]), 0) / l.length * 100);
   page(answersHead('history'), card(attempts.some(a => TASK[a.task])
     ? [marked.length > 0 && h('p', {}, T`Последние ответы (${Math.min(5, marked.length)}): в среднем ${pct(marked.slice(0, 5))}% баллов.` + (marked.length > 5 ? T` До этого: ${pct(marked.slice(5))}%.` : '')),
@@ -402,7 +411,7 @@ function historyPage() {
         return h('li', {}, h('details', {}, h('summary', { class: 'row' }, h('b', {}, titleOf(t)), h('span', {}, `${when(a.at)}${a.exam ? T(', экзамен') : ''}, ${scoreText(a)}`)),
           h('div', { class: 'v' }, h('p', { class: 'pre', lang: 'nl' }, a.text), a.scores && feedback(t, a), h('div', { class: 'r' }, h('a', { class: 'btn', href: '#task-' + t.id }, T('Открыть задание')), del))));
       }))]
-    : [h('p', {}, T('Здесь будут ваши ответы с баллами и исправлениями.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]));
+    : [h('p', {}, T('Здесь будут ваши ответы с баллами и исправлениями.')), h('div', {}, h('a', { class: 'btn go', href: nextStep().href }, T('Начать задание')))]), transferCard());
 }
 function notesPage() {
   page(h('h1', {}, T('Шпаргалка')), notes().map(n => h('section', { class: 'card v s' }, h('h2', {}, n.t), n.rows
@@ -411,11 +420,11 @@ function notesPage() {
 }
 
 /* ---------- routing ---------- */
-const PAGES = { tasks: tasksPage, task: taskPage, new: newPage, exam: examPage, drills: drillsPage, errors: errorsPage, history: historyPage, notes: notesPage };
+const PAGES = { tasks: tasksPage, task: taskPage, new: newPage, exam: examPage, drills: drillsPage, errors: errorsPage, words: wordsPage, history: historyPage, notes: notesPage };
 function route() {
   cleanUp(); closeTip();
   const [name, arg, sub] = location.hash.slice(1).split('-'), cur = PAGES[name] ? name : 'tasks';
-  $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', new: 'tasks', errors: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
+  $('#nav').replaceChildren(...NAV.map(([k, l]) => h('a', { href: '#' + k, 'aria-current': ({ task: 'tasks', new: 'tasks', errors: 'history', words: 'history' }[cur] || cur) === k && 'page' }, icon(k), T(l))));
   PAGES[cur](arg, sub);
 }
 // The calendar is drawn for one width.
@@ -437,6 +446,6 @@ function boot(data) {
   route(); enter();
   // Redraw only pages that show saved answers and hold no typing.
   const before = JSON.stringify(attempts);
-  connect(() => { if (JSON.stringify(attempts) !== before && /^#?(tasks|errors|history|drills)?$/.test(location.hash)) route(); });
+  connect(() => { if (JSON.stringify(attempts) !== before && /^#?(tasks|errors|words|history|drills)?$/.test(location.hash)) route(); });
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);

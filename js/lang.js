@@ -19,6 +19,7 @@ function showLang() {
 }
 // Explanations by Claude are saved in both languages; older rows are plain strings.
 const say = x => typeof x === 'object' && x ? x[lang] || x.ru || x.en || '' : x || '';
+const noteOf = x => x?.[lang] || ''; // a remark that may exist in one language only
 let switching = false; // pages keep their state while this is on
 function setLang(k) {
   if (k === lang) return;

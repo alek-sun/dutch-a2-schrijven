@@ -46,7 +46,7 @@ const planned = () => daysLeft() > 0;
 // The date is a saved row too. Its time keeps it among the newest rows.
 function setExamDay(date) {
   const old = attempts.filter(a => a.id !== 'plan');
-  attempts = [{ id: 'plan', at: Math.max(Date.now(), date ? new Date(date).getTime() : 0), date, p: stamp() }, ...old].sort((a, b) => b.at - a.at);
+  attempts = [{ id: 'plan', at: Math.max(Date.now(), date ? new Date(date).getTime() : 0), date, t: Date.now(), p: stamp() }, ...old].sort((a, b) => b.at - a.at);
   keep(); sync();
 }
 // Results of the latest tasks of a type, one per task, the newest first.
@@ -66,6 +66,9 @@ function todayList() {
   const start = shift(new Date(), 0).getTime(), now = attempts.filter(a => a.at >= start), written = now.filter(a => TASK[a.task]).length, due = dueMistakes().length, list = [];
   if (due) list.push([false, T('Повторить ошибки'), String(due), '#drills-mine']);
   else if (now.some(a => a.drill === 'mine' && a.at <= Date.now())) list.push([true, T('Повторить ошибки'), T('готово'), '#drills']);
+  const learn = dueWords().length;
+  if (learn) list.push([false, T('Повторить слова'), String(learn), '#drills-words']);
+  else if (now.some(a => a.drill === 'words' && a.at <= Date.now())) list.push([true, T('Повторить слова'), T('готово'), '#words']);
   const mock = attempts.filter(a => a.exam && a.exam < start).reduce((m, a) => Math.max(m, a.exam), 0), mockToday = now.some(a => a.exam >= start);
   if (daysLeft() <= EXAM_SOON && start - mock > (EXAM_EVERY - 1) * 864e5) list.push([mockToday, T('Пробный экзамен'), mockToday ? T('готово') : T`${EXAM_MIN} минут`, '#exam']);
   else {
@@ -75,14 +78,14 @@ function todayList() {
   }
   return list;
 }
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 let dating = false; // the date form is open
 function planCard() {
   if (!switching) dating = false;
   const box = h('section', { class: 'card v m' }), left = daysLeft(), day = examDay();
-  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const form = () => {
     dating = true;
-    const today = iso(new Date()), inp = h('input', { type: 'date', id: 'exam-day', min: today, value: left >= 0 && day ? iso(day) : '' }), msg = h('p', { class: 'low small', role: 'status' });
+    const today = isoDay(new Date()), inp = h('input', { type: 'date', id: 'exam-day', min: today, value: left >= 0 && day ? isoDay(day) : '' }), msg = h('p', { class: 'low small', role: 'status' });
     const save = v => { setExamDay(v); route(); };
     box.replaceChildren(h('h2', {}, T('Дата экзамена')), h('label', { class: 'date' }, h('span', { class: 'dim small' }, T('День, когда вы сдаёте письмо')), inp), msg,
       h('div', { class: 'r' }, btn(T('Сохранить'), () => inp.value >= today && inp.value < '2100' ? save(inp.value) : msg.replaceChildren(T('Выберите сегодняшний день или более поздний.')), 'go'), btn(T('Отмена'), () => { dating = false; draw(); }), day && btn(T('Убрать дату'), () => save(''), 'link')));

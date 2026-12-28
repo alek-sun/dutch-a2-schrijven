@@ -1,0 +1,11 @@
+const E=(w,r,y,t)=>({wrong:w,right:r,why:y,tag:t});let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const D=n=>{const d=new Date();d.setHours(19,10,0,0);d.setDate(d.getDate()-n);return d.getTime()};
+const errs=[E('Sinds zondag het is koud','Sinds zondag is het koud','После слова времени сначала идёт глагол.','порядок слов'),E('de huis','het huis','Слово huis среднего рода.','артикль'),E('omdat ik heb geen tijd','omdat ik geen tijd heb','После omdat спрягаемый глагол уходит в конец.','порядок слов'),E('wij gaat','wij gaan','С wij глагол стоит в форме множественного числа.','форма глагола'),E('Morgen ik kom niet','Morgen kom ik niet','Глагол стоит на втором месте.','порядок слов'),E('want ik moet werken morgen','want ik moet morgen werken','Инфинитив стоит в конце предложения.','порядок слов'),E('een kookcursus leuk','een leuke kookcursus','Прилагательное стоит перед существительным и получает -e.','прилагательное'),E('Ik heb gebeld u gisteren','Ik heb u gisteren gebeld','Причастие стоит в конце предложения.','порядок слов'),E('de feest','het feest','Слово feest среднего рода.','артикль'),E('Hij heeft gegaan','Hij is gegaan','Глагол gaan образует перфект с zijn.','прошедшее время'),E('op 10 uur','om 10 uur','Перед часом стоит предлог om.','предлог')];
+let k=0;const rows=[];const put=(d,t,ok)=>{const sc=Object.fromEntries(keysOf(t).map((k,i)=>[k,ok?Math.min(MAX[k],BASE[k]+(rnd()<.4?1:0)):Math.max(0,BASE[k]-(i==1||rnd()<.3?1:0))]));
+ rows.push({id:'s'+rows.length,at:D(d)-rows.length*1000,task:t.id,title:t.title,text:'Ik heb op dinsdag een afspraak bij de tandarts.',scores:sc,summary:'',missing:[],corrected:'',errors:ok?[]:[errs[k++%errs.length],errs[k++%errs.length]],p:1})};
+const by=k=>TASKS.filter(t=>t.type===k),m=by('mail'),b=by('briefje'),t=by('tekst'),f=by('formulier');
+const good=[...m.slice(0,5),...b.slice(0,3),...t.slice(0,2),f[0]],bad=[m[5],b[3]];
+good.forEach((x,i)=>{put(i<3?i:4+i*7,x,true);if(i%3==0)put(6+i*8,x,false)});bad.forEach((x,i)=>put(i+1,x,false));
+TOPICS.slice(0,4).forEach((x,i)=>rows.push({id:'d'+i+x.id,at:D(i),drill:x.id,n:i+1,right:i<3?6-i%2:3,total:6,p:1}));
+for(let d=4;d<95;d++)if(rnd()<(d<45?.62:.35))rows.push({id:'dm'+d,at:D(d),drill:'mix',n:1+Math.floor(rnd()*7),right:6,total:8,p:1});
+attempts=rows.sort((a,b)=>b.at-a.at);keep();await sync();await z(300);
