@@ -42,6 +42,7 @@ function editExam(part) {
 }
 let examChanged = null; // redraws the exam page after a change in another tab
 addEventListener('storage', e => {
+  if (e.key === 'schrijven.attempts') return adopt(LS.get('attempts', []));
   if (e.key !== 'schrijven.exam') return;
   const was = exam, now = LS.get('exam', null), same = was?.start === now?.start;
   exam = now && { ...now, i: same ? was.i : now.i };
@@ -52,6 +53,22 @@ const LOCAL_ONLY = 'История сохраняется только в это
 let log = null, syncing = false; // `log`: private collection in the viewer's account, or the file of server.py
 const stamp = () => Date.now() + Math.random(); // unique: two changes can fall into one millisecond
 function keep() { LS.set('attempts', attempts); LS.set('gone', gone); }
+// Takes over the rows saved by another tab. Rows are changed in place, because the open page may hold them.
+function adopt(saved) {
+  const view = () => JSON.stringify(attempts, (k, v) => k === 'p' ? undefined : v), before = view(), mine = new Map(attempts.map(a => [a.id, a]));
+  gone = LS.get('gone', []);
+  const rows = saved.map(s => {
+    const a = mine.get(s.id);
+    mine.delete(s.id);
+    if (!a || a.p > (s.p || 0)) return a || s; // a newer change of this tab stays
+    const errors = s.errors?.map((e, i) => a.errors?.[i] ? Object.assign(a.errors[i], e) : e);
+    delete a.p;
+    return Object.assign(a, s, errors && { errors });
+  });
+  attempts = [...rows, ...[...mine.values()].filter(a => a.p && !gone.includes(a.id))].sort((x, y) => y.at - x.at);
+  learnTasks();
+  if (view() !== before) redrawSaved();
+}
 async function sync() {
   if (!log || syncing) return;
   syncing = true;

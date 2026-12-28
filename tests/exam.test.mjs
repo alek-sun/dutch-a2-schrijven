@@ -51,7 +51,18 @@ try {
   await press('Закончить раньше'); await press('Да, закончить', 300); chk('the end reaches the other tab', await other(`return d.querySelector('main h1').textContent==='Экзамен закончен'`));
   await press('Проверить ответы', 2500); chk('marks reach the other tab', await other(`return [...d.querySelectorAll('main button')].every(b=>b.textContent!=='Проверить ответы'||b.hidden)&&!!d.querySelector('main .big')`), await other(`return d.querySelector('main').innerText.slice(0,300)`));
   await other(`press('Завершить');await z(300)`); chk('a closed exam closes here and is saved once', await ev(`return !exam&&!LS.get('exam',null)&&[...document.querySelectorAll('main button')].some(b=>b.textContent==='Начать экзамен')&&attempts.length===2`), await ev(`return [exam,attempts.length]`));
-  await ev(`__f.remove()`);
+
+  // Saved answers in both tabs.
+  const errs = [0, 1].map(i => ({ wrong: 'fout ' + i, right: 'goed ' + i, why: 'x', tag: 'артикль' })), row = { id: 'two', at: Date.now(), task: 'm1', text: 'fout 0. fout 1.', scores: { adequaatheid: 2, grammatica: 1, spelling: 1, woordgebruik: 1, coherentie: 1 }, errors: errs };
+  await p.wipe([row]); await at('errors'); await ev(`__f.contentWindow.location.hash='tasks';await z(300)`);
+  chk('the other tab shows a new answer', await ev(`return __f.contentWindow.eval('mistakes().length')===2`));
+  await ev(`window.__m=mistakes().find(m=>m.wrong==='fout 1');const w=__f.contentWindow;w.eval("markMistake(mistakes().find(m=>m.wrong==='fout 0'),true)");await z(200);markMistake(__m,true);await z(300)`);
+  chk('mistakes corrected in two tabs both count', await ev(`const ok=l=>l.find(a=>a.id==='two').errors.map(e=>e.ok).join();return ok(LS.get('attempts'))==='1,1'&&ok(await (await fetch('api/attempts')).json())==='1,1'`), await ev(`return LS.get('attempts')`));
+  await ev(`const w=__f.contentWindow;w.eval("addDrill('brief',4,6)");await z(200);addDrill('brief',5,6);await z(200)`);
+  chk('drill rounds of both tabs count', await ev(`const a=attempts.find(a=>a.drill==='brief');return a.n===2&&a.right===5`));
+  await ev(`__f.contentWindow.location.hash='history';await z(200);dropAttempt('two');await z(300)`);
+  chk('a deleted answer leaves the other tab', await ev(`const w=__f.contentWindow;return !w.eval("attempts.some(a=>a.id==='two')")&&!w.document.querySelector('#row-two')&&!LS.get('attempts').some(a=>a.id==='two')`));
+  await ev(`__f.remove()`); await at('tasks');
 
   // More mistakes in one topic than fit at once.
   await p.wipe([1, 2].map(n => ({ id: 'x' + n, at: Date.now() - n, task: 'm' + n, text: 't', scores: { adequaatheid: 2, grammatica: 1, spelling: 1, woordgebruik: 1, coherentie: 1 }, errors: Array.from({ length: 10 }, (_, i) => ({ wrong: `fout ${n} ${i}`, right: `goed ${n} ${i}`, why: 'x', tag: 'артикль' })) })));

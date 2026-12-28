@@ -108,8 +108,8 @@ Ask something about the homework.|It has to be a question: Kunt u … ?
 I am writing to you because Milan can’t come to school today.|After omdat the verbs are at the end: kan komen.
 He is ill.|
 He has had a fever since last night and he is coughing a lot.|heeft is in the present tense, because the fever is still there.
-Could you email me the homework?|
-Then he can practise a little at home.|After dan the verb comes first: Dan kan hij …`,
+Could you send me the homework?|
+Then he can study a little at home.|After dan the verb comes first: Dan kan hij …`,
 m2:`You have a dentist’s appointment on Tuesday at 10 o’clock.|
 You can’t make it then.|
 You write an email to the practice.|
@@ -128,7 +128,7 @@ Ask whether someone can come soon.|Kan er snel iemand komen?
 =
 I have a problem with the heating at home.|
 The heating no longer works.|
-It has been very cold since Sunday, and I have a small child.|After sinds zondag the verb comes first: is het.
+It has been very cold since Sunday, and I have a small baby.|After sinds zondag the verb comes first: is het.
 Can someone come tomorrow?|
 I am at home all day.|`,
 m4:`You want to go to the beach on Saturday with your friend Sofie.|
@@ -317,7 +317,7 @@ It is a hot soup.|
 It has beetroot, potatoes, cabbage and meat in it.|
 We often eat this soup in winter, because it warms you up nicely.|Here je means “people in general”.
 My mother makes the best borscht.|`,
-t7:`On the library website people tell how they learn Dutch.|After hoe in the middle of a sentence the verb goes to the end: hoe zij leren.
+t7:`On the library website people write about how they learn Dutch.|After hoe in the middle of a sentence the verb goes to the end: hoe zij leren.
 Write a short text too.|
 How do you learn Dutch?|A course, an app, books, conversations.
 What do you find difficult?|Ik vind … moeilijk, want …
@@ -487,7 +487,7 @@ The bike is old and green, but it still runs well.|
 The bike is important to me, because I don’t have a car.|After omdat the verb heb goes to the end.
 I cycle to work and to the shops.|`,
 t11:`The neighbourhood paper is writing about free time.|
-Tell what you do in the evening.|
+Tell us what you do in the evening.|
 What do you like doing in the evening?|
 Who do you do it with?|
 Where are you then?|
@@ -497,7 +497,7 @@ I do it with my daughter.|
 We are in our small kitchen and listen to music.|luisteren naar: to listen to something.
 After dinner I watch TV or call my mother.|`,
 t12:`The neighbourhood paper is looking for ideas for a day out.|
-Tell about a place that you like.|
+Tell us about a place that you like.|
 Which place is it?|
 How do you get there?|
 What can you do there?|

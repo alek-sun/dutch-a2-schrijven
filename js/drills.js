@@ -34,7 +34,7 @@ f|Ik kunt u morgen bellen.|Ik kan u morgen bellen./Morgen kan ik u bellen.|Ik ka
 g|Mijn ouders ___ een grote tuin. (hebben)|hebben|У моих родителей большой сад.
 g|___ jij morgen mee? (gaan)|ga|Ты пойдёшь завтра с нами?
 g|Mijn zus ___ vandaag niet komen. (kunnen)|kan|Моя сестра не может сегодня прийти.
-g|U ___ het formulier invullen. (moeten)|moet|Вам нужно заполнить формуляр.
+g|U ___ het formulier invullen. (moeten)|moet|Вам нужно заполнить анкету.
 f|Mijn man wilt een nieuwe auto.|Mijn man wil een nieuwe auto.|У willen с hij и одним человеком нет -t: hij wil.
 f|De kinderen speelt buiten.|De kinderen spelen buiten.|De kinderen стоит во множественном числе: форма на -en.`},
 {id:'verleden',ru:'Прошедшее время',tags:['прошедшее время'],rows:`g|Ik heb gisteren een jas ___. (kopen)|gekocht|Вчера я купил(а) куртку.
@@ -49,7 +49,7 @@ g|Ik heb vorig jaar in een hotel ___. (werken)|gewerkt|В прошлом год�
 o|Mijn zoon is gisteren ziek geworden.|Вчера мой сын заболел.
 f|Ik heb gisteren mijn zus belde.|Ik heb gisteren mijn zus gebeld./Ik heb mijn zus gisteren gebeld./Ik belde gisteren mijn zus.|После heb нужно причастие: bellen, gebeld.
 f|Het feest is gisteren heel leuk.|Het feest was gisteren heel leuk./Gisteren was het feest heel leuk.|О прошлом пишут was, а не is.`},
-{id:'lidwoord',ru:'Артикли и прилагательные',tags:['артикль','прилагательное'],rows:`g|Ik vul ___ formulier in. (de / het)|het|Я заполняю формуляр.
+{id:'lidwoord',ru:'Артикли и прилагательные',tags:['артикль','прилагательное'],rows:`g|Ik vul ___ formulier in. (de / het)|het|Я заполняю анкету.
 g|Hoe laat is ___ afspraak? (de / het)|de|Во сколько приём?
 g|Het is een ___ fiets. (rood)|rode|Это красный велосипед.
 g|Wij hebben een ___ kind. (klein)|klein|У нас маленький ребёнок.

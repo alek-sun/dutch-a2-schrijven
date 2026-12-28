@@ -496,12 +496,14 @@ addEventListener('hashchange', () => {
   route(); enter(); scrollTo(0, !shown.includes('-') && spots[shown] || 0);
   $('#app').focus({ preventScroll: true });
 });
+// Pages that show saved answers and hold no typing.
+const showsSaved = () => /^#?(tasks|errors|words|history|drills)?$/.test(location.hash);
+function redrawSaved() { if (location.hash === '#history') redrawHistory(); else if (showsSaved()) route(); }
 function boot(data) {
   if (data?.drafts) LS.set('drafts', drafts = { ...data.drafts, ...drafts });
   if (data?.exam && !exam) { exam = data.exam; learnTasks(); }
   route(); enter();
-  // Redraw only pages that show saved answers and hold no typing.
   const before = JSON.stringify(attempts);
-  connect(() => { if (JSON.stringify(attempts) !== before && /^#?(tasks|errors|words|history|drills)?$/.test(location.hash)) route(); });
+  connect(() => { if (JSON.stringify(attempts) !== before && showsSaved()) route(); });
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);

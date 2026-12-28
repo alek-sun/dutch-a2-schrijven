@@ -306,7 +306,7 @@ kunt|kunnen|можете, можешь|Kunt u … ? — вежливая про�
 la|de la|ящик шкафа|
 laat|laat; laten|поздно|hoe laat: во сколько.
 laatste|laatst|последний|
-ladder|de ladder|лестница-стремянка|
+ladder|de ladder|приставная лестница|
 lamp|de lamp|лампа, фонарь|
 land|het land|страна|
 lang|lang, langer|долго, долгий|
