@@ -132,7 +132,7 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
     <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png"><img src="docs/screenshots/history-light.png" alt="History: past answers with dates and points"></picture></td>
   </tr>
   <tr>
-    <td valign="top"><b>9 topics, 54 questions.</b> Build a sentence, fill in a word, fix a mistake. A wrong answer comes back at the end, and the best result is saved.</td>
+    <td valign="top"><b>9 topics, 108 questions.</b> Build a sentence, fill in a word, fix a mistake. A round takes six random questions of a topic. A wrong answer comes back at the end, and the best result is saved.</td>
     <td valign="top"><b>Every saved answer</b> with its points, and the average of the last five. Download the history as a file to keep a copy or to move it to another device.</td>
   </tr>
 </table>

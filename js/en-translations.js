@@ -591,58 +591,112 @@ I can’t come tomorrow.
 At the weekend I don’t work.
 The verb comes second, right after the time word.
 The second verb goes to the end of the sentence.
-After daarna the verb comes first, then the subject.`],
+After daarna the verb comes first, then the subject.
+Tonight we are having dinner at my parents’ house.
+What time does the meeting start?
+Next week I have to go to the hospital.
+After a question word the verb comes next.
+The first part mee splits off and goes to the end.
+If the sentence starts with a time, the verb comes next.`],
 voegwoorden:['Linking words want, omdat, maar, als',`I am not coming, because I am ill.
 I am not coming, because I am ill.
 I would like to come, but I don’t have time.
 I am staying at home, because my son is ill.
 After omdat the verb goes to the end.
-After als the verb goes to the end of its part.`],
+After als the verb goes to the end of its part.
+Would you like coffee or tea?
+If it rains tomorrow, we will stay at home.
+I think that the shop is closed.
+I can’t come, because I have to work.
+After want the word order is normal: the subject, then the verb.
+After the part with als the verb comes next.`],
 werkwoord:['Verb forms',`My daughter is ill.
 He works every day.
 What time does the course start?
 We live in Utrecht.
 De verwarming is singular: the form with -t.
-Ik kan, u kunt.`],
+Ik kan, u kunt.
+My parents have a big garden.
+Are you coming with us tomorrow?
+My sister can’t come today.
+You have to fill in the form.
+With hij or one person willen has no -t: hij wil.
+De kinderen is plural: the form with -en.`],
 verleden:['Past tense',`Yesterday I bought a coat.
 Yesterday I went to the doctor.
 We waited for a long time.
 Yesterday I phoned the doctor.
 Gaan takes zijn in the past tense.
-After heb you need a past participle: verliezen, verloren.`],
+After heb you need a past participle: verliezen, verloren.
+Yesterday we stayed at home.
+Have you read my email?
+Last year I worked in a hotel.
+My son fell ill yesterday.
+After heb you need a past participle: bellen, gebeld.
+For the past write was, not is.`],
 lidwoord:['Articles and adjectives',`I am filling in the form.
 What time is the appointment?
 It is a red bike.
 We have a small child.
 Het huis: after een the adjective has no -e.
-De school: the adjective has -e.`],
+De school: the adjective has -e.
+Where is the station?
+The bill is too high.
+I am looking for a big home.
+This is a lovely book.
+The word huis takes het.
+De buurvrouw: the adjective has -e.`],
 voorzetsels:['Prepositions',`I have an appointment at ten o’clock.
 The lesson is on Tuesday.
 I am waiting for your reply.
 I live in Rotterdam.
 I have a question about the bill.
-Direction: naar.`],
+Direction: naar.
+My birthday is in May.
+I work from Monday to Friday.
+My daughter is at the dentist’s.
+I am going to Amsterdam by train.
+Dates take op.
+To listen to something: luisteren naar.`],
 ontkenning:['Negation and pronouns',`I have no time.
 I can’t work today.
 My son is ill. He has a fever.
 My daughter is looking for her coat.
 My husband has lost his phone.
-Before a noun without an article, or with een, you need geen.`],
+Before a noun without an article, or with een, you need geen.
+We don’t have a car.
+This is not my coat.
+Can you help us?
+What is your daughter’s name?
+Before a noun without an article you need geen.
+One negative word is enough.`],
 spelling:['Spelling and plurals',`I have two children.
 There are three chairs in the room.
 I am buying four apples.
 There are a lot of trees in the street.
 In an open syllable a long vowel is written once: ma-ken.
-With ik the verb has no -t.`],
+With ik the verb has no -t.
+My sister has two babies.
+We are staying for three days.
+I have written two letters.
+There are still five places free.
+In an open syllable a long vowel is written once: ko-pen.
+With zij (she) add -t after d: vindt.`],
 brief:['Ready-made phrases for letters',`Dear Sir or Madam,
 Kind regards,
 Thank you in advance for your help.
 I look forward to your reply.
 Can I make a new appointment?
-The second verb goes to the end.`]
+The second verb goes to the end.
+I am sorry, but I can’t come.
+Do you have any more questions? Then call me.
+Will you let me know if you are coming?
+Can you call me back tomorrow?
+I would like to sign up for the course.
+Help is a verb, the noun is hulp.`]
 };
 // Hints in brackets inside the questions.
-EN.HINTS = { 'время': 'time', 'о чём': 'about', 'он': 'he', 'её': 'her', 'его': 'his', 'официальное письмо': 'formal letter' };
+EN.HINTS = { 'время': 'time', 'о чём': 'about', 'он': 'he', 'её': 'her', 'его': 'his', 'официальное письмо': 'formal letter', 'нам': 'us', 'ваша, вежливо': 'your, formal' };
 EN.NOTES = [
 {t:'Plan of an answer',text:`A greeting with a comma, then a new line.
 Why you are writing: one sentence.

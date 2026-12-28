@@ -32,7 +32,7 @@ try {
   await ev(`click('Check');await z(200);location.hash='tasks';await z(1800)`);
   chk('leaving stops the check',await ev(`return attempts.length`)===1);
   // drill
-  await go('drills-voegwoorden');await ev(`route()`);
+  await go('drills-voegwoorden');await ev(`route();run.queue=questions(TOPICS.find(t=>t.id==='voegwoorden')).slice(0,6);run.now={};switching=true;route();switching=false`);
   await ev(`for(let i=0;i<9&&!(document.querySelector('#drill')?.value);i++){const x=run.queue[run.n];if(x.k==='g'){type(document.querySelector('#drill'),'zzz')}else for(const b of [...document.querySelectorAll('.tiles')[1].children])[...document.querySelectorAll('.tiles')[1].children][0].click();click('Check');await z(20);click('Next');await z(20)}type(document.querySelector('#drill'),'half done')`);
   const n=await ev(`return run.n`);
   await sw('RU');

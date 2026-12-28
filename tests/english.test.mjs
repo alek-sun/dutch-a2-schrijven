@@ -27,6 +27,6 @@ try {
   bad=await ev(`location.hash='task-m9';await z(200);const out=[];for(const id of TASKS.map(t=>t.id)){location.hash='task-'+id;await z(15);for(const w of document.querySelectorAll('main .w')){w.click();const t=document.querySelector('.tip');if(!t||t.hidden||/[а-яё]|undefined/i.test(t.innerText)||t.innerText.split('\\n').filter(Boolean).length<2)out.push(id+':'+w.textContent);}document.body.click()}return out`);
   chk('every pop-up in English',!bad.length,bad.slice(0,10));
   bad=await ev(`return TOPICS.flatMap(t=>questions(t)).filter(d=>/[а-яё]|undefined/i.test(JSON.stringify(d))||!(d.ru||d.why)).map(d=>JSON.stringify(d))`);
-  chk('54 drill questions',!bad.length,bad);
+  chk('drill questions',!bad.length,bad);
 } catch (e) { p.stop(e); }
 await p.end();

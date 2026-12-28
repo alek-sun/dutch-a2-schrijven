@@ -44,7 +44,7 @@ try {
   chk('marks are built on opening', await ev(`const d=document.querySelector('main .list details'),n=d.querySelectorAll('.verdict').length;d.querySelector('summary').click();return n===0&&d.querySelectorAll('.verdict').length===1&&d.querySelectorAll('.err').length===1`));
   await sw('EN'); chk('an open row stays open in the other language', await ev(`const d=document.querySelector('main .list details');return d.open&&d.querySelectorAll('.verdict').length===1&&d.textContent.includes('What to correct')||[d.open,d.textContent]`) === true); await sw('RU');
 
-  await p.size(760); await at('drills-volgorde'); await ev(`while(run.queue[run.n].k!=='o')run.queue.push(run.queue.shift());switching=true;route();switching=false;await z(100)`);
+  await p.size(760); await at('drills-volgorde'); await ev(`run.queue=questions(TOPICS.find(t=>t.id==='volgorde')).slice(0,6);run.now={};switching=true;route();switching=false;await z(100)`);
   chk('tiles do not give the last word away', await ev(`const t=[...document.querySelectorAll('.tiles button')].map(b=>b.textContent);return t.length>3&&t.every(x=>!/[.?!]$/.test(x))&&document.querySelector('.slot .end').textContent==='.'`)); await pic('tiles', 760);
   await ev(`const w=run.queue[run.n].a[0].replace(/[.?!]$/,'').split(' ').slice(1);for(const x of w)[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===x).click();click('Проверить');await z(100)`);
   chk('a built sentence is right', (await txt()).includes('Верно'));

@@ -272,11 +272,12 @@ function drillsPage(id, from) {
 }
 // Messages about a text that stays saved do not fit a drill.
 const judgeFail = e => ['rate_limited', 'not_granted', 'sampling_disabled', 'session_expired', 'no_cli', 'cli_login'].includes(e?.code) && e.reason !== 'usage_limit' ? failText(e) : T('Claude сейчас не ответил, сравните сами.');
+const TOPIC_ROUND = 6, MIX_ROUND = 8; // questions in one round
 let run = null; // the drill on the screen: a language switch continues it
 function drillRun({ id, title, topic, list, round }) {
   if (switching && run?.id === id) run.queue = run.queue.map(d => { const now = list?.find(x => x.key && x.key === d.key); return now ? { ...now, again: d.again } : d; });
   else {
-    const queue = round ? round.list : shuffle(list).slice(0, 8);
+    const queue = round ? round.list : shuffle(list).slice(0, topic ? TOPIC_ROUND : MIX_ROUND);
     run = { id, total: queue.length, queue, n: 0, right: 0, now: {}, missed: new Set(), ctl: new AbortController(), ...(round && { wait: true, plan: queue.length + round.own.length * SIMILAR }) };
     if (round) growRound(run, round.own);
   }
