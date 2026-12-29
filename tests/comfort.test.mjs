@@ -46,7 +46,7 @@ try {
 
   await p.size(760); await at('drills-volgorde'); await ev(`run.queue=questions(TOPICS.find(t=>t.id==='volgorde')).slice(0,6);run.now={};switching=true;route();switching=false;await z(100)`);
   chk('tiles do not give the last word away', await ev(`const t=[...document.querySelectorAll('.tiles button')].map(b=>b.textContent);return t.length>3&&t.every(x=>!/[.?!]$/.test(x))&&document.querySelector('.slot .end').textContent==='.'`)); await pic('tiles', 760);
-  await ev(`const w=run.queue[run.n].a[0].replace(/[.?!]$/,'').split(' ').slice(1);for(const x of w)[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===x).click();click('Проверить');await z(100)`);
+  await ev(`const w=run.queue[run.n].a[0].replace(/[.?!]$/,'').split(' ').slice(1);for(const x of w)[...document.querySelectorAll('.tiles')[1].children].find(b=>b.textContent===x).click();await z(100)`);
   chk('a built sentence is right', (await txt()).includes('Верно'));
 
   const part = await ev(`const [f,a,n]=CLIPS['Hij is ziek.'],u='audio/'+f+'.mp3',all=new Uint8Array(await (await fetch(u)).arrayBuffer()),r=await fetch(u,{headers:{Range:'bytes='+a+'-'+(a+n-1)}}),b=new Uint8Array(await r.arrayBuffer());const odd=[];for(const x of ['bytes=5-1','bytes=99999999-999999999','bytes=x']){const q=await fetch(u,{headers:{Range:x}});odd.push(q.status,(await q.arrayBuffer()).byteLength===all.length)}return {status:r.status,range:r.headers.get('Content-Range'),same:b.length===n&&b.every((v,i)=>v===all[a+i]),odd}`);

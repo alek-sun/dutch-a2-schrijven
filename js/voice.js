@@ -39,15 +39,15 @@ const { playBtn, stopVoice } = (() => {
     const list = clipsOf([texts].flat());
     if (!list) return null;
     let on = false, failed = null;
-    const b = h('button', { type: 'button', class: label ? 'play' : 'play bare', onclick: async () => {
-      if (on) return stop();
+    const b = h('button', { type: 'button', class: label ? 'play' : 'play bare', onclick: () => on ? stop() : start() });
+    async function start(auto) {
       stop();
       let mine = true;
       stop = () => { mine = false; el.pause(); show(false); };
       show(true);
       try { await play(list, () => mine && b.isConnected); if (mine) show(false); }
-      catch (e) { if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.after(failed = h('span', { class: 'low small nosound', role: 'alert' }, window.claude ? T('Звук не загрузился. Проверьте интернет и нажмите ещё раз.') : T('Звук не загрузился. Перезапустите server.py.'))); } }
-    } });
+      catch (e) { if (mine && auto && e.name === 'NotAllowedError') show(false); else if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.after(failed = h('span', { class: 'low small nosound', role: 'alert' }, window.claude ? T('Звук не загрузился. Проверьте интернет и нажмите ещё раз.') : T('Звук не загрузился. Перезапустите server.py.'))); } }
+    }
     function show(playing) {
       on = playing; b.classList.toggle('on', on); b.classList.remove('failed'); failed?.remove();
       const does = on ? T('Остановить') : T('Послушать');
@@ -55,6 +55,8 @@ const { playBtn, stopVoice } = (() => {
       b.replaceChildren(svg('', 24, on ? '<path d="M7 7h10v10H7z"/>' : '<path d="M8 5.5v13l10.500-6.500z"/>'), ...(label ? [does] : []));
     }
     show(false);
+    // Plays without a press. A browser may forbid that, then the button simply stays.
+    b.auto = () => { if (!on && b.isConnected) start(true); };
     return b;
   }
   return { playBtn, stopVoice: () => stop() };

@@ -35,7 +35,7 @@ python3 server.py
 
 Open <http://localhost:8771>. Press `Ctrl+C` in the terminal to stop.
 
-On a Mac you can start it with a double click instead. Run `./launcher/build.sh` once: it creates **Письмо А2.app** in the project folder. Keep the app there; you can drag it to the Dock. Open it again to stop the server.
+On a Mac you can start it with a double click instead. Run `./launcher/build.sh` once: it creates **Письмо А2.app** in the project folder. Keep the app there; you can drag it to the Dock. Every click restarts the server and reloads the open tab of the app in Chrome, or opens a new one. macOS asks once to let it control Chrome. To stop the server, run `kill $(lsof -tiTCP:8771 -sTCP:LISTEN)`.
 
 Without Claude Code the marking and new tasks do not work. Everything else does, and every task has a model answer to compare with.
 
@@ -120,7 +120,7 @@ Without Claude Code the marking and new tasks do not work. Everything else does,
   </tr>
   <tr>
     <td valign="top"><b>Hard to start?</b> Write a text one part at a time: the salutation, each point and the closing. Claude checks every part, then the parts are put together.</td>
-    <td valign="top"><b>Every word you click</b> in a task goes to your word list. You fill it in, in the sentence where you met it. A word you know turns up again now and then, until you remember it time after time.</td>
+    <td valign="top"><b>Every word you click</b> in a task goes to your word list, and so does every word you get wrong in a drill. You fill it in, in the sentence where you met it. A word you know turns up again now and then, until you remember it time after time.</td>
   </tr>
 </table>
 
@@ -151,7 +151,7 @@ On the first visit the app follows your browser: Russian if it is among your bro
 
 The criteria and maximum points follow the public DUO marking models for Schrijven A2: task completion, grammar, spelling, vocabulary and coherence. Forms are marked without grammar and coherence.
 
-In the drills an answer from the list is accepted at once. Any other correction goes to Claude, which looks for mistakes first and compares the meaning second: a correct sentence with another meaning counts, with a note about the difference. If Claude is not available, you compare the answers yourself.
+In the drills an answer from the list is accepted at once, without a button, and the sentence is read aloud. Any other correction goes to Claude, which looks for mistakes first and compares the meaning second: a correct sentence with another meaning counts, with a note about the difference. If Claude is not available, you compare the answers yourself.
 
 The marks of one text are mostly the same every time. Texts on the border between two levels can move by one point. You can measure it: see [Development](#development).
 
@@ -183,7 +183,7 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | Path | Contents |
 |---|---|
 | `server.py` | Serves the page, calls Claude Code, stores the history |
-| `launcher/` | Source and icon of the Mac app that starts the server |
+| `launcher/` | Source and icon of the Mac app that restarts the server and shows the tab |
 | `js/tasks.js` | Tasks, sentence starters and model answers |
 | `js/words.js` | Explanations of words and phrases in Russian |
 | `js/translations.js` | Russian translations of tasks and model answers |
@@ -195,9 +195,11 @@ Plain HTML, CSS and JavaScript, plus a server that uses only the Python standard
 | `js/core.js` | State, storage and the prompts for Claude |
 | `js/explain.js` | Clickable words, pop-up, matching of phrases |
 | `js/voice.js` | Buttons that play the recorded sentences |
+| `js/sounds.js` | Short sounds for a good and a bad result |
 | `js/clips.js`, `audio/` | Which recording belongs to a sentence, and the recordings |
 | `js/practice.js` | Rounds of your own mistakes mixed with other sentences |
 | `js/vocab.js` | Your own word list |
+| `js/compose.js` | Word tiles and tools for editing a sentence |
 | `js/steps.js` | Writing a text step by step |
 | `js/transfer.js` | History as a file: download, upload, joining |
 | `js/progress.js` | Next step, exam plan, course progress and activity calendar |

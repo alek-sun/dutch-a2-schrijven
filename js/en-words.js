@@ -26,11 +26,13 @@ andere|other
 app|app
 apparaat|device, appliance
 appartement|flat, apartment
+appels|apples
 auto|car
 avond|evening
 avonddienst|evening shift|avond: evening, dienst: shift.
 avonds|evening|’s avonds: in the evening.
 baby|baby
+baby's|babies|Plural with an apostrophe: baby's.
 bakfiets|cargo bike|A bike with a large box in front.
 bakkerij|bakery
 banden|tyres
@@ -65,10 +67,12 @@ blijven|to stay
 bloempot|flowerpot
 boek|book
 boeken|books
+bomen|trees|boom, but bomen: one o in an open syllable.
 borsjt|borscht
 bos|wood, forest
 bovenste|top, upper
 briefje|note|A diminutive of de brief, letter.
+brieven|letters|brief, but brieven: f becomes v.
 brood|bread
 broodjes|sandwiches, rolls
 bruiloft|wedding
@@ -115,6 +119,7 @@ dinsdag|Tuesday, on Tuesday|Days have no capital letter in Dutch.
 dit|this
 docent|teacher|Usually a teacher of adults.
 dochter|daughter
+dochters|daughters
 doe|I do
 doen|to do|een cursus doen: to take a course.
 doet|does, do
@@ -154,6 +159,7 @@ fietsen|to cycle
 fijn|nice, lovely
 fit|fit
 formulier|form
+foto's|photos|Plural with an apostrophe: foto's.
 fotograferen|to take photos, photography
 foto’s|photos
 fouten|mistakes
@@ -164,6 +170,7 @@ gaat|goes, go; is going to
 gang|corridor, hall
 gasten|guests
 geachte|dear (formal)|A formal greeting in a letter.
+gebeld|phoned|Past participle: heeft gebeld.
 gebeurd|happened|Past participle: is gebeurd.
 geboortedatum|date of birth
 geboorteland|country of birth
@@ -175,12 +182,14 @@ geen|no, not any|Used before a noun without an article or with een.
 gefeliciteerd|congratulations|Followed by met.
 gefietst|cycled|Past participle: hebben gefietst.
 gegaan|gone, went|Past tense with zijn: ik ben gegaan.
+gegeten|eaten|Past participle: heeft gegeten.
 gegevens|details, data|Usually plural.
 geholpen|helped|Past participle: hebben geholpen.
 gehuurd|hired, rented
 gekocht|bought|Past participle: heeft gekocht.
 gekregen|got, received|een baby krijgen: to have a baby.
 geld|money
+gelezen|read|Past participle: heeft gelezen.
 gemeente|municipality, town council
 gerecht|dish
 gerechten|dishes
@@ -189,6 +198,7 @@ gestolen|stolen|Past participle: is gestolen.
 gevaarlijk|dangerous
 geven|to give
 gevonden|found|Past participle: heeft gevonden.
+gewacht|waited|Past participle: heeft gewacht.
 geweest|been|Past participle with zijn: ik ben geweest.
 gewerkt|worked|Past participle: heb gewerkt.
 gewoond|lived|Past participle: hebben gewoond.
@@ -199,6 +209,7 @@ gezond|healthy
 gezondheid|health
 gezondheidscentrum|health centre
 gezwommen|swum|Past participle: hebben gezwommen.
+ging|went|Past tense: ik ging, wij gingen.
 gisteravond|last night, yesterday evening
 gisteren|yesterday
 goed|good, well
@@ -268,6 +279,7 @@ kan|can|The second verb goes to the end: ik kan niet komen.
 kapot|broken
 kast|cupboard
 keer|time|twee keer: twice, no plural.
+ken|I know|About people and places. For facts use weten.
 ketting|chain
 keuken|kitchen
 kiest|choose, chooses
@@ -293,6 +305,7 @@ kookcursus|cooking course
 kool|cabbage
 koop|I buy
 koorts|fever|No article: hij heeft koorts.
+kopen|to buy
 kost|costs
 koud|cold
 krantje|small newspaper|A diminutive of de krant.
@@ -414,6 +427,7 @@ park|park
 past|looks after; fits|passen op: to look after.
 per|per
 pijn|pain|pijn in mijn rug: my back hurts.
+plaatsen|places
 planten|plants
 plek|place, spot
 politie|police
@@ -440,6 +454,12 @@ rug|back
 rugzak|backpack, rucksack
 ruilen|to exchange
 rustig|quiet, calm
+spelen|to play
+stoelen|chairs
+weken|weeks|week, but weken: one e in an open syllable.
+wonen|to live|About where you live.
+word|I become|No -t with ik: ik word, but hij wordt.
+zou|would|A polite request: Zou u mij kunnen helpen?
 ’s|used in time phrases: ’s avonds, ’s middags|A remnant of the old article des.
 salade|salad
 samen|together

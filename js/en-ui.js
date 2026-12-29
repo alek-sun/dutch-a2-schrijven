@@ -60,7 +60,8 @@ window.EN = { UI: {
 'В словаре': 'In your word list', 'Убрать': 'Remove', 'Добавить в словарь': 'Add to my words', 'Повторить слова': 'Review words',
 'Все слова выучены.': 'All words are learned.', 'выучено': 'learned', 'Показать ещё': 'Show more',
 'Мои слова': 'My words', 'Все слова': 'All words', 'Слова': 'Words', 'Значение': 'Meaning',
-'Напишите по-нидерландски': 'Write it in Dutch', 'Вставьте слова по порядку, через пробел': 'Fill in the words in order, with a space between them', 'Нажимайте на слова в заданиях, чтобы увидеть перевод. Они соберутся здесь и вернутся на повторение.': 'Click words in the tasks to see what they mean. They are collected here and come back for review.',
+'Напишите по-нидерландски': 'Write it in Dutch', 'Вставьте слова по порядку, через пробел': 'Fill in the words in order, with a space between them', 'Нажимайте на слова в заданиях, чтобы увидеть перевод. Они соберутся здесь и вернутся на повторение. Сюда же попадут слова, в которых вы ошиблись в упражнениях.': 'Click words in the tasks to see what they mean. They are collected here and come back for review. Words you get wrong in the drills are added too.',
+'Добавлено в словарь:': 'Added to your word list:', 'Снова на повторение:': 'Back for review:', 'Передвинуть слово влево': 'Move the word left', 'Передвинуть слово вправо': 'Move the word right', 'Вернуть как было': 'Start over',
 'Ошибки: {}': 'Mistakes: {}', 'Слова: {}': 'Words: {}', 'Ошибки из ваших текстов и слова из вашего словаря': 'Mistakes from your texts and words from your word list',
 // history as a file
 'Перенос и копия': 'Move and back up', 'Скачать историю': 'Download history', 'Загрузить историю': 'Upload history', 'Файл истории': 'History file',

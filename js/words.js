@@ -8,7 +8,7 @@ aangifte|de aangifte|заявление в полицию|
 aankoop|de aankoop|покупка|
 aannemen|aannemen|принять, взять|Приставка aan отделяется: ik neem het pakket aan.
 aardappels|de aardappel, de aardappels|картофель|
-aardig|aardig|приятный, добрый|
+aardig,aardige|aardig|приятный, добрый|
 acht|acht|восемь|
 achterdeur|de achterdeur|задняя дверь|
 achternaam|de achternaam|фамилия|achter: сзади, naam: имя.
@@ -28,11 +28,13 @@ andere|ander|другой|
 app|de app|приложение|
 apparaat|het apparaat|прибор, аппарат|
 appartement|het appartement|квартира|
+appels|de appel|яблоки|
 auto|de auto|машина|
 avond|de avond|вечер|
 avonddienst|de avonddienst|вечерняя смена|avond: вечер, dienst: смена.
 avonds|de avond|вечер|’s avonds: по вечерам, вечером.
 baby|de baby|младенец|
+baby's|de baby|младенцы|Множественное число с апострофом: baby's.
 bakfiets|de bakfiets|грузовой велосипед с ящиком|
 bakkerij|de bakkerij|пекарня, булочная|
 banden|de band, de banden|шины|
@@ -67,10 +69,12 @@ blijven|blijven|оставаться|
 bloempot|de bloempot|цветочный горшок|
 boek|het boek, de boeken|книга|
 boeken|het boek, de boeken|книги|
+bomen|de boom|деревья|boom, но bomen: в открытом слоге одна o.
 borsjt|de borsjt|борщ|
 bos|het bos|лес|
 bovenste|bovenste|верхний|
 briefje|het briefje|записка|Уменьшительное от de brief, письмо.
+brieven|de brief|письма|brief, но brieven: f переходит в v.
 brood|het brood|хлеб|
 broodjes|het broodje, de broodjes|бутерброды, булочки|
 bruiloft|de bruiloft|свадьба|
@@ -117,6 +121,7 @@ dinsdag|dinsdag|вторник, во вторник|Дни недели пишу
 dit|dit|это|
 docent|de docent|преподаватель|Обычно для взрослых учеников.
 dochter|de dochter|дочь|
+dochters|de dochter|дочери|
 doe|doen|делаю|
 doen|doen|делать|een cursus doen: проходить курс.
 doet|doen|делает, делаете|
@@ -156,6 +161,7 @@ fietsen|fietsen|ехать на велосипеде|
 fijn|fijn|приятно, хорошо|
 fit|fit|в хорошей форме|
 formulier|het formulier|анкета, бланк|
+foto's|de foto|фотографии|Множественное число с апострофом: foto's.
 fotograferen|fotograferen|фотографировать, фотография|
 foto’s|de foto, de foto’s|фотографии|
 fouten|de fout, de fouten|ошибки|
@@ -166,6 +172,7 @@ gaat|gaan|идёт, едете; собирается|
 gang|de gang|коридор|
 gasten|de gast, de gasten|гости|
 geachte|geacht|уважаемый|Официальное обращение.
+gebeld|bellen|позвонил, позвонили|Причастие: heeft gebeld.
 gebeurd|gebeuren|произошло|Причастие: is gebeurd.
 geboortedatum|de geboortedatum|дата рождения|
 geboorteland|het geboorteland|страна рождения|
@@ -177,12 +184,14 @@ geen|geen|никакой, не|Отрицание перед существит�
 gefeliciteerd|gefeliciteerd|поздравляю|С предлогом met.
 gefietst|fietsen|ездили на велосипеде|Причастие: hebben gefietst.
 gegaan|gaan|поехал, пошёл|Прошедшее время с zijn: ik ben gegaan.
+gegeten|eten|поел, поели|Причастие: heeft gegeten.
 gegevens|de gegevens|данные|Обычно во множественном числе.
 geholpen|helpen|помогли|Причастие: hebben geholpen.
 gehuurd|huren|взяли напрокат|
 gekocht|kopen|купили, куплено|Причастие: heeft gekocht.
 gekregen|krijgen|получили|een baby krijgen: о рождении ребёнка.
 geld|het geld|деньги|По-нидерландски в единственном числе.
+gelezen|lezen|прочитал, прочитали|Причастие: heeft gelezen.
 gemeente|de gemeente|муниципалитет|
 gerecht|het gerecht, de gerechten|блюдо|
 gerechten|het gerecht, de gerechten|блюда|
@@ -191,6 +200,7 @@ gestolen|stelen|украден|Причастие: is gestolen.
 gevaarlijk|gevaarlijk|опасный, опасно|
 geven|geven|давать|
 gevonden|vinden|нашли, найдено|Причастие: heeft gevonden.
+gewacht|wachten|ждал, ждали|Причастие: heeft gewacht.
 geweest|zijn|был, побывали|Причастие с zijn: ik ben geweest.
 gewerkt|werken|работал|Причастие: heb gewerkt.
 gewoond|wonen|жили|Причастие: hebben gewoond.
@@ -201,9 +211,10 @@ gezond|gezond|здоровый|
 gezondheid|de gezondheid|здоровье|
 gezondheidscentrum|het gezondheidscentrum|медицинский центр|
 gezwommen|zwemmen|плавали|Причастие: hebben gezwommen.
+ging|gaan|шёл, ехал|Прошедшее время: ik ging, wij gingen.
 gisteravond|gisteravond|вчера вечером|
 gisteren|gisteren|вчера|
-goed|goed, beter, best|хорошо, хороший|
+goed,goede|goed, beter, best|хорошо, хороший|
 graag|graag|охотно, с удовольствием|Глагол + graag: любить что-то делать. Ik lees graag: я люблю читать.
 groen|groen|зелёный|
 groente|de groente|овощи|
@@ -211,7 +222,7 @@ groep|de groep|группа, класс|В начальной школе кла�
 groet|de groet, de groeten|привет|
 groeten|de groet, de groeten|с приветом|Нейтральная подпись знакомым и соседям.
 groetjes|de groetjes|пока, с приветом|Неформальная подпись для друзей.
-groot|groot, groter|большой|
+groot,grote|groot, groter|большой|
 grotere|groot, groter|больший|
 haal|halen|забираю|
 haar|haar|1) ей, её 2) её (чей?)|
@@ -270,6 +281,7 @@ kan|kunnen|могу, может|Второй глагол стоит в конц
 kapot|kapot|сломан|
 kast|de kast|шкаф|
 keer|de keer|раз|twee keer: два раза, без множественного числа.
+ken|kennen|знаю|О людях и местах. О фактах говорят weten.
 ketting|de ketting|цепь|
 keuken|de keuken|кухня|
 kiest|kiezen|выбираете|
@@ -295,6 +307,7 @@ kookcursus|de kookcursus|кулинарный курс|
 kool|de kool|капуста|
 koop|kopen|куплю|
 koorts|de koorts|температура, жар|Без артикля: hij heeft koorts.
+kopen|kopen|покупать|
 kost|kosten|стоит|О цене.
 koud|koud|холодно, холодный|
 krantje|het krantje|газетка|Уменьшительное от de krant.
@@ -416,6 +429,7 @@ park|het park|парк|
 past|passen|присматривает; подходит|passen op: присматривать.
 per|per|в, за (сколько раз за период)|
 pijn|de pijn|боль|pijn in mijn rug: болит спина.
+plaatsen|de plaats|места|
 planten|de plant, de planten|растения|
 plek|de plek|место|
 politie|de politie|полиция|
@@ -442,6 +456,12 @@ rug|de rug|спина|
 rugzak|de rugzak|рюкзак|
 ruilen|ruilen|обменять|
 rustig,rustige|rustig|спокойный, тихий|
+spelen|spelen|играть|
+stoelen|de stoel|стулья|
+weken|de week|недели|week, но weken: в открытом слоге одна e.
+wonen|wonen|жить|О месте жительства.
+word|worden|становлюсь|С ik без -t: ik word, но hij wordt.
+zou|zullen|бы|Вежливая просьба: Zou u mij kunnen helpen?
 ’s|’s|в выражениях времени: ’s avonds, ’s middags|Остаток старого артикля des.
 salade|de salade|салат|
 samen|samen|вместе|

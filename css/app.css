@@ -123,6 +123,9 @@ mark{padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--wrong)
 .goal{font-size:19px;font-weight:600;line-height:1.4}
 .q{font-size:23px;line-height:1.4}.slot{min-height:58px;border-bottom:1px solid var(--line);padding-bottom:10px}
 .tiles{display:flex;flex-wrap:wrap;gap:8px}.tiles button{padding:8px 14px;font-weight:400}.end{align-self:end;font-size:23px}
+.tiles button{touch-action:none;user-select:none;-webkit-user-select:none}.tiles button:not(:disabled){cursor:grab}.tiles .drag{position:relative;z-index:2;cursor:grabbing;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:none}
+.tiles .before{box-shadow:-5px 0 0 -1px var(--pen)}.tiles .after{box-shadow:5px 0 0 -1px var(--pen)}.hole{width:44px;border:2px dashed var(--pen);border-radius:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}.tools button{min-height:40px;padding:6px 14px;font-weight:400}.learned{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0}.pairs>*{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
 @media(max-width:480px){.pairs{grid-template-columns:minmax(0,1fr)}.pairs dt{border:0;padding-bottom:0}.pairs dd{padding-top:0}}
 .rules{padding-left:20px;display:grid;gap:8px}

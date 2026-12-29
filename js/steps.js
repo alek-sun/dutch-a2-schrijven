@@ -76,6 +76,7 @@ function stepsPage(id) {
         await c.done;
         if (left || !field.isConnected) return;
         field.readOnly = false;
+        if (c.r) chime(c.r.done === 'yes' && !c.r.errors.length);
       }
       result(c);
       if (lostFocus()) $('.go', nav)?.focus();

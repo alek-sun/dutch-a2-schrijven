@@ -1,5 +1,5 @@
 // Clickable words and phrases with a pop-up, and full translations of a task.
-const { live, translationOf, closeTip, retell, sentences } = (() => {
+const { live, translationOf, closeTip, retell, sentences, knows, wordsMissed } = (() => {
   const TOKEN = /’s(?!\p{L})|[\p{L}\p{N}]+(?:[-'’.][\p{L}\p{N}]+)*/gu;
   const GAP = 10; // most words that may stand between the parts of a split phrase
   const rows = s => s.trim().split('\n').map(l => l.split('|'));
@@ -77,6 +77,26 @@ const { live, translationOf, closeTip, retell, sentences } = (() => {
     return h('span', { class: 'live', lang: 'nl' }, out, text.slice(end));
   }
 
+  /* ---------- words of a mistake ---------- */
+  const knows = w => words.has(w.toLowerCase());
+  const row = (nl, text, toks, ids, a, x) => ({ nl, q: gapOf(text, toks, ids), a, tr: x.tr, info: x.info || '' });
+  // Words of the right sentence that the answer lacks, as rows for the word list. Another word order gives nothing.
+  function wordsMissed(answer, right) {
+    const toks = tokens(right), had = tokens(answer).map(t => t.key), out = new Map(), text = i => right.slice(toks[i].from, toks[i].to);
+    const lost = toks.map(t => { const i = had.indexOf(t.key); return i < 0 || !had.splice(i, 1); });
+    group(toks, right, phrases.filter(p => p.only));
+    toks.forEach((t, i) => {
+      if (!lost[i]) return;
+      const g = t.group, x = words.get(t.key);
+      if (g) return out.set(g.head, row(g.head, right, toks, g.ids, g.head, g));
+      // An article is learned with its noun; one adjective may stand between them.
+      const noun = ['de', 'het', 'een'].includes(t.key) && [i + 1, i + 2].find(k => { const base = toks[k] && !/[.,?!;:]/.test(right.slice(t.to, toks[k].from)) && words.get(toks[k].key)?.base; return base && (t.key === 'het' ? /^het /.test(base) : /^(de|het) /.test(base)); });
+      if (noun) { const y = words.get(toks[noun].key); return out.set(y.base, row(y.base, right, toks, [i, noun], text(i) + (noun === i + 1 ? ' ' : ' … ') + text(noun), y)); }
+      if (x && !out.has(x.base)) out.set(x.base, row(x.base, right, toks, [i], text(i), x));
+    });
+    return [...out.values()];
+  }
+
   /* ---------- pop-up ---------- */
   const tip = h('div', { class: 'tip', role: 'status', hidden: true });
   document.body.append(tip);
@@ -137,5 +157,5 @@ const { live, translationOf, closeTip, retell, sentences } = (() => {
     return { ...res, left: task.length + model.length };
   }
   // A closed pop-up must not keep buttons in the other language.
-  return { live, translationOf, closeTip, retell: () => { retell(); tip.replaceChildren(); }, sentences };
+  return { live, translationOf, closeTip, retell: () => { retell(); tip.replaceChildren(); }, sentences, knows, wordsMissed };
 })();
