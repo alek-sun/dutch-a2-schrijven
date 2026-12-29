@@ -9,7 +9,7 @@ try {
   await go('tasks');await sleep(400);
   chk('first visit, non-Russian browser: en',await ev(`return lang==='en'&&document.documentElement.lang==='en'&&document.title==='Schrijven A2'`),await ev(`return __e`));
   chk('no Russian on empty home',!(await cyr()).length,await cyr());
-  await ev(`window.name='ru'`);await cmd('Page.reload');await sleep(500);
+  await ev(`window.name='ru';localStorage.removeItem('schrijven.lang')`);await cmd('Page.reload');await sleep(500);
   chk('first visit, Russian browser: ru',await ev(`return lang==='ru'`));await ev(`window.name=''`);
   await ev(`LS.set('lang','ru')`);await cmd('Page.reload');await sleep(500);
   chk('switch to EN',await ev(`click('EN');await z(300);return lang==='en'&&LS.get('lang')==='en'&&document.querySelector('#nav').innerText.includes('Home')`));
