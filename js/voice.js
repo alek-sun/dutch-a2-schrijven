@@ -46,7 +46,7 @@ const { playBtn, stopVoice } = (() => {
       stop = () => { mine = false; el.pause(); show(false); };
       show(true);
       try { await play(list, () => mine && b.isConnected); if (mine) show(false); }
-      catch (e) { if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.after(failed = h('span', { class: 'low small nosound', role: 'alert' }, window.claude ? T('Звук не загрузился. Проверьте интернет и нажмите ещё раз.') : T('Звук не загрузился. Перезапустите server.py.'))); } }
+      catch (e) { if (mine && e.name !== 'AbortError') { show(false); b.classList.add('failed'); b.after(failed = h('span', { class: 'low small nosound', role: 'alert' }, !served ? T('Звук не загрузился. Проверьте интернет и нажмите ещё раз.') : T('Звук не загрузился. Перезапустите server.py.'))); } }
     } });
     function show(playing) {
       on = playing; b.classList.toggle('on', on); b.classList.remove('failed'); failed?.remove();

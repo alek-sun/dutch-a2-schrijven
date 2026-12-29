@@ -106,7 +106,7 @@ function taskPage(id, mode) {
   const next = () => h('div', { class: 'r' }, btn(T('Следующее задание'), () => { location.hash = 'task-' + byNeed(everyTask().filter(x => x.type === t.type && x.id !== id))[0].id; }, 'go'), marking?.r && btn(T('Написать заново'), rewrite), btn(T('Исправить текст'), () => { marking = null; out.replaceChildren(); $('textarea,input', box).focus(); }));
   const result = c => {
     if (c.error) { const m = failText(c.error); return out.replaceChildren(...(m ? [h('p', { class: 'low', role: 'status' }, m), modelOf(t)] : [])); }
-    if (!c.r) return out.replaceChildren(card(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответ сами.')), selfCheck(), modelOf(t), next()));
+    if (!c.r) return out.replaceChildren(card(h('p', { class: 'dim' }, T('Проверка через Claude доступна в локальной версии. Здесь сверьте ответ сами.'), ' ', installLink()), selfCheck(), modelOf(t), next()));
     const [verdict, change, errors, tips, corrected] = feedbackParts(t, c.r);
     out.replaceChildren(card(c.same && h('p', { class: 'dim small' }, T('Текст не изменился, поэтому здесь прежний разбор.')), verdict, next()), ...[change, errors, tips].filter(Boolean).map(x => card(x)), card(corrected, modelOf(t)));
   };
@@ -170,7 +170,7 @@ function newPage(arg) {
     h('p', {}, T('Claude придумает новую ситуацию в формате экзамена, с переводом, объяснением слов и образцом ответа. Обычно это занимает меньше минуты.')), tabs.box,
     h('p', { class: 'dim small' }, focus.length ? T`Упор на ваши частые ошибки: ${focus.map(f => T(f.tag)).join(', ')}.` : T('Когда появятся проверенные ответы, задания будут с упором на ваши частые ошибки.')),
     h('div', {}, go), out));
-  sampler.then(s => { if (!s && go.isConnected) { go.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Новые задания работают через server.py или на странице claude.ai.'))); } });
+  sampler.then(s => { if (!s && go.isConnected) { go.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Новые задания от Claude доступны в локальной версии.'), ' ', installLink())); } });
   if (switching && making) follow(making);
 }
 
@@ -249,7 +249,7 @@ function examResult() {
   draw();
   page(h('h1', {}, T('Экзамен закончен')), card(body, out, nav));
   if (switching && examBusy) check.click(); // the interrupted text is checked again
-  sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Проверка через Claude работает через server.py или на странице claude.ai. Здесь сверьте ответы с образцами.'))); } });
+  sampler.then(s => { if (!s && check.isConnected && todo().length) { check.hidden = true; out.replaceChildren(h('p', { class: 'dim' }, T('Проверка через Claude доступна в локальной версии. Здесь сверьте ответы с образцами.'), ' ', installLink())); } });
 }
 
 /* ---------- drills ---------- */
