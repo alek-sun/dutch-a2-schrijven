@@ -162,7 +162,8 @@ async function api(method, path, body, signal) {
   return data;
 }
 // History rows when the page is opened through server.py, otherwise null.
-const local = !window.claude && ['localhost', '127.0.0.1'].includes(location.hostname) ? api('GET', 'attempts').catch(() => null) : Promise.resolve(null);
+const served = !window.claude && ['localhost', '127.0.0.1'].includes(location.hostname);
+const local = served ? api('GET', 'attempts').catch(() => null) : Promise.resolve(null);
 const sampler = window.claude ? use('sample') : local.then(rows => rows && { json: (prompt, { signal }) => api('POST', 'check', { prompt }, signal) });
 function merge(saved, partial) {
   saved = saved.filter(a => !gone.includes(a.id));
@@ -405,6 +406,8 @@ Reply with only a JSON object {"mistake": "the mistake that is still there, in a
   if (!VERDICTS.includes(r?.verdict)) throw { code: 'invalid_json' };
   return { state: r.verdict, fix: String(r.fix || '').replace(/\[\[|\]\]/g, '').trim(), means: expl(r.means), why: expl(r.why) };
 }
+// Shown where Claude cannot be reached, as on the public demo page.
+const installLink = () => h('a', { href: 'https://github.com/alek-sun/dutch-a2-schrijven#start', target: '_blank', rel: 'noopener' }, T('Как установить'));
 const failText = e => ({
   cancelled: '', not_granted: T('Проверка через Claude не разрешена для этой страницы.'), sampling_disabled: T('Claude недоступен для этого аккаунта.'),
   rate_limited: e?.reason === 'usage_limit' ? T('Закончился лимит подписки Claude. Текст сохранён, проверьте его позже.') : T('Слишком много запросов подряд. Подождите минуту и попробуйте снова.'),

@@ -2,6 +2,7 @@
 const LANGS = { ru: 'RU', en: 'EN' };
 // Without a saved choice: Russian for people who already used the app or have Russian in the browser.
 let lang = LANGS[LS.get('lang')] ? LS.get('lang') : attempts.length || Object.keys(drafts).length || (navigator.languages || []).some(l => l.startsWith('ru')) ? 'ru' : 'en';
+LS.set('lang', lang); // the first choice stays: later there are drafts and answers, and they do not mean Russian
 const isEn = () => lang === 'en';
 function T(s, ...v) {
   const key = Array.isArray(s) ? s.join('{}') : s;

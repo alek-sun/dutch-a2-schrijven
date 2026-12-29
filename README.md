@@ -5,6 +5,9 @@
 <p align="center"><b>A quiet place to practise the writing part of the Dutch A2 integration exam.</b><br>
 Write an answer, get marks and corrections, repeat what went wrong.</p>
 
+<p align="center"><a href="https://alek-sun.github.io/dutch-a2-schrijven/"><b>▶ Try it in your browser</b></a><br>
+Tasks, the mock exam, drills and audio work without installation. Marking by Claude needs the <a href="#start">local version</a>.</p>
+
 <p align="center">
   <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
   <img src="docs/badges/dependencies.svg" alt="No dependencies">
